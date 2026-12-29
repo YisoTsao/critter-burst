@@ -240,3 +240,4 @@ html:lang(en) .touch h1{font-size:min(8.6cqw,calc(var(--h)*.21))}
 /* 介紹牌太高時自己縮，不把下面的頭像擠出去；很小的電腦視窗把間距收緊 */
 .pick .who{flex:0 1 auto;min-height:0;overflow:hidden}
 @media (max-width:860px){body:not(.touch) .title{padding:1.6% 5% 1.6%}body:not(.touch) .title .menu{gap:.28em}body:not(.touch) .title .menu button{padding-top:.26em;padding-bottom:.26em}body:not(.touch) .title .row{margin-top:.55em!important}body:not(.touch) .lamps{margin-top:.4em}body:not(.touch) .who{padding-top:.6em;padding-bottom:.6em;margin-top:.5%}body:not(.touch) .who p{line-height:1.3;margin:.2em 0 .35em}body:not(.touch) .who .sp{margin-top:.35em}body:not(.touch) .pick .go{padding-top:.35em;padding-bottom:.35em}}
+#hint kbd{font-size:1em}
