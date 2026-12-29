@@ -206,6 +206,7 @@ html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
 /* 最小也有 11px：CrazyGames 的小視窗只有 800 寬 */
 .menu button small,.mv>b small,.mv .in small,.mv .in i,.netbox .dim,.mvs footer,.mv em,.goal em,.who dl,.tile s,#netline small{font-size:max(.62em,11px)}
 .mvs footer,.who dl{font-size:max(.88em,11px)}
+.mv .in small kbd{font-size:1em}.mv .in small{margin-top:.15em}
 /* 塔上點亮的燈 */
 .lamps{display:flex;align-items:center;gap:.3em;margin:.7em 0 0;font-size:1.05em}
 .lamps i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;font-style:normal;font-weight:900;font-size:.95em;color:#7d6590;background:#2a1838;border:2px solid #4b2f60}

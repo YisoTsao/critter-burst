@@ -68,7 +68,7 @@ const EN = {
   '擋': 'Block', '往後拉。掃腿要蹲著擋（推後下），跳攻擊要站著擋': 'Hold away from the rival. Block low hits crouching (down and back) and jumping hits standing', '連段': 'Combo', '輕的最多三下，再接重的，再轉一招，最後可以接大招': 'Up to three light hits, then a heavy, then a special, and even a super at the end',
   '下段踢': 'Low kick', '對手沒蹲著擋就會中': 'Hits anyone who isn\'t crouch blocking', '掃倒': 'Sweep', '比較慢，打中會讓對手倒地': 'Slower, but knocks them down', '挑空': 'Launcher', '打中時推 ↑，跳上去追打': 'When it hits, push ↑ to jump after them', '摔': 'Throw', '兩顆一起按，貼近時用，擋不住。對手摔你時馬上按也能拆掉': 'Press both together up close. Can\'t be blocked. Do it right as they throw you to break free', '衝刺、後跳': 'Dash and hop back', '同一個方向連推兩下。後跳是 ←←': 'Push the same direction twice. Hop back with ← ←',
   // ---- 按鍵 ----
-  '輕手': 'Punch', '輕腳': 'Kick', '重手': 'Heavy punch', '重腳': 'Heavy kick', '任一拳腳鍵': 'Any attack', '方向鍵': 'Arrows', '空中': 'In air ', '或': ' or ', '重：': 'Heavy: ', '。': '. ', '，': ', ', '　': '  ', '、': ', ', '・': ' · ', '＋': '+',
+  '輕手': 'Punch', '輕腳': 'Kick', '重手': 'Heavy punch', '重腳': 'Heavy kick', '任一拳腳鍵': 'Any attack', '方向鍵': 'Arrows', '空中': 'In air ', '或': ' or ', '重：': 'Heavy: ', '用法：': 'Tip: ', '。': '. ', '，': ', ', '　': '  ', '、': ', ', '・': ' · ', '＋': '+',
   '特殊技': 'Special', '爆燈': 'Super', '移動': 'Move', '往後拉＝擋': 'Hold back = block', '空中 L': 'L in air', '四連擊以上': 'Combo of 4 or more', '玩家一 ': 'P1 ', '玩家二 ': 'P2 ',
   // ---- 對打畫面 ----
   '反擊！': 'COUNTER!', '硬扛': 'ARMOR', '拆摔': 'THROW BREAK', '放電！': 'DISCHARGE!', '反射': 'REFLECT', '時間到': 'TIME UP', '第 {0} 回合': 'ROUND {0}', '開打！': 'FIGHT!', '燈還沒滿': 'Lanterns not full yet', '爆燈！': 'BURST!', '連擊': 'HITS', '傷害 {0}': 'Damage {0}', '練': '∞',
