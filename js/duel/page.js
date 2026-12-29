@@ -4,7 +4,7 @@ const G = window.G, B = G.B4, FT = G.FT, $ = s => document.querySelector(s), $$ 
 const view = new G.View(cv, { q: 1, flash: .6, zmax: 1.75 }), night = view.stage, shop = new G.Shop(); view.stage = shop; const au = new G.Audio(); au.vol = .7; au.mvol = 0; let sound = true;
 const have = k => FT[k], pick = [have(q.get('p1')) ? q.get('p1') : G.FTLIST[0], have(q.get('p2')) ? q.get('p2') : G.FTLIST[1] || G.FTLIST[0]];
 let sim, ai = null, foe = 'stand', slow = false, acc = 0, last = 0, qk = 1, qn = 0, ft = [], cd = 0, ready = false, demo = null, autoShow = 0;
-function reset(show) { sim = new G.Duel(pick[0], pick[1], { training: true, infMeter: true, meter: 100, show: !!show, seed: Date.now() & 0xffffff }); sim.f[0].loose = touch; demo = null; const gap = show ? 150 : 90; sim.f[0].x = -gap; sim.f[1].x = gap; view.reset(); ai = foe === 'cpu' ? new G.DuelAI(sim, 1, 1) : null; cd = 40; }
+function reset(show) { sim = new G.Duel(pick[0], pick[1], { training: true, infMeter: true, meter: 100, show: !!show, seed: Date.now() & 0xffffff }); sim.f[0].loose = touch; demo = null; const gap = show ? 165 : 118; sim.f[0].x = -gap; sim.f[1].x = gap; view.reset(); ai = foe === 'cpu' ? new G.DuelAI(sim, 1, 1) : null; cd = 40; }
 const wake = () => { if (sound) au.resume(); };
 // ---------- 招式表和按鈕 ----------
 const AR = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→' }, seq = m => [...m].map(c => AR[c]).join('');
