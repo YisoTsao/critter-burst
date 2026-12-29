@@ -8,3 +8,4 @@ cp -r js dist/js
 cp test/lab.html dist/lab.html
 cp mech.html dist/mech.html
 cp -r img dist/img
+sh mech-page.sh dist/mech
