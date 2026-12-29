@@ -1,0 +1,15 @@
+{
+  "name": "critter-burst-server",
+  "main": "index.js",
+  "compatibility_date": "2026-08-06",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // 同一個位址每分鐘的次數（Cloudflare 每個機房各自算，是大概的數字）
+  "ratelimits": [
+    { "name": "CONNS", "namespace_id": "76101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "MAKES", "namespace_id": "76102", "simple": { "limit": 12, "period": 60 } }
+  ]
+}

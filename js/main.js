@@ -166,12 +166,12 @@ let padPrev = 0; function padMenu() { const m = padNow[0] | padNow[1], p = m & ~
 // ---------- 連線對戰 ----------
 let net = null, nover = null, holdT = 0, lostT = 0, noteT = 0, note = '', barT = 0, barS = '', msgS = '';
 const superKey = () => touch || net.go && net.go.motion ? 'm236236' : 'I', roomLink = () => location.origin + location.pathname + '?r=' + net.code;
-function netOpen() { if (!net) { let mem = null; try { mem = sessionStorage; } catch (e) {} net = new G.Net(onNet, { mem, rtc: !/[?&]relay/.test(location.search) && undefined }); net.isAway = () => document.hidden || !$('#turn').hidden; } net.touch = touch; return net; }
+function netOpen() { if (!net) { let mem = null; try { mem = sessionStorage; } catch (e) {} net = new G.Net(onNet, { mem, rtc: !/[?&]relay/.test(location.search) && undefined, host: G.HOSTMAP[new URLSearchParams(location.search).get('host')] }); net.isAway = () => document.hidden || !$('#turn').hidden; } net.touch = touch; return net; }
 function netAway() { if (net && net.code) net.away(net.isAway()); }
 function netHome(err) {
   if (net && net.code) net.leave(); if (mode === 'net') demo();
-  show('net', `<div class="box netbox"><h2>連線對戰</h2><p class="${err ? 'err' : ''}">${err || '兩個人各用一台，手機或電腦都可以。不用註冊。'}</p><div class="menu"><button data-n="new" data-first>開房間<small>把連結傳給朋友</small></button></div><form class="join"><label for="code">有代碼？</label><input id="code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="四個字"><button class="lnk">加入</button></form><p class="dim">兩台會盡量直接連線，這樣比較快。朋友的裝置會看到你的網路位址（IP）。</p><button class="lnk" data-back>返回</button></div>`, 'panel');
-  on('[data-n]', () => netOpen().create()); on('[data-back]', title); $('.join').onsubmit = e => { e.preventDefault(); const c = $('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); $('#code').blur(); if (c.length === 4) netOpen().join(c); else { const p = $('.netbox p'); p.textContent = '代碼是四個英文字母或數字。'; p.className = 'err'; } }; focus();
+  show('net', `<div class="box netbox"><h2>連線對戰</h2><p class="${err ? 'err' : ''}">${err || '兩個人各用一台，手機或電腦都可以。不用註冊。'}</p><div class="menu"><button data-n="new" data-first>開房間<small>把連結傳給朋友</small></button></div><form class="join"><label for="code">有代碼？</label><input id="code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="四個字"><button class="lnk">加入</button></form><p class="dim">兩台會盡量直接連線，這樣比較快。朋友的裝置會看到你的網路位址（IP）。</p><button class="lnk" data-back>返回</button></div>`, 'panel');
+  on('[data-n]', () => netOpen().create()); on('[data-back]', title); $('.join').onsubmit = e => { e.preventDefault(); const c = $('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); $('#code').blur(); if (c.length === 4 || c.length === 5 && c[0] === 'X') netOpen().join(c); else { const p = $('.netbox p'); p.textContent = '代碼是四個英文字母或數字。'; p.className = 'err'; } }; focus();
 }
 function netWait(h, p) { show('net', `<div class="box netbox"><h2>${h}</h2><p>${p}</p><button class="lnk" data-back data-first>取消</button></div>`, 'panel'); on('[data-back]', () => { net.close(); title(); }); focus(); }
 function netRoom() {
@@ -189,8 +189,8 @@ function netLine() { // 選角和結束畫面底下那一行
   const rule = scr === 'pick' && p ? (me && me.touch || p.touch ? '有人用手機，這場招式都要用轉的。' : '兩邊都用鍵盤或手把，可以用一鍵特殊技。') : ''; e.innerHTML = `${p && p.on ? pct(q) + (q.ms ? `<small>${q.ms} 毫秒</small> ` : '') : ''}<b>${t}</b> ${rule}${p ? '' : '<button class="lnk" data-sh>再傳一次連結</button>'}`; const b = e.querySelector('[data-sh]'); if (b) b.onclick = () => { au.ui('ok'); netRoom(); };
 }
 function onNet(t, m) {
-  if (t === 'status') { if (mode === 'net' && net.roll) return; if (m === 'connect') netWait('連線中', '正在找對戰伺服器…'); else if (m === 'wake') netWait('叫醒伺服器', '一陣子沒人玩，它睡著了。通常等十幾秒，最久一分鐘，之後就很快。'); else netLine(); }
-  else if (t === 'room') { store.set('net', 1); try { history.replaceState(null, '', location.pathname); } catch (e) {} nover = null; if (m.back && net.roll) return; if (scr === 'net' && !m.back && m.me === 0) netRoom(); }
+  if (t === 'status') { if (mode === 'net' && net.roll) return; if (m === 'connect') netWait('連線中', '正在找對戰伺服器…'); else if (m === 'wake') netWait('改用備用伺服器', '它要先醒來。通常等十幾秒，最久一分鐘，之後就很快。'); else netLine(); }
+  else if (t === 'room') { try { history.replaceState(null, '', location.pathname); } catch (e) {} nover = null; if (m.back && net.roll) return; if (scr === 'net' && !m.back && m.me === 0) netRoom(); }
   else if (t === 'state') { const rk = !net.peer + net.st.wins.join(); if (scr === 'result' && mode === 'net' && rk !== resK) netResult(); const p = net.peer; if (!net.peer && scr === 'pick' && pk && pk.m === 'net') netRoom(); else if (scr === 'net' && m.phase === 'lobby') { if (p) { au.ui('ok'); pick('net'); } else netRoom(); } else netLine(); }
   else if (t === 'go') netStart(m);
   else if (t === 'over') { nover = m; endT = 0; netResult(); }
@@ -228,7 +228,7 @@ setInterval(() => { if (net && net.st && (scr === 'pick' && pk && pk.m === 'net'
 // ---------- 開始 ----------
 if (document.fonts && document.fonts.load) { const t = '爆燈擂台' + K.map(k => NAME(k) + EL[k].name + G.CH[k].sup.name).join('') + '第一二三四五六七回合開打時間到連擊傷害反擊硬扛拆摔放電反射燈還沒滿練你電腦輕鬆普通困難魔王玩家木人・！'; document.fonts.load('900 40px "Noto Sans TC"', t).catch(() => {}); }
 touch = COARSE; document.body.classList.toggle('touch', touch); layout(); title(); requestAnimationFrame(loop);
-if (G.netOK) { const c = new URLSearchParams(location.search).get('r'); if (c && /^[a-z0-9]{4}$/i.test(c)) netOpen().join(c.toUpperCase()); else { netOpen(); if (!net.resume() && store.get('net', 0)) fetch(G.NETHOST + '/healthz').catch(() => {}); } }
+if (G.netOK) { const c = new URLSearchParams(location.search).get('r'); if (c && /^x?[a-z0-9]{4}$/i.test(c)) netOpen().join(c.toUpperCase()); else netOpen().resume(); }
 if (/[?&]debug/.test(location.search)) { // 網址加 ?debug：左下角顯示幀數、每格畫多久、錯誤
   const d = document.createElement('pre'); d.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99;margin:0;padding:4px 8px;background:#000c;color:#8f8;font:12px/1.4 monospace;white-space:pre-wrap;max-width:60vw;pointer-events:none'; document.body.append(d); const er = []; let n = 0, t0 = performance.now(), cost = 0, worst = 0, lp = t0;
   addEventListener('error', e => er.push(e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno)); addEventListener('unhandledrejection', e => er.push('' + e.reason)); const ce = console.error; console.error = (...a) => { er.push(a.join(' ')); ce(...a); };

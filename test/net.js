@@ -1,4 +1,5 @@
 // 兩個客戶端透過真的房間伺服器（本機開一台）對打，加上延遲、抖動、塞車，核對兩邊每半秒的核對碼。
+// 平常用 Cloudflare 版；環境變數 SPARE=1 改測備用的 Render 版
 // node test/net.js [單程延遲ms 抖動ms 塞車機率 場數 加速]
 const path = require('path'), { spawn } = require('child_process'); const WS = require(path.join(__dirname, '../server/node_modules/ws'));
 const G = require('../js/sim.js'); require('../js/ai.js'); require('../js/roll.js'); require('../js/net.js');
@@ -8,7 +9,7 @@ class OWS extends WS { constructor(u) { super(u, { origin: 'http://localhost' })
 const mkLag = () => { const q = () => { let last = 0; return (d, f) => { const t = performance.now(); let at = t + D / 2 + Math.random() * J / 2 + (Math.random() < L ? 200 + D * 2 : 0); at = Math.max(at, last); last = at; setTimeout(() => f(d), at - t); }; }; return { in: q(), out: q() }; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const sv = spawn(process.execPath, [path.join(__dirname, '../server/index.js')], { env: { ...process.env, PORT: port }, stdio: 'inherit' }); process.on('exit', () => sv.kill()); await sleep(500);
+  if (process.env.SPARE) { const sv = spawn(process.execPath, [path.join(__dirname, '../server/index.js')], { env: { ...process.env, PORT: port }, stdio: 'inherit' }); process.on('exit', () => sv.kill()); await sleep(500); } else await require('../worker/dev.js').start(port, { conns: 999, makes: 999 });
   const C = [0, 1].map(i => { const c = { i, done: 0, res: [], hist: null }; c.net = new G.Net((t, m) => { if (t === 'go') { c.ai = new G.AI(c.net.roll.sim, i, 3); c.t = performance.now(); c.acc = 0; c.fin = 0; c.stall = 0; } if (t === 'error') { console.log('錯誤', i, m); process.exit(1); } if (t === 'room' && !i) c.code = m.code; }, { host: 'http://localhost:' + port, WS: OWS, lag: mkLag(), touch: false }); return c; });
   await C[0].net.create(); while (!C[0].code) await sleep(20); await C[1].net.join(C[0].code); while (!C[0].net.peer || !C[0].net.peer.on) await sleep(20); await sleep(2500);
   const A = { same: 0, roll: 0, frames: 0, stall: 0, max: 0, hist: new Array(11).fill(0), bad: 0 }, t0 = Date.now(); let ms = [], delays = [];
