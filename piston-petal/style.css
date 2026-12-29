@@ -3,7 +3,8 @@
 @font-face{font-family:"PP Display";src:url(fonts/tc.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2190-21FF,U+30FB}
 @font-face{font-family:"PP UI";src:url(fonts/ui.woff2) format("woff2");font-weight:100 650;font-display:swap;unicode-range:U+0000-024F,U+2010-2027}
 @font-face{font-family:"PP UI";src:url(fonts/ui-bold.woff2) format("woff2");font-weight:651 900;font-display:swap;unicode-range:U+0000-024F,U+2010-2027}
-@font-face{font-family:"PP UI";src:url(fonts/tc-ui.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2190-21FF,U+30FB}
+@font-face{font-family:"PP UI";src:url(fonts/tc-ui.woff2) format("woff2");font-weight:100 650;font-display:swap;unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2190-21FF,U+30FB}
+@font-face{font-family:"PP UI";src:url(fonts/tc-ui.woff2) format("woff2");font-weight:651 900;font-display:swap;unicode-range:U+3000-9FFF,U+FF00-FFEF,U+2190-21FF,U+30FB}
 :root{color-scheme:dark;--ink:#2a1c14;--cream:#fff3dc;--brass:#e0a452;--rust:#c9541c;--pink:#ff9ec0;--night:#33203f;--w:100vw;--h:100dvh;--sl:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sr:var(--safe-area-inset-right,env(safe-area-inset-right,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#1d1210;color:var(--cream);font:600 16px/1.35 "PP UI","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -34,9 +35,9 @@ kbd{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;paddin
 .ar{width:1.35em;height:1.35em;vertical-align:-.3em}
 /* ---------- 開始畫面 ---------- */
 .title{align-items:center;justify-content:space-between}
-.title .logo{width:min(27em,42%);height:auto;margin-top:.2em;filter:drop-shadow(0 .3em .5em rgba(42,28,20,.45))}
-.title .col{display:grid;gap:.62em;width:17.5em}
-.title .col .b{width:100%}.title .col .go{font-size:1.9em;padding:.34em 1em .42em;text-align:center}
+.title .logo{width:min(22em,42%);height:auto;filter:drop-shadow(0 .3em .5em rgba(42,28,20,.45))}
+.title .col{display:grid;gap:.6em;width:18em}
+.title .col .b{width:100%;font-size:1.22em;padding:.36em 1.4em .42em}.title .col .go{font-size:1.9em;padding:.3em 1em .38em;text-align:center}
 .title .row{display:flex;gap:.9em;flex-wrap:nowrap}
 /* ---------- 選角 ---------- */
 .pick header,.mvs header{display:flex;justify-content:space-between;align-items:center;gap:1em}
@@ -87,7 +88,7 @@ input[type=range]{width:100%;height:1.8em;margin:0;accent-color:var(--brass)}
 #pauseBtn svg{width:1em;height:1em}#pauseBtn::before{content:"";position:absolute;inset:-.5em -.7em}
 #coach{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;max-width:94%;padding:.4em .5em .4em 1em;background:rgba(42,24,20,.88);box-shadow:0 0 0 .1em var(--brass);white-space:nowrap;font-weight:700}
 #coach.ok{box-shadow:0 0 0 .16em #a6e27a}
-#coach .ar{color:#ffd68a}
+#coach .ar{color:#ffd68a}#coach span{display:flex;align-items:center;gap:.4em}
 #coach button{padding:.2em .7em .26em;font-weight:700;color:#e6c9a8;font-size:.9em}
 .touch #coach{bottom:auto;top:24.5%}
 /* ---------- 觸控 ---------- */

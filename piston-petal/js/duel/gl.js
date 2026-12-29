@@ -6,11 +6,10 @@ const VS = `precision highp float;
 attribute vec2 p; attribute vec2 uv; attribute vec4 wa; attribute vec4 wb;
 uniform vec2 J[8]; uniform float A[8]; uniform mat3 M; uniform vec4 S; uniform vec4 SO; uniform vec4 B; uniform vec4 BO; uniform vec2 off; uniform vec2 ts;
 varying vec2 v;
-void main() {
-  float w[8]; w[0] = wa.x; w[1] = wa.y; w[2] = wa.z; w[3] = wa.w; w[4] = wb.x; w[5] = wb.y; w[6] = wb.z; w[7] = wb.w; vec2 q = p;
-  for (int k = 0; k < 8; k++) { int i = 7 - k;
-    if (abs(float(i) - S.x) < .5) q += S.yz * clamp(dot(q - SO.xy, S.yz), SO.z, SO.w) * S.w * w[i];
-    float t = A[i] * w[i]; if (t != 0.) { float c = cos(t), s = sin(t); vec2 d = q - J[i]; q = J[i] + vec2(c * d.x - s * d.y, s * d.x + c * d.y); } }
+vec2 bend(vec2 q, float i, vec2 j, float an, float w) { // 繞一個關節轉；第 S.x 節順便拉長
+  if (abs(i - S.x) < .5) q += S.yz * clamp(dot(q - SO.xy, S.yz), SO.z, SO.w) * S.w * w; float t = an * w, c = cos(t), s = sin(t); vec2 d = q - j; return j + vec2(c * d.x - s * d.y, s * d.x + c * d.y); }
+void main() { vec2 q = p;
+  ${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `q = bend(q, ${i}., J[${i}], A[${i}], ${i < 4 ? 'wa' : 'wb'}.${'xyzw'[i % 4]});`).join(' ')}
   q += B.xy * clamp(dot(q - BO.xy, B.xy), 0., BO.z) * B.z + off;
   gl_Position = vec4((M * vec3(q, 1.)).xy, 0., 1.); v = uv / ts;
 }`;

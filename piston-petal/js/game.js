@@ -10,7 +10,7 @@ const save = () => { cg.set('set', set); cg.set('sel', sel); cg.set('seen', seen
 document.title = window.GAME_NAME;
 // ---------- 畫面和聲音 ----------
 const view = new G.View(cv, { q: 1, zmax: 1.75 }); view.stage = new G.Shop(); const poster = new G.Poster(view), au = new G.Audio(); let glOff = q0.has('nogl');
-if (!glOff) try { const c = document.createElement('canvas'); G.useBody(new G.Body(c)); if (G.body()) view.setQ(1); } catch (e) {}
+if (!glOff) try { const c = document.createElement('canvas'); G.useBody(new G.Body(c)); if (G.body()) view.setQ(1); else console.warn('WebGL', 'off'); } catch (e) { console.warn('WebGL', e); }
 const calm = () => { view.calm = set.calm; view.o.flash = set.calm ? 0 : .6; view.o.shake = set.calm ? .3 : 1; body.classList.toggle('calm', set.calm); }; calm();
 let adMute = false; const sound = () => { au.setVol(set.sfx, set.mus); const m = cg.muted || adMute; au.hush = m; if (au.out) au.out.gain.value = m ? 0 : .85; }; cg.onMute = sound; const wake = () => { const n = !au.c; au.resume(); if (n && au.c) sound(); };
 let sim = null, ais = [null, null], mode = '', scr = 'load', paused = false, touch = false, run = null, tag = null, slow = 0, endT = 0, best = [[0, 0], [0, 0]], played = 0, wiping = false, late = 0;
