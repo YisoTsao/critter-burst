@@ -102,19 +102,12 @@ function airHit(f, id, m, h0) {
   if (id === 'jLK') { if (t < 2) return A; if (t < m.su + m.ac + 5) { const k = clamp((t - 2) / (m.su - 1), 0, 1); return S('knee', { torso: lerp(-.14, .06, k), leg: lerp(.1, -.34, k), shin: lerp(-.1, .3, k), hair: lerp(.2, -.3, k), apron: lerp(.2, -.3, k) }, { rot: .16 * k, dy: 8, sq: -.03 * k }); } return JDN; }
   if (t < m.su) return S('knee', { torso: -.14, leg: -.1, shin: -.4, hair: -.1, apron: .2 }, { rot: 0, dy: 4 }); if (t < m.su + m.ac + 6) return S('kick', { torso: 0, leg: t < h0 + 1 ? -.05 : .02, arm: -.2, hair: -.3, apron: -.3 }, { rot: .4, dy: 6, st: t < h0 + 1 ? 1.12 : 1 }); return JDN;
 }
-// 開場：背對著拋扳手 → 轉身接住、轉兩圈往天上丟 → 拳頭撞手掌、扭脖子 → 跺腳噴氣 → 不看就接住掉下來的扳手，塞進圍裙，擺好架勢
-const INTRO = { toss: 16, turn: 42, grab: 48, up: 76, clap: 91, stomp: 122, fall: 140, tuck: 152, len: 176 }; G.mechIntro = INTRO;
-const CATCH = pose({ px: 0, py: 14, t1: -.05, t2: -.08, n: -.12, uL: -50, aL: -82, uR: 136, aR: 60, fistR: 1, hb: -.1, a2: .1 });
-const CLAPW = pose({ px: -14, py: 30, t1: -.03, t2: -.1, n: .06, uL: 80, aL: -22, hL: -50, uR: 160, aR: 40, fistR: 1, sR: -14, a2: .08, face: 'A' }), CLAP = pose({ px: 8, py: 40, t1: .05, t2: .06, n: -.08, uL: 92, aL: -22, hL: -72, sL: -10, uR: 94, aR: -10, fistR: 1, sR: 32, a2: -.12, hb: .2, hf: -.2, face: 'A' });
-const NECK = q => add(CLAP, { px: -8, py: 6, n: .3 * q, t2: -.05 * q, sL: 6 * q, sR: -8 * q, hb: .3 * q, hf: .34 * q });
-const LIFTF = pose({ px: -46, py: 8, t1: -.1, t2: -.06, n: .06, uL: 58, aL: -14, fistL: 1, uR: 132, aR: 46, fistR: 1, kL: [-40, -150, .1], a1: .12, a2: .2, hb: -.1, face: 'A' }), STOMP = pose({ px: 10, py: 116, t1: .14, t2: .1, n: -.12, uL: 82, aL: 30, fistL: 1, uR: 146, aR: 72, fistR: 1, a1: -.1, a2: -.24, hb: .34, hf: -.3, face: 'A' });
-const SNAG = pose({ px: -8, py: 34, t1: .02, t2: -.04, n: .1, uL: -34, aL: -96, uR: 138, aR: 50, fistR: 1 }), TUCK = pose({ px: 2, py: 50, t1: .04, t2: .06, n: -.05, uL: 110, aL: 122, uR: 138, aR: 50, fistR: 1 });
+// 開場：背對鏡頭站著耍帥，低著頭 → 慢慢抬眼往旁邊看 → 一個轉身，擺好架勢。沒有別的
+const INTRO = { puff: 34, look: 58, wind: 112, turn: 120, len: 160 }; G.mechIntro = INTRO;
 function intro(t) {
-  const I = INTRO, w = Math.sin(t * .11);
-  if (t < I.turn) return S('back', { torso: .02 * w - .03 * sm((t - 8) / 8), armL: .03 * w, armR: -.24 * sm((t - 6) / 8) + .5 * sm((t - I.toss + 2) / 6) - .26 * sm((t - 26) / 12), bow: .12 * Math.sin(t * .16) + .3 * sm((t - 34) / 8), head: -.1 * sm((t - 18) / 10) }, { sq: .03 * sm((t - 34) / 7), py: 0 });
-  return keys([[I.turn, LOW({ px: -10, t1: .2, uL: 40, aL: 20 })], [I.grab, CATCH, u => u * u], [I.grab + 4, add(CATCH, { py: 14, uL: 5, hb: .3, hf: .3, a2: .2 }), eo], [58, add(CATCH, { uL: 12, aL: 16 }), sm], [66, pose({ py: 40, px: 6, uL: 26, aL: -10, t2: .04 }, GUARD), sm], [I.up - 3, pose({ py: 74, px: 2, uL: 74, aL: 20, t1: .1 }, GUARD), sm], [I.up, pose({ py: 6, uL: -40, aL: -76, t1: -.05, n: -.1 }, GUARD), u => u * u], [I.up + 5, CLAPW, sm],
-    [I.clap - 2, add(CLAPW, { px: -8, uR: 4 }), sm], [I.clap, CLAP, u => u], [I.clap + 3, add(CLAP, { px: 6, py: 8 }), eo], [97, NECK(0), sm], [102, NECK(1), eo], [106, NECK(.9), sm], [110, NECK(-.6), eo], [113, NECK(-.5), sm], [I.stomp - 3, LIFTF, sm], [I.stomp, STOMP, u => u * u * u], [I.stomp + 9, add(STOMP, { py: -26, hb: -.2, hf: .4, a2: .4, t1: -.05 }), eo],
-    [I.fall - 4, add(SNAG, { py: 12, uL: 30, aL: 30 }), sm], [I.fall, SNAG, eo], [I.fall + 4, add(SNAG, { py: 10, uL: 8 }), eo], [I.tuck, TUCK, sm], [I.tuck + 5, add(TUCK, { py: -8 }), sm], [I.len - 8, add(GUARD, { py: 30, t1: .04, a2: -.1, hb: .12 }), eo], [I.len, GUARD, sm]], t);
+  const I = INTRO, w = Math.sin(t * .07), v = Math.sin(t * .07 - .9), k = sm((t - I.look) / 20), g = sm((t - I.wind) / 7);
+  if (t < I.turn) return S('back', { torso: .012 * w + .05 * g, armL: .03 * v + .1 * g, armR: -.03 * v - .1 * g, bow: .13 * Math.sin(t * .11) + .07 * Math.sin(t * .19) - .3 * g, head: .13 - .19 * k + .015 * v + .05 * g }, { sq: .008 * w + .035 * g, py: 0 });
+  return keys([[I.turn, LOW({ px: -16, py: 96, t1: .16, uL: 84, aL: 60, uR: 146, aR: 70, a1: .2, a2: .5, hb: .4, hf: .4 })], [I.turn + 7, add(GUARD, { py: 40, px: 14, t1: .05, uL: -10, aL: -14, a2: -.24, hb: -.2, hf: -.24 }), eo], [I.turn + 17, add(GUARD, { py: -12, px: 0, a2: .12, hb: .1, hf: .12 }), sm], [I.turn + 28, add(GUARD, { py: 12 }), sm], [I.len, GUARD, sm]], t);
 }
 function base(f, sim, tt, mem) {
   const t = f.t, ix = f.i * 37; let p;
@@ -172,7 +165,7 @@ const tint = img => { const w = img.width, h = img.height, c = G.mk(w, h), x = c
 G.addFighter({
   key: 'mech', name: '機師', rig: R, pose: base, tint, blink: 'B', img: { src: 'img/mech.webp', pack: 'mech' }, ref: { src: 'img/mech-ref.webp', pack: 'mech-ref' },
   el: { c: '#ffb45e', hot: '#fff1cf', deep: '#b4561e', rgb: [255, 180, 94], name: '機' }, // 血條上的顏色和一個字
-  rules: { hp: 960, w: 58, sw: 40, wt: 1, reach: 1, power: 1, walkF: 3.4, walkB: 2.8, dash: 14.5, jump: 19, jx: 6.6, intro: INTRO.len, introWait: 0, beats: Object.fromEntries(['toss', 'turn', 'grab', 'up', 'clap', 'stomp', 'fall'].map(k => [INTRO[k], k])), moves: M, sup, bot: ['s1', 's2', 's3'], botAir: ['as'], cmd: { '236P': 's1', '623K': 's2', '214K': 's3', 'j236K': 'as', '236236P': 'X' } },
+  rules: { hp: 960, w: 58, sw: 40, wt: 1, reach: 1, power: 1, walkF: 3.4, walkB: 2.8, dash: 14.5, jump: 19, jx: 6.6, intro: INTRO.len, introWait: 0, beats: { [INTRO.puff]: 'puff', [INTRO.look]: 'look', [INTRO.turn]: 'turn' }, moves: M, sup, bot: ['s1', 's2', 's3'], botAir: ['as'], cmd: { '236P': 's1', '623K': 's2', '214K': 's3', 'j236K': 'as', '236236P': 'X' } },
   ai: { like: { far: { s1: 3, walk: 4, dash: 2, s3: 1, wait: 1 }, mid: { s1: 3, s3: 3, walk: 3, air: 1.5, A3: 2, wait: 1, back: 1 }, near: { str: 6, low: 2, A3: 1, thr: 2, back: 1, wait: 1 } }, ender: ['s1', 's2', 's3'] },
   head(x, face, R) { x.scale(.52, -.52); x.translate(-438, -98); const m = [1, 0, 0, 1, 0, 0]; R.part(x, 'head', { m, a: [0, 0] }); const F = { h: 'faceH', k: 'faceB', a: 'faceA' }[face]; if (F) R.part(x, F, { m }); },
   // 頁面上的招式表：[招式, 按鈕上的字, 轉法, 手腳, 一句說明]。want 是自動示範時走到多遠再出

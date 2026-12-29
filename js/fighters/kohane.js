@@ -4,10 +4,11 @@ const G = root.G, R = root.KORIG, { pose, mix, add, keys, K } = R, { eo, ei, sm,
 const hit = u => u * u; // 出腳：慢進快到
 // ---------- 站姿：重心在兩腳之間輕輕換，手慢半拍跟上 ----------
 const ST = pose({ py: 38, N: ['i', -205, 0, 0], F: ['i', 200, 0, 5], t1: .04, hd: .02, uN: 120, aN: -18, uF: 70, aF: -70 });
+const BEAT = 42; // 和機師一樣：一下彈跳 42 格，換一次重心 84 格
 function idle(t, tt, k) {
-  const w = 2 * PI * t / 46, a = SIN(w), b = COS(2 * w), up = x => Math.pow(Math.max(0, x), 1.3), c = SIN(2 * w - 1), slow = SIN(tt * .021);
-  let p = add(ST, { px: 13 * a, py: 6 + 13 * b * k, N: ['', 0, -26 * up(a) * k, 9 * up(a)], F: ['', 0, -26 * up(-a) * k, 11 * up(-a)], t1: .035 * b * k + .02 * slow, t2: -.03 * c * k, hd: -.022 * c + .012 * slow, uN: 5 * c, aN: -7 * SIN(2 * w - 1.6), uF: -6 * c, aF: 9 * SIN(2 * w - 1.7), hN: 4 * c, hF: -5 * c });
-  const q = t % 420 - 270; if (q > 0 && q < 100) { // 站久了：前腳腳尖點兩下地，甩一下手腕
+  const w = PI * t / BEAT, a = SIN(w), b = COS(2 * w), up = x => Math.pow(Math.max(0, x), 1.3), c = SIN(2 * w - 1), slow = SIN(tt * .021);
+  let p = add(ST, { px: 19 * a, py: 4 + 27 * b * k, N: ['', 0, -26 * up(a) * k, 9 * up(a)], F: ['', 0, -26 * up(-a) * k, 11 * up(-a)], t1: .035 * b * k + .02 * slow, t2: -.03 * c * k, hd: -.022 * c + .012 * slow, uN: 5 * c, aN: -7 * SIN(2 * w - 1.6), uF: -6 * c, aF: 9 * SIN(2 * w - 1.7), hN: 4 * c, hF: -5 * c });
+  const q = (t % (BEAT * 12) - BEAT * 8) * .78; if (q > 0 && q < 100) { // 站久了：前腳腳尖點兩下地，甩一下手腕
     const e = sm(q / 12) * (1 - sm((q - 84) / 14)), tap = q > 12 && q < 48 ? Math.abs(SIN((q - 12) / 36 * 2 * PI)) : 0, sh = q > 50 && q < 82 ? SIN((q - 50) * .95) : 0;
     p = mix(p, pose({ px: -34, py: 20, N: ['i', -170, 0, 0], F: ['i', 138, -10 - 20 * tap, 38 - 16 * tap], t1: -.05, t2: -.04, hd: .06, uN: 118 + 4 * sh, aN: -10 + 12 * sh, hN: 14 * sh, uF: 84, aF: -40 + 10 * sh, hF: 22 * sh }), e); }
   return p;
@@ -37,6 +38,17 @@ const CHAM = (o) => pose(Object.assign({ vS: 'K', vN: 'K', N: ['i', -82, 0, 0], 
 // 踢直：a 是整條腿的角度（0 平、負的往上）
 const KICK = (a, o) => pose(Object.assign({ vS: 'K', vN: 'K', vF: 'K', N: ['i', -86, 0, 0], F: ['f', a - 6, a, a], px: 26, py: 6, t1: -.05 + Math.min(0, a) * .004, t2: Math.min(0, a) * .002, hd: .02, uN: 122, aN: -12, uF: 74, aF: -62 }, o));
 const FLY = (o) => pose(Object.assign({ vS: 'F', vN: 'F', vF: 'F', gr: 0, N: ['f', 51, 149, 92], F: ['f', -15, -10, -72], px: 20, py: -40, uN: 124, aN: -4, uF: 66, aF: -68, hd: .02 }, o));
+// 補的六張原圖。底下放一個差不多的骨架姿勢，換進換出才不會跳
+const HIGH = (o) => pose(Object.assign({ pl: 'high' }, o), KICK(-47, { px: -6, py: -6, t1: -.12, t2: -.06 }));
+const AXE = (o) => pose(Object.assign({ pl: 'axe' }, o), KICK(-60, { gr: 0, N: ['f', 40, 160, 110], px: 0, py: 30, t1: -.04 }));
+const BACKK = (o) => pose(Object.assign({ pl: 'spin' }, o), FLY({ uN: 140, aN: 128, uF: 10, aF: 4 }));
+const TUCK = (o) => pose(Object.assign({ vS: 'F', vN: 'F', gr: 0, py: -30, N: ['f', 62, 150, 92], F: ['f', 0, 112, 50], t1: .12, t2: .06, uN: 128, aN: 6, uF: 84, aF: -30, tw: .74, sl: .3, sr: -.3 }, o));
+// 空中轉一圈：背對著踢到右邊 → 收腿 → 轉過來踢到左邊 → 收腿。u 是第幾圈，整數的時候踢到人
+const TURN = (u, o) => { const h = ((u % 1) + 1) % 1, q = v => sm(v), a = Object.assign({}, o); if (h < .42) { const k = h / .42; return BACKK(Object.assign({ j2: lerp(-.16, .1, q(k)), j3: lerp(-.2, .15, k), j4: lerp(.16, -.14, k), j5: .1 * k, j1: lerp(-.05, .05, k), tw: lerp(1, .84, k * k), rot: -.03 }, a)); } if (h < .54) return TUCK(Object.assign({ flip: 1 }, a)); if (h < .86) { const k = (h - .54) / .32; return FLY(Object.assign({ flip: 1, tw: .86 + .14 * SIN(PI * k), F: ['f', lerp(-20, -4, k), lerp(-14, -4, k), -68], N: ['f', 58, 150, 92], uN: 140, aN: 50, uF: 92, aF: 0, sl: .34, sr: -.34 }, a)); } return TUCK(a); };
+// 往上轉：一腳朝天，正面、背面輪流
+const RISE = (k, o) => { const n = Math.floor(k), u = k - n, a = Object.assign({}, o); if (u > .8) return TUCK(Object.assign({ flip: n % 2 ? 0 : 1, F: ['f', -50, 20, 0] }, a)); return n % 2 ? BACKK(Object.assign({ flip: 1, rot: .66, j2: -.2 + .12 * u, tw: 1 - .14 * u }, a)) : AXE(Object.assign({ rot: -.1, j2: -.16 + .12 * u, j1: -.06, tw: 1 - .14 * u }, a)); };
+const HURT = (w, o) => pose(Object.assign({ pl: 'hurt', j1: -.04 * w, j2: -.1 * w, j3: .16 * w, j4: -.18 * w, j5: .1 * w }, o), AIRH(w));
+const DOWN = (o) => pose(Object.assign({ pl: 'down', rot: 0, dy: 0 }, o), LIE({})), WINPL = (o) => pose(Object.assign({ pl: 'win' }, o), WINP);
 const SWP = (o) => pose(Object.assign({ vT: 'W', vS: 'W', vN: 'W', vF: 'W', wN: 'W', wF: 'W', t1: .36, t2: .28, hd: 0, px: 0, py: 290, N: ['i', -150, 0, 0], F: ['i', 420, 0, 4], uN: -170, aN: 142, uF: 109, aF: 108 }, o));
 // ---------- 手 ----------
 const JAB = (o) => pose(Object.assign({ wF: 'P', uF: -3, aF: -3, px: 40, py: 44, t1: .08, t2: .06, hd: .03, N: ['i', -230, 0, 8], F: ['i', 236, 0, 5], uN: 122, aN: -24 }, o));
@@ -60,16 +72,15 @@ function special(f, sim, tt) {
   if (id === 's1') { const n = hv ? 5 : 3, per = 5, t0 = m.su - 1, end = t0 + n * per; if (t < t0) return keys([[0, GUARD], [t0 - 2, CHAM({ px: -14, t1: -.12 }), eo], [t0, CHAM({ px: 0, F: ['f', -30, 80, 40] })]], t); if (t < end) return flurry(t, t0, per, n, 0);
     const h1 = m.hits[m.hits.length - 1].f[0]; return keys([[end, CHAM({ px: -10, F: ['f', -20, 112, 60] })], [h1 - 2, CHAM({ px: hv ? -34 : -18, py: 24, t1: hv ? -.2 : -.12, F: ['f', -34, 112, 60], uN: 140, aN: 10 }), eo], [h1 - 1, KICK(8, { st: .86, F: ['f', -8, 34, 10] })], [h1, KICK(hv ? -16 : -10, { st: 1.13, px: 48, t1: -.12, uN: 140, aN: 24, uF: 96, aF: -20 }), line], [h1 + 3, KICK(hv ? -16 : -10, { st: 1.03, px: 44, uN: 134, aN: 14 }), eo], [h1 + 10, KICK(-6, { px: 36 }), sm], [h1 + 14, CHAM({ F: ['f', 10, 96, 40] }), sm], [m.len, GUARD, sm]], t); }
   if (id === 's2') { if (t < 4) return keys([[0, GUARD], [3, add(CR, { py: 14 }), eo]], t); // 蹲低 → 一腳往正上方
-    const L = [[4, KICK(-30, { gr: 0, N: ['f', 96, 112, 30], py: 30, st: .9 })], [6, KICK(-82, { gr: 0, N: ['f', 92, 100, 40], py: -26, st: 1.14, t1: -.2, t2: -.14, hd: -.12, uN: 150, aN: 50, uF: 104, aF: 20 }), line]], up = pose({ st: 1.03, py: -40, N: ['f', 86, 100, 50] }, L[1][1]);
-    if (t < 7) return keys(L, t); if (f.vy > -3 && t < (hv ? 30 : 24)) { const sp = (t - 7) * (hv ? .55 : .5), c = COS(sp); return pose({ tw: Math.max(.5, Math.abs(c)), flip: c < 0 ? 1 : 0, rot: .03 * SIN(sp), hd: -.1, sl: .3, sr: -.3 }, add(up, { F: ['', 2 * w, 2 * w, 0] })); }
+    if (t < 5) return KICK(-34, { gr: 0, N: ['f', 96, 104, 20], py: 20, st: .9 }); if (t < 9) return HIGH({ rot: -.16, j2: lerp(.12, -.22, eo((t - 4) / 3)), j1: -.05, qx: 10, sq: t < 6 ? -.05 : 0 }); if (f.vy > -3 && t < (hv ? 32 : 24)) return RISE((t - 9) / 5, {});
     return keys([[0, pose({ rot: -.1 }, JUP)], [10, JDN]], Math.max(0, -3 - f.vy)); }
   if (id === 's3') { const t0 = m.su - 1, n = m.turns, end = t0 + 10 * n; // 騰空橫著轉，每轉一圈踢一次
     if (t < t0) return keys([[0, GUARD], [3, pose({ flip: 0 }, SQ), eo], [t0, FLY({ py: -20, F: ['f', 40, 96, 20], t1: .1 })]], t);
-    if (t < end) { const ph = (t - t0) / 10 * 2 * PI - .9, c = COS(ph), s = SIN(ph); return FLY({ tw: Math.max(.34, Math.abs(c)), flip: c < 0 ? 1 : 0, F: ['f', -9 + 3 * s, -7, -68], N: ['f', 58, 150, 92], py: -40 + 6 * s, st: c > .7 ? 1.1 : 1, t1: -.1, hd: .03, uN: 150, aN: 60, uF: 96, aF: 10, rot: -.06, sl: .34, sr: -.34 }); }
-    return f.air ? keys([[0, FLY({ F: ['f', 10, 60, 0] })], [8, JDN]], t - end) : LAND; }
+    if (t < end) return TURN((t - t0) / 10 - .04, {});
+    return f.air ? keys([[0, TUCK({ tw: 1 })], [8, JDN]], t - end) : LAND; }
   if (id === 's4') return keys([[0, GUARD], [5, pose({ px: -34, py: 78, t1: -.1, t2: -.12, hd: .1, uF: 116, aF: 60, uN: 140, aN: 30, N: ['i', -230, 0, 0], F: ['i', 190, 0, 5] }), eo], [m.su - 2, pose({ px: -40, py: 90, t1: -.12, t2: -.14, hd: .1, uF: 124, aF: 84, uN: 142, aN: 30, N: ['i', -230, 0, 0], F: ['i', 190, 0, 5] })], [m.su + 1, pose({ wF: 'P', px: 50, py: 96, t1: .2, t2: .16, hd: .05, uF: 26, aF: 14, uN: 150, aN: 70, N: ['i', -250, 0, 10], F: ['i', 250, 0, 5] }), hit], [m.su + 5, pose({ wF: 'P', px: 56, py: 90, t1: .14, t2: .1, hd: .02, uF: -18, aF: -26, uN: 146, aN: 60, N: ['i', -250, 0, 10], F: ['i', 250, 0, 5] }), eo], [m.su + 14, pose({ wF: 'P', px: 52, py: 84, t1: .12, t2: .08, hd: .02, uF: -14, aF: -22, uN: 142, aN: 50, N: ['i', -250, 0, 10], F: ['i', 250, 0, 5] })], [m.len, GUARD, sm]], t);
   // 空中：收腿 → 斜斜往下踩
-  if (t < m.su) return FLY({ F: ['f', -30, 80, 10], N: ['f', 60, 150, 92], rot: -.14, t1: .12, uN: 140, aN: 40, uF: 90, aF: -20 }); if (f.contact && f.contactT > 3) return pose({ rot: -.2 }, JUP);
+  if (t < 2) return FLY({ F: ['f', -40, 70, 10], N: ['f', 60, 150, 92], rot: -.1, t1: .1 }); if (t < m.su) return AXE({ rot: lerp(-.04, -.2, eo((t - 2) / 4)), j2: lerp(.12, -.12, eo((t - 2) / 3)), j1: -.05, sq: t < 3 ? -.05 : 0 }); if (f.contact && f.contactT > 3) return pose({ rot: -.2 }, JUP);
   return FLY({ F: ['f', -8 + .6 * w, -6, -30], N: ['f', 34, 140, 92], rot: .8, st: t < m.su + 2 ? 1.16 : 1.05, t1: -.06, hd: -.12, uN: 156, aN: 130, uF: 150, aF: 120, sl: .4, sr: -.3 });
 }
 // ---------- 大招：千羽繚亂 ----------
@@ -83,19 +94,20 @@ function superPose(f, sim, tt) {
   if (p && !p.hit && t > SUP.at + 5) return add(pose({ px: 10, py: 90, t1: .2, t2: .14, hd: .2, uN: 100, aN: 60, uF: 88, aF: 70, face: 'B' }, ST), { py: 7 * SIN(tt * .16) });
   if (t < SUP.at) return FLY({ F: ['f', 4, 84, 20], N: ['f', 96, 158, 92], rot: .14, uN: 156, aN: 140, py: 0, dy: -6 });
   if (t < 34) return flurry(t, 14, 4, 5, 4);
-  if (t < 45) return keys([[34, CHAM({ py: 50, F: ['f', 20, 110, 60] })], [36, KICK(-60, { st: .95, N: ['i', -60, 0, 10] })], [37, KICK(-80, { st: 1.12, py: -10, t1: -.18, t2: -.12, hd: -.1, N: ['i', -60, 0, 22], uN: 150, aN: 50, uF: 104, aF: 20 }), line], [42, KICK(-80, { st: 1.02, py: -6, t1: -.18, t2: -.12, hd: -.1, N: ['i', -60, 0, 22], uN: 150, aN: 50, uF: 104, aF: 20 })], [45, KICK(-60, { N: ['i', -60, 0, 10] })]], t);
+  if (t < 36) return CHAM({ py: 40, F: ['f', -10, 104, 60] }); if (t < 45) return HIGH({ rot: -.12, qx: -10, j2: lerp(.1, -.26, eo((t - 35) / 2)), j1: -.05, sq: t < 37 ? -.06 : 0 });
   if (t < SUP.wait) { let i = 0; RUSH.forEach((q, k) => { if (t >= q[0] - 3) i = k; }); const q = RUSH[i], u = t - q[0], s = u < 0 ? .8 + .1 * (u + 3) : u < 2 ? 1.16 : 1.03, fl = q[1] < 0 ? 1 : 0, wd = u < -1 ? 1 : 0, sg = fl ? -1 : 1;
-    const o = q[5] === 'k' ? FLY({ F: wd ? ['f', -20, 60, 0] : ['f', -10, -8, -60], st: s }) : q[5] === 'd' ? FLY({ F: wd ? ['f', -30, 60, 0] : ['f', -8, -6, -30], N: ['f', 34, 140, 92], uN: 156, aN: 130, uF: 150, aF: 120, st: s }) : KICK(-80, { gr: 0, py: -20, N: ['f', 90, 104, 50], F: wd ? ['f', -50, 20, 0] : ['f', -86, -80, -80], st: s, t1: -.18, t2: -.12, hd: -.1, uN: 150, aN: 50, uF: 104, aF: 20 }); return pose({ rot: q[4] * sg + .02 * u * sg, flip: fl, sl: .3, sr: -.3 }, o); }
+    const jj = { j2: wd ? .14 : -.06 + .02 * u, j1: 0 }, o = q[5] === 'k' && i % 2 === 0 ? (wd ? TUCK({}) : BACKK(jj)) : q[5] === 'v' ? (wd ? TUCK({ F: ['f', -50, 20, 0] }) : AXE({ j2: -.2 + .03 * u, j1: -.05 })) : q[5] === 'd' && wd ? AXE({}) : q[5] === 'k' ? FLY({ F: wd ? ['f', -20, 60, 0] : ['f', -10, -8, -60], st: s }) : q[5] === 'd' ? FLY({ F: wd ? ['f', -30, 60, 0] : ['f', -8, -6, -30], N: ['f', 34, 140, 92], uN: 156, aN: 130, uF: 150, aF: 120, st: s }) : KICK(-80, { gr: 0, py: -20, N: ['f', 90, 104, 50], F: wd ? ['f', -50, 20, 0] : ['f', -86, -80, -80], st: s, t1: -.18, t2: -.12, hd: -.1, uN: 150, aN: 50, uF: 104, aF: 20 }); const dw = q[5] === 'd' && wd; return pose({ rot: (dw ? -.15 : q[4]) * sg + .02 * u * sg, flip: fl, sl: .3, sr: -.3 }, o); }
   const T0 = SUP.finish; return keys([[SUP.wait, pose({ flip: 0, face: 'B' }, LAND)], [SUP.wait + 8, pose({ py: 120, px: 0, t1: .16, t2: .08, hd: .16, face: 'B', uN: 128, aN: 0, uF: 84, aF: -30 }, ST), sm], [T0 - 15, pose({ py: 30, px: -10, hd: .06, face: 'B' }, ST), sm], [T0 - 14.9, pose({ py: 30, px: -10, hd: .06, face: '' }, ST)], [T0 - 10, CHAM({ px: -30, t1: -.14, uN: 146, aN: 40, uF: 70, aF: -40 }), eo], [T0 - 3, CHAM({ px: -60, py: 40, t1: -.24, t2: -.08, hd: .1, F: ['f', -40, 118, 60], uN: 152, aN: 60, uF: 62, aF: -30, N: ['i', -82, 0, 0] }), sm], [T0 - 1, KICK(2, { st: .84, px: 0, F: ['f', -16, 24, 0] }), line], [T0, KICK(-24, { st: 1.16, px: 60, t1: -.14, uN: 146, aN: 40, uF: 100, aF: -10, face: 'A' }), line], [T0 + 6, KICK(-22, { st: 1.05, px: 52, t1: -.1, uN: 140, aN: 24, uF: 90, aF: -30 }), eo], [T0 + 18, KICK(-16, { px: 46 }), sm], [T0 + 24, CHAM({ F: ['f', 0, 100, 50] }), sm], [T0 + 32, GUARD, sm]], t);
 }
 // ---------- 開場：轉著落地、站起來、點腳尖、拉護腕、試踢一腳 ----------
-const INTRO = 142;
+const INTRO = 160;
 function intro(t, tt) {
-  if (t < 1) return pose({ gr: 0, dy: 104 }, JDN);
-  if (t < 26) { const u = t / 26, sp = u * 4 * PI, c = COS(sp); return pose({ tw: Math.max(.36, Math.abs(c)), flip: c < 0 ? 1 : 0, dy: 104 * (1 - u * u * u), rot: 0, uN: 150, aN: 120, uF: 30, aF: 60, sl: .4, sr: -.4 }, FLY({ F: ['f', 40, 100, 40], N: ['f', 70, 140, 92], t1: 0 })); }
+  if (t < 1) return TUCK({ dy: 104 });
+  if (t < 34) { const u = t / 34; return pose({ dy: 104 * (1 - u * u * u) }, t < 30 ? TURN(t / 15, {}) : TUCK({ tw: .9 })); }
   const WRIST = pose({ px: -20, py: 14, t1: .02, t2: .04, hd: .16, N: ['i', -150, 0, 0], F: ['i', 130, 0, 5], uN: 104, aN: -10, uF: 104, aF: -160, hF: 0 });
   const tap = q => pose({ px: -30, py: 12, N: ['i', -150, 0, 0], F: ['i', 120, -4 - 20 * q, 40 - 16 * q], t1: -.04, hd: .08, uN: 118, aN: -8, uF: 82, aF: -44 });
-  const L = [[26, LAND], [32, add(LAND, { py: 34, t1: .06 }), eo], [44, pose({ py: 60, px: 0, hd: .12 }, ST), sm], [52, tap(0), sm], [56, tap(1)], [59, tap(0), ei], [63, tap(1)], [66, tap(0), ei], [76, WRIST, sm], [82, add(WRIST, { uN: -4, aN: -10, hd: .03 }), eo], [88, add(WRIST, { uN: 3 })], [94, add(WRIST, { uN: -5, aN: -12, hd: .03 }), eo], [101, CHAM({ px: -10, t1: -.08 }), sm], [104, KICK(-40, { st: .95 })], [105, KICK(-52, { st: 1.1, t1: -.14, uN: 146, aN: 40, uF: 96, aF: -10 }), line], [109, KICK(-50, { st: 1.02, t1: -.12, uN: 140, aN: 26, uF: 90, aF: -20 }), eo], [116, KICK(-46, { t1: -.1 })], [122, CHAM({ F: ['f', -10, 100, 50] }), sm], [130, add(GUARD, { py: 34 }), sm], [INTRO, ST, sm]];
+  if (t >= 124 && t < 138) return HIGH({ j2: lerp(.2, -.16, eo((t - 123) / 2)) + .12 * sm((t - 128) / 10), j1: -.04, qx: -20, sq: t < 125 ? -.05 : 0 });
+  const L = [[34, LAND], [41, add(LAND, { py: 34, t1: .06 }), eo], [55, pose({ py: 60, px: 0, hd: .12 }, ST), sm], [64, tap(0), sm], [69, tap(1)], [73, tap(0), ei], [78, tap(1)], [82, tap(0), ei], [93, WRIST, sm], [100, add(WRIST, { uN: -4, aN: -10, hd: .03 }), eo], [106, add(WRIST, { uN: 3 })], [112, add(WRIST, { uN: -5, aN: -12, hd: .03 }), eo], [121, CHAM({ px: -10, t1: -.08 }), sm], [124, KICK(-30, { st: .95 })], [138, KICK(-40, { t1: -.1 })], [144, CHAM({ F: ['f', -10, 100, 50] }), sm], [152, add(GUARD, { py: 34 }), sm], [INTRO, ST, sm]];
   return keys(L, t);
 }
 // ---------- 每個狀態 ----------
@@ -132,12 +144,12 @@ function base(f, sim, tt, mem) {
     // 摔：腳勾住對手，往上帶、翻過頭頂、往後砸
     case 'throwing': { const k = clamp((t - 8) / 20, 0, 1), a = lerp(6, -172, k), o = { N: ['i', -70, 0, 10], uN: 150, aN: 60, uF: 100, aF: 0, st: .92 }; if (t < 8) return keys([[0, CHAM({ px: 30, F: ['f', -20, 60, 10], uF: 30, aF: 0 })], [8, KICK(8, { st: .86, px: 6, py: 40, F: ['f', -10, 26, 6], uF: 40, aF: 0 }), eo]], t); return a > -92 ? KICK(a, Object.assign({}, o, { t1: -.05 + a * .003, py: 26 - 20 * k, hd: a * .0016 })) : pose({ flip: 1 }, KICK(-180 - a, Object.assign({}, o, { t1: -.3 * (1 - k) + .1 * k, py: 6 + 40 * k }))); }
     case 'hit': { const S0 = Math.max(9, f.stun), q = f.stun > 18 ? 1.3 : 1, h = f.crouch ? pose({ vS: 'W', vN: 'W', N: CR.N, F: CR.F, py: 268 }, HL) : f.hitHi === false ? HL : HH, H = q > 1 ? add(h, { px: h.px * .3, t1: h.t1 * .3, t2: h.t2 * .3 }) : h, h0 = h === HH ? HH0 : mix(ST, h, .55); return keys([[0, h0], [3, H, eo], [S0 * .5, add(H, { px: 6, hd: .08 }), sm], [S0 * .8, mix(H, pose({ face: '' }, GUARD), .7), sm], [S0, GUARD, sm]], t); }
-    case 'cine': { const c = G.cine(f, sim), k = 1 - clamp(c.u / 7, 0, 1), w = SIN(tt * .33); if (c.kind === 'air') return AIRH(w, { rot: c.big ? -.25 : -.55 + .1 * w, hd: -.3 - .3 * k }); const h = c.kind === 'lo' ? HL : HH, sd = c.n % 2 ? .8 : 1.25; return add(h, { px: -30 * k * sd, t2: (c.kind === 'lo' ? .1 : -.1) * k * sd, hd: -.22 * k * sd }); }
-    case 'launch': case 'thrown': { const w = SIN(tt * .35); if (f.st === 'thrown' && t < 8) return add(HL, { px: 8 * SIN(tt * 1.3) }); const r = f.st === 'thrown' ? -(f.spin || 0) * f.face * -1 : f.vy > 0 ? -.35 - clamp(f.vy * .05, 0, .8) : -1.15 + clamp(f.vy * .02, -.3, 0); return AIRH(w, { rot: f.st === 'thrown' ? -Math.abs(f.spin || 0) : r, dy: f.st === 'thrown' ? -20 : clamp(f.y * .4 - 60, -60, 0) }); }
+    case 'cine': { const c = G.cine(f, sim), k = 1 - clamp(c.u / 7, 0, 1), w = SIN(tt * .33); if (c.kind === 'air') return HURT(w, { rot: (c.big ? .3 : .12 + .08 * w) - .22 * k * (c.n % 2 ? 1 : -.4), j1: -.12 * k, j2: -.1 * w - .2 * k, j5: .1 * w - .16 * k }); const h = c.kind === 'lo' ? HL : HH, sd = c.n % 2 ? .8 : 1.25; return add(h, { px: -30 * k * sd, t2: (c.kind === 'lo' ? .1 : -.1) * k * sd, hd: -.22 * k * sd }); }
+    case 'launch': case 'thrown': { const w = SIN(tt * .35); if (f.st === 'thrown' && t < 8) return add(HL, { px: 8 * SIN(tt * 1.3) }); if (f.st === 'thrown') return HURT(w, { rot: .97 - Math.abs(f.spin || 0), dy: -20 }); const k = Math.exp(-t * .25); return HURT(w, { rot: f.vy > 0 ? .34 - clamp(f.vy * .03, 0, .4) : .34 - clamp(-f.vy * .035, 0, .42), dy: clamp(f.y * .4 - 60, -60, 0), j1: -.04 * w - .12 * k, j2: -.1 * w - .24 * k, j5: .1 * w - .2 * k, sq: .05 * k }); }
     case 'super': return superPose(f, sim, tt);
-    case 'down': { const k = Math.exp(-t * .22); return LIE({ dy: -72 + 14 * k * Math.abs(COS(t * .5)), F: ['f', 92 - 40 * k * COS(t * .6), 82 - 30 * k * COS(t * .6), 40], uF: 118 - 60 * k * COS(t * .5), aF: 86 - 60 * k * COS(t * .5), hd: -.12 + .012 * SIN(tt * .08) }); }
-    case 'wake': return keys([[0, LIE({})], [4, LIE({ rot: -1.1, dy: -50, t1: .2, hd: .1, F: ['f', 60, 110, 40] }), sm], [4.1, SWP({ F: ['i', 220, 0, 4], px: -40, uN: 170, aN: 130 })], [9, SWP({ F: ['i', 190, 0, 4], px: -20 }), sm], [15, GUARD, sm]], t);
-    case 'win': return keys([[0, GUARD], [10, pose({ py: 90, t1: .12 }, ST), sm], [20, WINP, eo], [26, add(WINP, { py: 8 })], [32, add(WINP, { px: 3 * SIN(tt * .05), t1: .01 * SIN(tt * .06), uF: 2 * SIN(tt * .06), hd: .015 * SIN(tt * .05), F: ['', 2 * SIN(tt * .06), 3 * SIN(tt * .06 - .5), 0] })]], t);
+    case 'down': { const k = Math.exp(-t * .2), c = COS(t * .5), br = SIN(tt * .07); return DOWN({ qy: -26 * k * Math.abs(c), j1: .16 * k * c + .008 * br, j2: -.3 * k * c, j5: -.24 * k * c, j3: -.3 * k * c }); }
+    case 'wake': if (t < 3) return DOWN({ j1: .06 * t, j2: -.05 * t }); return keys([[3, LIE({ rot: -1.3 })], [5, LIE({ rot: -1.1, dy: -50, t1: .2, hd: .1, F: ['f', 60, 110, 40] }), sm], [5.1, SWP({ F: ['i', 220, 0, 4], px: -40, uN: 170, aN: 130 })], [9, SWP({ F: ['i', 190, 0, 4], px: -20 }), sm], [15, GUARD, sm]], t);
+    case 'win': { if (t < 19) return keys([[0, GUARD], [10, pose({ py: 90, t1: .12, uF: 100, aF: -20 }, ST), sm], [18, pose({ face: '' }, WINP), ei]], t); const k = Math.exp(-(t - 19) * .16), c = COS((t - 19) * .5); return WINPL({ j4: -.5 * k * c + .035 * SIN(tt * .07), j1: -.1 * k * c + .014 * SIN(tt * .05), qy: 5 * k * c, sq: -.05 * k * c }); }
   }
   return idle(t, tt, 1);
 }
@@ -183,7 +195,7 @@ const tint = img => { const w = img.width, H = img.height, c = G.mk(w, H), x = c
 G.addFighter({
   key: 'kohane', name: '小羽', rig: R, pose: kohanePose, tint, fast: Object.fromEntries(Object.keys(FAST).map(k => [k, 0])), img: { src: 'img/kohane.webp', pack: 'kohane' }, ref: { src: 'img/kohane-ref.webp', pack: 'kohane-ref' },
   el: { c: '#ff9ec0', hot: '#fff0f6', deep: '#b8416f', rgb: [255, 158, 192], name: '羽' },
-  rules: { hp: 900, w: 54, sw: 38, wt: 1.03, reach: 1, power: 1, walkF: 4.1, walkB: 3.3, dash: 15.5, jump: 19, jx: 6.6, intro: INTRO, introWait: 0, beats: { 27: 'land', 57: 'tap', 64: 'tap', 78: 'wrist', 90: 'wrist', 105: 'kick' }, moves: M, sup, bot: ['s4', 's2', 's1'], botAir: ['as'], cmd: { '236K': 's1', '623K': 's2', '214K': 's3', '236P': 's4', 'j236K': 'as', '236236K': 'X' } },
+  rules: { hp: 900, w: 54, sw: 38, wt: 1.03, reach: 1, power: 1, walkF: 4.1, walkB: 3.3, dash: 15.5, jump: 19, jx: 6.6, intro: INTRO, introWait: 0, beats: { 34: 'land', 73: 'tap', 82: 'tap', 96: 'wrist', 109: 'wrist', 124: 'kick' }, moves: M, sup, bot: ['s4', 's2', 's1'], botAir: ['as'], cmd: { '236K': 's1', '623K': 's2', '214K': 's3', '236P': 's4', 'j236K': 'as', '236236K': 'X' } },
   normals: [['站著', '快拳', '低踢，再按接高一點的踢', '跨步直拳', '側踢，最遠'], ['蹲著', '蹲拳', '踢腳尖', '上勾拳，能把人打上天', '大掃腿，會倒地'], ['跳起來', '輕拳', '短踢', '往下打', '飛踢']], throwName: '羽旋摔',
   ai: { like: { far: { s1: 3, walk: 4, dash: 2, air: 1, wait: 1 }, mid: { s3: 3, walk: 3, air: 2, A3: 2, s1: 1, wait: 1, back: 1 }, near: { str: 6, low: 3, A3: 1, thr: 1.5, back: 1, wait: 1 } }, ender: ['s3', 's2', 's3'] },
   head(x, face, R) { x.scale(.46, -.46); x.translate(-452, -205); const m = [1, 0, 0, 1, 0, 0]; R.part(x, 'hair', m, [0, 0, 0]); R.part(x, 'head', m, [0]); const F = { h: 'faceH', k: 'faceB', a: 'faceA', w: 'faceW' }[face]; if (F) R.part(x, F, m); R.part(x, 'bow', m, [0, 0]); },
@@ -196,6 +208,6 @@ G.addFighter({
     { id: 'X', name: '千羽繚亂', m: '236236', b: '腳', sup: 1, want: 400, note: '' }
   ]
 });
-R.poses = { ST, GUARD, CR, BLK, CHAM, KICK, FLY, SWP, JAB, PUN, JUP, JDN, LAND, HH, HL, AIRH, LIE, WINP }; root.KOSUP = SUP;
+R.poses = { ST, GUARD, CR, BLK, CHAM, KICK, FLY, SWP, HIGH, AXE, BACKK, HURT, DOWN, WINPL, JAB, PUN, JUP, JDN, LAND, HH, HL, AIRH, LIE, WINP }; root.KOSUP = SUP;
 if (typeof module !== 'undefined') module.exports = G;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

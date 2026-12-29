@@ -18,8 +18,8 @@ TOR.W.w = [7, -46]; const PV = [388 - GX, 500 - GY];
 // px,py 骨盆；pr 骨盆轉；t1 腰、t2 胸（往前彎為正，弧度）；hd 頭的角度
 // N/F 後腳前腳：['i', 腳踝 x, 離地高, 腳掌角度] 踩地，或 ['f', 大腿, 小腿, 腳掌] 直接給角度
 // uN aN 後手上臂前臂、uF aF 前手；v*：用哪張圖的部位；hb 馬尾、sl sr 裙襬前後、kb 領巾
-const REST = { px: 0, py: 0, pr: 0, t1: 0, t2: 0, hd: 0, N: ['i', -269, 0, 0], F: ['i', 268, 0, 5], uN: 123, aN: -15, hN: 0, uF: 71, aF: -66, hF: 0, vT: 'S', vS: 'S', vN: 'S', vF: 'S', wN: 'S', wF: 'S', st: 1, hb: 0, sl: 0, sr: 0, kb: 0, rot: 0, dy: 0, sq: 0, flip: 0, face: '', gr: 1, tw: 1, ko: null };
-const DISC = { vT: 1, vS: 1, vN: 1, vF: 1, wN: 1, wF: 1, flip: 1, face: 1, gr: 1, ko: 1 }, pose = (o, from) => Object.assign({}, from || REST, o);
+const REST = { px: 0, py: 0, pr: 0, t1: 0, t2: 0, hd: 0, N: ['i', -269, 0, 0], F: ['i', 268, 0, 5], uN: 123, aN: -15, hN: 0, uF: 71, aF: -66, hF: 0, vT: 'S', vS: 'S', vN: 'S', vF: 'S', wN: 'S', wF: 'S', st: 1, hb: 0, sl: 0, sr: 0, kb: 0, rot: 0, dy: 0, sq: 0, pl: '', j1: 0, j2: 0, j3: 0, j4: 0, j5: 0, qx: 0, qy: 0, flip: 0, face: '', gr: 1, tw: 1, ko: null };
+const DISC = { pl: 1, vT: 1, vS: 1, vN: 1, vF: 1, wN: 1, wF: 1, flip: 1, face: 1, gr: 1, ko: 1 }, pose = (o, from) => Object.assign({}, from || REST, o);
 const mix = (a, b, t) => { if (t <= 0) return a; if (t >= 1) return b; const r = {}; for (const k in REST) { const x = a[k], y = b[k]; r[k] = DISC[k] ? (t < .5 ? x : y) : Array.isArray(x) ? (x[0] === y[0] ? x.map((v, i) => i ? lerp(v, y[i], t) : v) : t < .5 ? x : y) : lerp(x, y, t); } return r; };
 const add = (p, o) => { const r = Object.assign({}, p); for (const k in o) r[k] = Array.isArray(o[k]) ? r[k].map((v, i) => i ? v + (o[k][i] || 0) : v) : r[k] + o[k]; return r; };
 const keys = (L, t) => { if (t <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (t <= L[i][0]) return mix(L[i - 1][1], L[i][1], (L[i][2] || sm)((t - L[i - 1][0]) / (L[i][0] - L[i - 1][0]))); return L[L.length - 1][1]; };
@@ -65,6 +65,19 @@ function part(x, n, m, A, lm) { // lm：四肢，要照骨頭長度伸縮
   }
   x.setTransform(T0);
 }
+// ---------- 整張的姿勢（高踢、下劈、背面迴旋、被打飛、倒地、勝利）：一張圖一片網格 ----------
+// pose.pl 是哪一張，j1 上身、j2 踢的腳、j3 後手、j4 前手、j5 另一腳，都是弧度；qx qy 移動。馬尾自己甩
+const PL = root.KOHANE2 || {}, JN = { up: 'j1', leg: 'j2', armN: 'j3', armF: 'j4', leg2: 'j5' };
+const plA = p => { const d = p.ko && p.ko.ko && p.ko.ko.dy; return PL[p.pl].n.map(n => n === 'h1' ? (d ? d[0] : 0) : n === 'h2' ? (d ? d[1] : 0) : JN[n] ? p[JN[n]] : 0); };
+function plT(P, A, p, x, y, w, k) { for (let i = A.length - 1; i >= 0; i--) { const th = A[i] * w[i + k]; if (th) { const c = Math.cos(th), s = Math.sin(th), j = P.j[i], dx = x - j[0], dy = y - j[1]; x = j[0] + c * dx - s * dy; y = j[1] + s * dx + c * dy; } } return [x + p.qx, y + p.qy]; }
+const plPt = (p, A, n) => { const q = PL[p.pl].p[n]; return plT(PL[p.pl], A, p, q[0], q[1], q, 2); };
+function plate(x, p, I) {
+  const P = PL[p.pl], A = plA(p), [ax, ay, aw, ah] = P.a, [ox, oy] = P.o, T0 = x.getTransform(), M0 = T0.a, M1 = T0.b, M2 = T0.c, M3 = T0.d, M4 = T0.e, M5 = T0.f; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  for (const c of P.c) { const [x0, y0, x1, y1] = c, w = x1 - x0, h = y1 - y0, a = plT(P, A, p, x0 + ox, y0 + oy, c[4], 0), b = plT(P, A, p, x1 + ox, y0 + oy, c[5], 0), d = plT(P, A, p, x1 + ox, y1 + oy, c[6], 0), e = plT(P, A, p, x0 + ox, y1 + oy, c[7], 0), ex = a[0] + d[0] - b[0] - e[0], ey = a[1] + d[1] - b[1] - e[1], sx = ax + x0 * SC, sy = ay + y0 * SC, sw = w * SC, sh = h * SC;
+    if (ex * ex + ey * ey < 5) { const l = Math.min(1, x0 * SC), t = Math.min(1, y0 * SC), R = Math.max(0, Math.min(1, aw - x1 * SC)), u = Math.max(0, Math.min(1, ah - y1 * SC)), A0 = (b[0] - a[0]) / w, A1 = (b[1] - a[1]) / w, A2 = (e[0] - a[0]) / h, A3 = (e[1] - a[1]) / h; x.setTransform(M0 * A0 + M2 * A1, M1 * A0 + M3 * A1, M0 * A2 + M2 * A3, M1 * A2 + M3 * A3, M0 * a[0] + M2 * a[1] + M4, M1 * a[0] + M3 * a[1] + M5); x.drawImage(I, sx - l, sy - t, sw + l + R, sh + t + u, -l / SC, -t / SC, w + (l + R) / SC, h + (t + u) / SC); stat.q++; }
+    else { x.setTransform(T0); tri(x, I, sx, sy, sw, sh, w, h, a, b, e, a, b, e); tri(x, I, sx, sy, sw, sh, w, h, [b[0] + e[0] - d[0], b[1] + e[1] - d[1]], b, e, b, d, e); stat.t += 2; } }
+  x.setTransform(T0);
+}
 function figure(x, p, s) {
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; const arm = (k, v, A) => { if (A.b.one) part(x, 'arm' + k + v, A.m, A.a, A); else { part(x, 'arm' + k + 'u' + v, A.mu, []); part(x, 'arm' + k + 'f' + v, A.mf, [A.a[1]]); } }, plant = p.wF === 'W' && p.vT === 'W';
   part(x, 'hair', s.hair.m, s.hair.a); if (!plant) arm('F', p.wF, s.armF); part(x, 'skirtB' + p.vS, s.skirt.m, s.skirt.a); part(x, 'legF' + p.vF, s.legF.m, s.legF.a, s.legF); part(x, 'legN' + p.vN, s.legN.m, s.legN.a, s.legN);
@@ -80,7 +93,7 @@ function sway(f, p, v) {
   if (!c.P) { c.P = [tie]; let q = tie; for (let i = 0; i < 3; i++) { const a = goal(i); q = [q[0] + z * Math.cos(a) * HL[i], q[1] + Math.sin(a) * HL[i]]; c.P.push(q); } c.O = c.P.map(q => q.slice()); }
   c.n++; const wind = Math.sin(c.n * .043) * .9 + Math.sin(c.n * .097) * .5, P = c.P, O = c.O; if (c.z !== z) { for (let i = 1; i < 4; i++) { P[i][0] = 2 * tie[0] - P[i][0] * 1; O[i][0] = P[i][0]; O[i][1] = P[i][1]; } c.z = z; }
   P[0] = tie; O[0] = tie; let q = tie; for (let i = 1; i < 4; i++) { const n = P[i], o = O[i], vx = clamp((n[0] - o[0]) * .86, -60, 60), vy = clamp((n[1] - o[1]) * .86, -60, 60); O[i] = n.slice(); const a = goal(i - 1), g = [q[0] + z * Math.cos(a) * HL[i - 1], q[1] + Math.sin(a) * HL[i - 1]], k = [.3, .15, .1][i - 1]; let X = n[0] + vx + (g[0] - n[0]) * k - z * wind * .5 * i, Y = n[1] + vy + (g[1] - n[1]) * k + 1.4; const dx = X - q[0], dy = Y - q[1], d = Math.hypot(dx, dy) || 1; X = q[0] + dx / d * HL[i - 1]; Y = q[1] + dy / d * HL[i - 1]; P[i] = [X, Y]; q = P[i]; }
-  let prev = p.bn.hd, lim = [.95, .75, .8]; for (let i = 0; i < 3; i++) { const a = Math.atan2(P[i + 1][1] - P[i][1], z * (P[i + 1][0] - P[i][0])) - rl, t = clamp(wrap(a - HD[i] - prev), -lim[i], lim[i]); c.h[i] = t; prev += t; }
+  let prev = p.bn.hd, lim = [.95, .75, .8]; for (let i = 0; i < 3; i++) { const a = Math.atan2(P[i + 1][1] - P[i][1], z * (P[i + 1][0] - P[i][0])) - rl, t = clamp(wrap(a - HD[i] - prev), -lim[i], lim[i]); c.h[i] = t; prev += t; } { const m = c.hm || (c.hm = c.h.slice()); for (let i = 0; i < 3; i++) m[i] += (c.h[i] - m[i]) * .07; const q = c.n * .06; c.dy = [clamp((c.h[0] - m[0]) * .55, -.3, .3) + .02 * Math.sin(q), clamp((c.h[1] - m[1]) * .7, -.4, .4) + .05 * Math.sin(q - .9)]; }
   const spring = (i, key, sub2, tgt, k, d) => { const cur = sub2 == null ? c[key] : c[key][sub2]; c.vv[i] = clamp((c.vv[i] + (tgt - cur) * k) * d, -.3, .3); const n = clamp(cur + c.vv[i], -1.15, 1.15); if (sub2 == null) c[key] = n; else c[key][sub2] = n; };
   const vx = z * (tie[0] - c.tie[0]), vy = tie[1] - c.tie[1], px = z * (pv[0] - c.pv[0]), py = pv[1] - c.pv[1], kx = z * (kn[0] - c.kn[0]), ky = kn[1] - c.kn[1]; c.tie = tie; c.pv = pv; c.kn = kn;
   spring(0, 'b', 0, clamp(vx * .035 + vy * .02, -.7, .9) - rr * .4 + wind * .03, .16, .8); spring(1, 'b', 1, c.b[0] * .7 + wind * .03, .13, .82); spring(2, 'k', 0, clamp(kx * .035 + ky * .015, -.5, 1.1) - s.r2 * .3 + wind * .02, .17, .82); spring(3, 'k', 1, clamp(kx * .04 - ky * .02, -.5, 1.1) - s.r2 * .3 + wind * .03, .14, .84);
@@ -99,10 +112,11 @@ R.solve = function (p) {
   const o0 = p.ko || {}; p = Object.assign({}, p); if (p.wF === 'S' && Math.abs(p.uF - p.aF) < 80) p.wF = p.uF > 62 ? 'W' : 'P'; // 前手伸直時換成直拳那張的手，手肘才不會露出補的地方
   const b = ease(p, bones(p)); if (p.ko && p.vS === 'W' && p.vT !== 'W' && (b.y < PV[1] + 190 || Math.cos(b.Nt) > WT)) { p.vS = 'S'; if (p.vN === 'W') p.vN = 'S'; } p.bn = b; const s = p.s = place(p, b, null), g = q => [q[0] * K, -q[1] * K], toe = (L, a) => [L.e[0] + Math.cos(a) * 62 - Math.sin(a) * 40, L.e[1] + Math.sin(a) * 62 + Math.cos(a) * 40];
   p.sx = (1 + p.sq) * p.tw; p.sy = 1 - p.sq; p.F = g(s.armF.tip); p.B = g(s.armN.tip); p.f = [...g(toe(s.legF, s.fF)), 0]; p.b = [...g(toe(s.legN, s.fN)), 0]; p.vL = g(s.armF.k); p.vR = g(s.armN.k); p.aL = g(s.legF.e); p.aR = g(s.legN.e); p.kF = g(s.legF.k); p.kN = g(s.legN.k); p.headG = g(s.nk); p.tie = g(s.tie); p.dx = 0; p.wa = 0; p.a = 1;
+  if (p.pl && !PL[p.pl]) p.pl = ''; if (p.pl) { const A = plA(p); for (const k of ['F', 'B', 'f', 'b', 'vL', 'vR', 'aL', 'aR', 'kF', 'kN', 'tie', 'headG']) p[k] = g(plPt(p, A, k)); }
   if (R.force) p.F = p.f = R.force(o0.f, p); const o = p.ko; if (o && o.need) { o.need = 0; if (!o.hold) sway(o.f, p, o); } return p;
 };
 R.draw = function (x, p, alt) {
-  if (!R.img) return; const s = place(p, p.bn, p.ko && p.ko.ko); x.save(); if (p.flip) x.scale(-1, 1); if (p.dy) x.translate(0, p.dy); if (p.rot) { x.translate(0, 100); x.rotate(-p.rot * (p.flip ? -1 : 1)); x.translate(0, -100); } x.scale(K * p.sx, -K * p.sy); const I = R.img; if (alt && R.alt) R.img = R.alt; figure(x, p, s); R.img = I; x.restore();
+  if (!R.img) return; const s = place(p, p.bn, p.ko && p.ko.ko); x.save(); if (p.flip) x.scale(-1, 1); if (p.dy) x.translate(0, p.dy); if (p.rot) { x.translate(0, 100); x.rotate(-p.rot * (p.flip ? -1 : 1)); x.translate(0, -100); } x.scale(K * p.sx, -K * p.sy); if (p.pl && R.img2) plate(x, p, alt && R.alt2 || R.img2); else { const I = R.img; if (alt && R.alt) R.img = R.alt; figure(x, p, s); R.img = I; } x.restore();
 };
 // 任何一個姿勢都能單獨畫（特寫、縮圖用），a 是飄的角度
 R.still = (x, p, a) => { p = Object.assign({}, p, { ko: null }); p.bn = bones(p); const s = place(p, p.bn, Object.assign(still(), a)); x.save(); x.scale(1, 1); figure(x, p, s); x.restore(); };
