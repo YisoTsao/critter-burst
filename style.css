@@ -231,3 +231,6 @@ html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
 #load{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0b0618;transition:opacity .3s}#load i{width:46px;height:42px;border-radius:50%;background:radial-gradient(circle,#fffbe6,#ff8a2a);box-shadow:0 0 40px #ff8a2a;animation:glow 1s ease-in-out infinite}#load.off{opacity:0;pointer-events:none}
 @keyframes glow{50%{opacity:.35;transform:scale(.9)}}
 @media (prefers-reduced-motion:reduce){#coach,#coach kbd,#load i{animation:none}}
+html:lang(en) kbd{font-family:Nunito,sans-serif}
+html:lang(en) .who .g{font-size:3.7cqw;top:.5em;right:.75em}html:lang(en) .who.r .g{right:.35em}
+html:lang(en) .touch .who .g{font-size:26px;top:.35em}
