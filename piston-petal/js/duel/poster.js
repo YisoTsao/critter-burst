@@ -18,7 +18,7 @@ class Poster {
     const S = o.s || (one != null ? 2.5 : 2.45), at = o.at || (one != null ? [[420, 690], [420, 690]] : [[262, 694], [1018, 694]]), N = Math.round(960 * q);
     for (const i of [0, 1]) { if (one != null && i !== one) continue; const f = this.s.f[i], R = FT[f.key].rig, p0 = this.p0 && this.p0[i], p1 = this.p[i], P = a != null && a < .999 && p0 && R.tween ? R.tween(p0, p1, a) : p1, face = one != null ? 1 : i ? -1 : 1, e = eo(this.sw[i] / 16), dx = (1 - e) * (face > 0 ? -260 : 260), [X, Y] = at[i], alt = this.same && i === 1;
       set(); x.globalAlpha = .5 * e; x.fillStyle = '#1c0f14'; x.beginPath(); x.ellipse(X + dx, Y - 4, 190 * S / 2.4, 20, 0, 0, 7); x.fill(); x.globalAlpha = e;
-      if (B && B.ok && !o.two) { B.size(N); const k = S * q, r = B.begin(k, face, N / 2, N * .9); G.drawFighter(r, f, P, {}, { alt }); B.end(i, { rc: [1, .93, .8, .55], ro: [-face * 5 * k / N, 3 * k / N] }); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(B.pic(), i * N, 0, N, N, Math.round((X + dx) * q - N / 2), Math.round(Y * q - N * .9), N, N); }
+      if (B && B.ok && !o.two) { B.size(N); const k = S * q, r = B.begin(k, face, N / 2, N * .9); G.drawFighter(r, f, P, {}, { alt }); B.end(i, { rc: [1, .93, .8, .4], ro: [-face * 1.7 * k / N, 1.3 * k / N] }); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(B.pic(), i * N, 0, N, N, Math.round((X + dx) * q - N / 2), Math.round(Y * q - N * .9), N, N); }
       else { x.translate(X + dx, Y); x.scale(S * face, -S); G.drawFighter(x, f, P, {}, { alt }); } x.globalAlpha = 1; }
     set();
   }
