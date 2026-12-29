@@ -234,3 +234,5 @@ html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
 html:lang(en) kbd{font-family:Nunito,sans-serif}
 html:lang(en) .who .g{font-size:3.7cqw;top:.5em;right:.75em}html:lang(en) .who.r .g{right:.35em}
 html:lang(en) .touch .who .g{font-size:26px;top:.35em}
+.touch .title>div:first-child{flex:1 1 0}.touch .title>div:last-child{flex:none}.touch .lamps{flex-wrap:wrap}.touch .lamps i{width:19px;height:19px;font-size:11px;border-width:1px}.touch .lamps span{margin-left:0;flex-basis:100%}
+html:lang(en) .touch h1{font-size:min(8.6cqw,calc(var(--h)*.21))}
