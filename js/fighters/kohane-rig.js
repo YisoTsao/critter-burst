@@ -57,14 +57,16 @@ function part(x, n, m, A, lm) { // lm：四肢，要照骨頭長度伸縮
   const P = D.parts[n], I = R.img, [ax, ay, aw, ah] = P.a, [ox, oy] = P.o, [PW, PH] = P.s; if (!P.j.length) { x.save(); x.transform(...m); x.drawImage(I, ax, ay, aw, ah, ox, oy, PW, PH); x.restore(); stat.q++; return; }
   const js = P.j, N = js.length, B = lm && lm.b, s1 = lm ? lm.k1 - 1 : 0, s2 = lm ? lm.k2 - 1 : 0, d1 = B && [Math.cos(B.th), Math.sin(B.th)], d2 = B && [Math.cos(B.sh), Math.sin(B.sh)];
   const tf = (px, py, w) => { for (let i = N - 1; i >= 0; i--) { if (i === 0 && s2 && w[0]) { const q = clamp((px - B.n[0]) * d2[0] + (py - B.n[1]) * d2[1], 0, B.l2) * s2 * w[0]; px += d2[0] * q; py += d2[1] * q; } const th = A[i] * w[i]; if (th) { const c = Math.cos(th), s = Math.sin(th), dx = px - js[i][0], dy = py - js[i][1]; px = js[i][0] + c * dx - s * dy; py = js[i][1] + s * dx + c * dy; } } if (s1) { const q = clamp((px - B.h[0]) * d1[0] + (py - B.h[1]) * d1[1], 0, B.l1) * s1; px += d1[0] * q; py += d1[1] * q; } return [m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5]]; };
+  const T0 = x.getTransform(), M0 = T0.a, M1 = T0.b, M2 = T0.c, M3 = T0.d, M4 = T0.e, M5 = T0.f; // 直接設好整個變換，不用一格一格 save、restore
   for (const c of P.c) {
     const [x0, y0, x1, y1] = c, w = x1 - x0, h = y1 - y0, a = tf(x0 + ox, y0 + oy, c[4]), b = tf(x1 + ox, y0 + oy, c[5]), d = tf(x1 + ox, y1 + oy, c[6]), e = tf(x0 + ox, y1 + oy, c[7]), ex = a[0] + d[0] - b[0] - e[0], ey = a[1] + d[1] - b[1] - e[1], sx = ax + x0 * SC, sy = ay + y0 * SC, sw = w * SC, sh = h * SC;
-    if (ex * ex + ey * ey < 5) { const g = 1, l = Math.min(g, x0 * SC), t = Math.min(g, y0 * SC), R = Math.min(g, aw - x1 * SC), u = Math.min(g, ah - y1 * SC); x.save(); x.transform((b[0] - a[0]) / w, (b[1] - a[1]) / w, (e[0] - a[0]) / h, (e[1] - a[1]) / h, a[0], a[1]); x.drawImage(I, sx - l, sy - t, sw + l + R, sh + t + u, -l / SC, -t / SC, w + (l + R) / SC, h + (t + u) / SC); x.restore(); stat.q++; }
-    else { tri(x, I, sx, sy, sw, sh, w, h, a, b, e, a, b, e); tri(x, I, sx, sy, sw, sh, w, h, [b[0] + e[0] - d[0], b[1] + e[1] - d[1]], b, e, b, d, e); stat.t += 2; }
+    if (ex * ex + ey * ey < 5) { const g = 1, l = Math.min(g, x0 * SC), t = Math.min(g, y0 * SC), R = Math.min(g, aw - x1 * SC), u = Math.min(g, ah - y1 * SC); const A0 = (b[0] - a[0]) / w, A1 = (b[1] - a[1]) / w, A2 = (e[0] - a[0]) / h, A3 = (e[1] - a[1]) / h; x.setTransform(M0 * A0 + M2 * A1, M1 * A0 + M3 * A1, M0 * A2 + M2 * A3, M1 * A2 + M3 * A3, M0 * a[0] + M2 * a[1] + M4, M1 * a[0] + M3 * a[1] + M5); x.drawImage(I, sx - l, sy - t, sw + l + R, sh + t + u, -l / SC, -t / SC, w + (l + R) / SC, h + (t + u) / SC); stat.q++; }
+    else { x.setTransform(T0); tri(x, I, sx, sy, sw, sh, w, h, a, b, e, a, b, e); tri(x, I, sx, sy, sw, sh, w, h, [b[0] + e[0] - d[0], b[1] + e[1] - d[1]], b, e, b, d, e); stat.t += 2; }
   }
+  x.setTransform(T0);
 }
 function figure(x, p, s) {
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; const arm = (k, v, A) => { if (A.b.one) part(x, 'arm' + k + v, A.m, A.a, A); else { part(x, 'arm' + k + 'u' + v, A.mu, []); part(x, 'arm' + k + 'f' + v, A.mf, [A.a[1]]); } }, plant = p.wF === 'W';
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; const arm = (k, v, A) => { if (A.b.one) part(x, 'arm' + k + v, A.m, A.a, A); else { part(x, 'arm' + k + 'u' + v, A.mu, []); part(x, 'arm' + k + 'f' + v, A.mf, [A.a[1]]); } }, plant = p.wF === 'W' && p.vT === 'W';
   part(x, 'hair', s.hair.m, s.hair.a); if (!plant) arm('F', p.wF, s.armF); part(x, 'skirtB' + p.vS, s.skirt.m, s.skirt.a); part(x, 'legF' + p.vF, s.legF.m, s.legF.a, s.legF); part(x, 'legN' + p.vN, s.legN.m, s.legN.a, s.legN);
   part(x, 'torso' + p.vT, s.torso.m, s.torso.a); part(x, 'skirt' + p.vS, s.skirt.m, s.skirt.a); part(x, 'ker', s.ker.m, s.ker.a); if (plant) arm('F', p.wF, s.armF); part(x, 'head', s.head.m, s.head.a); if (p.face) part(x, 'face' + p.face, s.head.m); part(x, 'bow', s.bow.m, s.bow.a); arm('N', p.wN, s.armN);
 }
@@ -94,7 +96,7 @@ function ease(p, b) {
 }
 const WT = -.62; // 掃腿那張的裙子貼著後大腿，大腿太直就換回一般的裙子
 R.solve = function (p) {
-  const o0 = p.ko || {}; p = Object.assign({}, p); if (p.wF === 'S' && Math.abs(p.uF - p.aF) < 80) p.wF = 'P'; // 前手伸直時換成直拳那張的手，手肘才不會露出補的地方
+  const o0 = p.ko || {}; p = Object.assign({}, p); if (p.wF === 'S' && Math.abs(p.uF - p.aF) < 80) p.wF = p.uF > 62 ? 'W' : 'P'; // 前手伸直時換成直拳那張的手，手肘才不會露出補的地方
   const b = ease(p, bones(p)); if (p.ko && p.vS === 'W' && p.vT !== 'W' && (b.y < PV[1] + 190 || Math.cos(b.Nt) > WT)) { p.vS = 'S'; if (p.vN === 'W') p.vN = 'S'; } p.bn = b; const s = p.s = place(p, b, null), g = q => [q[0] * K, -q[1] * K], toe = (L, a) => [L.e[0] + Math.cos(a) * 62 - Math.sin(a) * 40, L.e[1] + Math.sin(a) * 62 + Math.cos(a) * 40];
   p.sx = (1 + p.sq) * p.tw; p.sy = 1 - p.sq; p.F = g(s.armF.tip); p.B = g(s.armN.tip); p.f = [...g(toe(s.legF, s.fF)), 0]; p.b = [...g(toe(s.legN, s.fN)), 0]; p.vL = g(s.armF.k); p.vR = g(s.armN.k); p.aL = g(s.legF.e); p.aR = g(s.legN.e); p.kF = g(s.legF.k); p.kN = g(s.legN.k); p.headG = g(s.nk); p.tie = g(s.tie); p.dx = 0; p.wa = 0; p.a = 1;
   if (R.force) p.F = p.f = R.force(o0.f, p); const o = p.ko; if (o && o.need) { o.need = 0; if (!o.hold) sway(o.f, p, o); } return p;

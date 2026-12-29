@@ -91,8 +91,8 @@ function superPose(f, sim, tt) {
 // ---------- 開場：轉著落地、站起來、點腳尖、拉護腕、試踢一腳 ----------
 const INTRO = 142;
 function intro(t, tt) {
-  if (t < 1) return pose({ gr: 0, dy: 165 }, JDN);
-  if (t < 26) { const u = t / 26, sp = u * 4 * PI, c = COS(sp); return pose({ tw: Math.max(.36, Math.abs(c)), flip: c < 0 ? 1 : 0, dy: 165 * (1 - u * u * u), rot: 0, uN: 150, aN: 120, uF: 30, aF: 60, sl: .4, sr: -.4 }, FLY({ F: ['f', 40, 100, 40], N: ['f', 70, 140, 92], t1: 0 })); }
+  if (t < 1) return pose({ gr: 0, dy: 104 }, JDN);
+  if (t < 26) { const u = t / 26, sp = u * 4 * PI, c = COS(sp); return pose({ tw: Math.max(.36, Math.abs(c)), flip: c < 0 ? 1 : 0, dy: 104 * (1 - u * u * u), rot: 0, uN: 150, aN: 120, uF: 30, aF: 60, sl: .4, sr: -.4 }, FLY({ F: ['f', 40, 100, 40], N: ['f', 70, 140, 92], t1: 0 })); }
   const WRIST = pose({ px: -20, py: 14, t1: .02, t2: .04, hd: .16, N: ['i', -150, 0, 0], F: ['i', 130, 0, 5], uN: 104, aN: -10, uF: 104, aF: -160, hF: 0 });
   const tap = q => pose({ px: -30, py: 12, N: ['i', -150, 0, 0], F: ['i', 120, -4 - 20 * q, 40 - 16 * q], t1: -.04, hd: .08, uN: 118, aN: -8, uF: 82, aF: -44 });
   const L = [[26, LAND], [32, add(LAND, { py: 34, t1: .06 }), eo], [44, pose({ py: 60, px: 0, hd: .12 }, ST), sm], [52, tap(0), sm], [56, tap(1)], [59, tap(0), ei], [63, tap(1)], [66, tap(0), ei], [76, WRIST, sm], [82, add(WRIST, { uN: -4, aN: -10, hd: .03 }), eo], [88, add(WRIST, { uN: 3 })], [94, add(WRIST, { uN: -5, aN: -12, hd: .03 }), eo], [101, CHAM({ px: -10, t1: -.08 }), sm], [104, KICK(-40, { st: .95 })], [105, KICK(-52, { st: 1.1, t1: -.14, uN: 146, aN: 40, uF: 96, aF: -10 }), line], [109, KICK(-50, { st: 1.02, t1: -.12, uN: 140, aN: 26, uF: 90, aF: -20 }), eo], [116, KICK(-46, { t1: -.1 })], [122, CHAM({ F: ['f', -10, 100, 50] }), sm], [130, add(GUARD, { py: 34 }), sm], [INTRO, ST, sm]];
@@ -150,11 +150,11 @@ function kohanePose(f, sim, tt, mem) {
 }
 // ---------- 對打數字：腳比手長、比手重；輕腳接得快 ----------
 const N = G.normal, h = G.hit, SPC = G.special, blow = (a, b, box, dmg, o) => h(a, b, box, dmg, Object.assign({ hs: 22, bs: 14, kx: 1.2, stop: 4, pow: 1 }, o));
-const petal = (s, f, hv) => { const e = { k: 'kpetal', o: f.i, el: 'kohane', x: f.x + f.face * 84, y: 46, vx: f.face * (hv ? 13 : 9), vy: 0, w: 34, h: 46, hp: hv ? 2 : 1, every: 8, hit: h(0, 0, [0, 0, 0, 0], hv ? 42 : 58, { hs: 24, bs: 15, kx: hv ? 5 : 8, stop: 6, pow: 2, chip: 1, lv: 'mid' }), life: hv ? 80 : 62, t: 0, id: ++s.eid, hitT: -1e9 }; s.ents.push(e); s.ev('spawn', { k: e.k, x: e.x, y: e.y, o: e.o, e }); };
+const petal = (s, f, hv) => { const e = { k: 'kpetal', o: f.i, el: 'kohane', x: f.x + f.face * 84, y: 46, vx: f.face * (hv ? 13 : 9), vy: 0, w: 34, h: 46, hp: hv ? 2 : 1, every: 8, hit: h(0, 0, [0, 0, 0, 0], hv ? 36 : 48, { hs: 24, bs: 15, kx: hv ? 5 : 8, stop: 6, pow: 2, chip: 1, lv: 'mid' }), life: hv ? 80 : 62, t: 0, id: ++s.eid, hitT: -1e9 }; s.ents.push(e); s.ev('spawn', { k: e.k, x: e.x, y: e.y, o: e.o, e }); };
 const spin = n => (s, f, t) => { const u = t - 6; if (t === 6) { f.air = true; f.vy = 6; } if (u > 0 && u <= 10 * n) { f.vy = Math.max(f.vy, .85); if (f.y > 34) f.vy = .85; f.vx = f.contact && f.contactT < 6 ? f.face * 5 : f.face * (n > 2 ? 9.5 : 8.5); } else if (u > 10 * n) f.vx *= .92; };
 const M = {
   LP: N('LP', 4, 3, 7, [10, 112, 95, 165], 26, { step: 3 }), LP2: N('LP2', 5, 3, 9, [10, 120, 90, 165], 28, { step: 5 }), LK: N('LK', 4, 3, 8, [10, 132, 30, 110], 32, { step: 4 }), LK2: N('LK2', 5, 3, 9, [10, 142, 60, 150], 34, { step: 6 }),
-  HP: N('HP', 8, 4, 17, [10, 146, 80, 165], 66, { step: 10, to: 'HK' }), HK: N('HK', 9, 4, 18, [10, 162, 70, 180], 86, { step: 7 }, { kx: 12 }),
+  HP: N('HP', 8, 4, 17, [10, 146, 80, 165], 66, { step: 10, to: 'HK' }), HK: N('HK', 9, 4, 18, [10, 162, 70, 180], 80, { step: 7 }, { kx: 12 }),
   cLP: N('cLP', 4, 3, 8, [10, 112, 50, 110], 24), cLK: N('cLK', 4, 3, 9, [10, 140, 0, 44], 28, null, { lv: 'low' }), cHP: N('cHP', 7, 5, 21, [0, 104, 60, 250], 62, { launcher: true, step: 3 }, { ky: 17.5, kx: 3, stop: 13 }), cHK: N('cHK', 8, 4, 20, [10, 172, 0, 46], 74, null, { lv: 'low', ky: 8.5, kx: 5 }),
   jLP: N('jLP', 4, 9, 8, [-16, 96, -10, 120], 30), jLK: N('jLK', 4, 10, 8, [-24, 108, -20, 100], 38), jHP: N('jHP', 8, 6, 12, [-16, 104, -30, 120], 64), jHK: N('jHK', 7, 8, 12, [-24, 148, -30, 130], 76, null, { kx: 7 }),
   // 羽落連踢：輕三下＋收尾，重五下＋一記大的把人撞到牆上
@@ -164,13 +164,13 @@ const M = {
   s2: SPC('s2', 4, 16, 22, [h(5, 8, [0, 104, 40, 240], 44, { hs: 26, bs: 14, kx: 2, ky: 14, stop: 8, pow: 2 }), h(12, 18, [-30, 96, 90, 310], 44, { hs: 28, bs: 12, kx: 4, ky: 13.5, stop: 9, pow: 2 })], (s, f, t) => { if (t === 5) { f.air = true; f.vy = 14.5; f.vx = f.face * 2.6; } }, { name: '昇羽', inv: [1, 8], rise: 1, land: 13 }),
   s2H: SPC('s2', 4, 24, 22, [h(5, 8, [0, 106, 40, 240], 34, { hs: 26, bs: 14, kx: 1.6, ky: 16.5, stop: 7, pow: 2 }), h(11, 13, [-30, 96, 90, 310], 22, { hs: 26, bs: 12, kx: 1.6, ky: 15.5, stop: 4 }), h(16, 18, [-30, 96, 90, 310], 22, { hs: 26, bs: 12, kx: 1.6, ky: 14.5, stop: 4 }), h(21, 26, [-30, 100, 90, 320], 48, { hs: 30, bs: 12, kx: 5, ky: 15, stop: 13, pow: 3 })], (s, f, t) => { if (t === 5) { f.air = true; f.vy = 18.5; f.vx = f.face * 2.4; } }, { name: '昇羽', inv: [1, 10], rise: 1, land: 16 }),
   // 旋羽：橫著轉過去，每轉一圈踢一下
-  s3: SPC('s3', 7, 20, 20, [0, 1].map(i => h(7 + i * 10, 10 + i * 10, [0, 152, 40, 170], i ? 44 : 32, { hs: 25, bs: 15, kx: i ? 9 : 5, stop: i ? 10 : 6, pow: i ? 2 : 1, ky: i ? 8 : 0 })), spin(2), { name: '旋羽', rise: 1, land: 7, turns: 2 }),
-  s3H: SPC('s3', 7, 40, 20, [0, 1, 2, 3].map(i => h(7 + i * 10, 10 + i * 10, [0, 152, 30, 175], i < 3 ? 22 : 52, { hs: 26, bs: 16, kx: i < 3 ? 7.5 : 12, stop: i < 3 ? 5 : 13, pow: i < 3 ? 1 : 3, ky: i < 3 ? 0 : 10, wb: i === 3 })), spin(4), { name: '旋羽', rise: 1, land: 9, turns: 4 }),
+  s3: SPC('s3', 7, 20, 24, [0, 1].map(i => h(7 + i * 10, 10 + i * 10, [0, 152, 40, 170], i ? 40 : 28, { hs: 25, bs: 15, kx: i ? 9 : 5, stop: i ? 10 : 6, pow: i ? 2 : 1, ky: i ? 8 : 0 })), spin(2), { name: '旋羽', rise: 1, land: 10, turns: 2 }),
+  s3H: SPC('s3', 7, 40, 24, [0, 1, 2, 3].map(i => h(7 + i * 10, 10 + i * 10, [0, 152, 30, 175], i < 3 ? 19 : 46, { hs: 26, bs: 16, kx: i < 3 ? 7.5 : 12, stop: i < 3 ? 5 : 13, pow: i < 3 ? 1 : 3, ky: i < 3 ? 0 : 10, wb: i === 3 })), spin(4), { name: '旋羽', rise: 1, land: 13, turns: 4 }),
   // 花吹雪：手一揮，花瓣貼著地面捲過去
   s4: SPC('s4', 12, 2, 24, [], (s, f, t) => { if (t === 13) petal(s, f, false); }, { name: '花吹雪' }), s4H: SPC('s4', 14, 2, 27, [], (s, f, t) => { if (t === 15) petal(s, f, true); }, { name: '花吹雪' }),
   // 落羽：從空中斜斜踩下來
-  as: SPC('as', 7, 60, 6, [h(8, 67, [0, 112, -60, 70], 72, { hs: 24, bs: 15, kx: 6, ky: 9, lv: 'high', stop: 11, pow: 2, airOnly: 1, gb: true })], (s, f, t) => { if (t < 8) { f.vx *= .7; f.vy = 1.8; } else if (!f.contact) { f.vx = f.face * 11.5; f.vy = -15; } else if (f.contactT === 1) { f.vx = -f.face * 4; f.vy = 10; } }, { name: '落羽', air: true, dive: 1, land: 8 }),
-  asH: SPC('as', 10, 60, 6, [h(11, 70, [0, 116, -60, 74], 90, { hs: 27, bs: 17, kx: 7, ky: 11, lv: 'high', stop: 15, pow: 3, airOnly: 1, gb: true })], (s, f, t) => { if (t < 11) { f.vx *= .6; f.vy = 2.6; } else if (!f.contact) { f.vx = f.face * 16; f.vy = -21; } else if (f.contactT === 1) { f.vx = -f.face * 5; f.vy = 12; } }, { name: '落羽', air: true, dive: 1, land: 12 })
+  as: SPC('as', 7, 60, 6, [h(8, 67, [0, 112, -60, 70], 62, { hs: 24, bs: 15, kx: 6, ky: 9, lv: 'high', stop: 11, pow: 2, airOnly: 1, gb: true })], (s, f, t) => { if (t < 8) { f.vx *= .7; f.vy = 1.8; } else if (!f.contact) { f.vx = f.face * 11.5; f.vy = -15; } else if (f.contactT === 1) { f.vx = -f.face * 4; f.vy = 10; } }, { name: '落羽', air: true, dive: 1, land: 8 }),
+  asH: SPC('as', 10, 60, 6, [h(11, 70, [0, 116, -60, 74], 78, { hs: 27, bs: 17, kx: 7, ky: 11, lv: 'high', stop: 15, pow: 3, airOnly: 1, gb: true })], (s, f, t) => { if (t < 11) { f.vx *= .6; f.vy = 2.6; } else if (!f.contact) { f.vx = f.face * 16; f.vy = -21; } else if (f.contactT === 1) { f.vx = -f.face * 5; f.vy = 12; } }, { name: '落羽', air: true, dive: 1, land: 12 })
 };
 M.s1.len = 48; M.s1H.len = 66;
 const place = (s, f, v, t) => { // 分身踢的時候人在哪裡
@@ -183,7 +183,8 @@ const tint = img => { const w = img.width, H = img.height, c = G.mk(w, H), x = c
 G.addFighter({
   key: 'kohane', name: '小羽', rig: R, pose: kohanePose, tint, fast: Object.fromEntries(Object.keys(FAST).map(k => [k, 0])), img: { src: 'img/kohane.webp', pack: 'kohane' }, ref: { src: 'img/kohane-ref.webp', pack: 'kohane-ref' },
   el: { c: '#ff9ec0', hot: '#fff0f6', deep: '#b8416f', rgb: [255, 158, 192], name: '羽' },
-  rules: { hp: 930, w: 54, sw: 38, wt: 1.03, reach: 1, power: 1, walkF: 4.1, walkB: 3.3, dash: 15.5, jump: 19, jx: 6.6, intro: INTRO, introWait: 0, moves: M, sup, bot: ['s4', 's2', 's1'], botAir: ['as'], cmd: { '236K': 's1', '623K': 's2', '214K': 's3', '236P': 's4', 'j236K': 'as', '236236K': 'X' } },
+  rules: { hp: 900, w: 54, sw: 38, wt: 1.03, reach: 1, power: 1, walkF: 4.1, walkB: 3.3, dash: 15.5, jump: 19, jx: 6.6, intro: INTRO, introWait: 0, beats: { 27: 'land', 57: 'tap', 64: 'tap', 78: 'wrist', 90: 'wrist', 105: 'kick' }, moves: M, sup, bot: ['s4', 's2', 's1'], botAir: ['as'], cmd: { '236K': 's1', '623K': 's2', '214K': 's3', '236P': 's4', 'j236K': 'as', '236236K': 'X' } },
+  normals: [['站著', '快拳', '低踢，再按接高一點的踢', '跨步直拳', '側踢，最遠'], ['蹲著', '蹲拳', '踢腳尖', '上勾拳，能把人打上天', '大掃腿，會倒地'], ['跳起來', '輕拳', '短踢', '往下打', '飛踢']], throwName: '羽旋摔',
   ai: { like: { far: { s1: 3, walk: 4, dash: 2, air: 1, wait: 1 }, mid: { s3: 3, walk: 3, air: 2, A3: 2, s1: 1, wait: 1, back: 1 }, near: { str: 6, low: 3, A3: 1, thr: 1.5, back: 1, wait: 1 } }, ender: ['s3', 's2', 's3'] },
   head(x, face, R) { x.scale(.46, -.46); x.translate(-452, -205); const m = [1, 0, 0, 1, 0, 0]; R.part(x, 'hair', m, [0, 0, 0]); R.part(x, 'head', m, [0]); const F = { h: 'faceH', k: 'faceB', a: 'faceA', w: 'faceW' }[face]; if (F) R.part(x, F, m); R.part(x, 'bow', m, [0, 0]); },
   list: [
