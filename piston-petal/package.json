@@ -1,6 +1,6 @@
 {
   "name": "piston-petal",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "機師和小羽的 2D 格鬥遊戲（名字暫定）",
   "scripts": {

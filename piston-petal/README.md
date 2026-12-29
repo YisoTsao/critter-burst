@@ -1,42 +1,61 @@
 # Piston Petal（暫名）
 
-機師和 KOHANE・小羽的 2D 格鬥遊戲。四個拳腳鍵、用轉的必殺技、滿畫面的大招。純 Canvas 2D，角色是把原畫拆成部位再接上關節。
+機師和 KOHANE・小羽的 2D 格鬥遊戲。四個拳腳鍵、用轉的必殺技、滿畫面的大招。正式版：和電腦打、五連戰、同一台鍵盤或兩支手把雙人對打。沒有練習場和線上對戰。
 
 網址：https://piston-petal.vercel.app （不用登入）
 
 和外面的爆燈擂台是兩款各自獨立的遊戲，這個資料夾自己就能測試、打包、上線，不會用到外面的檔案。
 
-## 名字還沒定
+## 改名字
 
-改名時要改的地方：`index.html` 的 `<title>` 和 `og:title`、`package.json` 的 name、這份說明、外面 README 的表格，還有 Vercel 專案的名稱和網址。資料夾名稱可以不動；要動的話，Vercel 專案的 Root Directory 要一起改。
-`index.html` 裡有一行 `noindex`，請搜尋引擎先不要收錄暫名，定名後刪掉。
+名字只寫在 `js/name.js` 一個地方。改完：
+
+1. `sh build.sh zip` 重新打包，標題會跟著換
+2. `node test/cover.js 資料夾`、`sh test/pack.sh 資料夾` 重做封面和短片
+3. 定名後刪掉 `index.html` 的 `noindex`（請搜尋引擎先不要收錄的那行），順手改這份說明和 `package.json`。Vercel 專案的名稱和網址另外改
 
 ## 操作
 
 | | 鍵盤 | 手把 | 手機 |
 |---|---|---|---|
-| 走、跳、蹲 | WASD 或方向鍵 | 左搖桿 | 左邊搖桿 |
+| 走、跳、蹲 | WASD 或方向鍵 | 左搖桿、十字鍵 | 左邊搖桿 |
 | 輕手、輕腳、重手、重腳 | J、K、U、I | X、A、Y、B | 右邊四顆鍵 |
-| 摔 | J＋K | X＋A | 輕手＋輕腳 |
+| 摔 | J＋K 或 H | LB | 摔 |
+| 必殺（可加方向換招） | L，重的是 ; | RB，重的是 LT | 用轉的 |
+| 大招 | O | RT | 用轉的 |
+| 暫停 | P | Start | 上面中間 |
 
-往後拉是擋。必殺和大招用轉的，每一招寫在頁面的招式表；上面的招式鈕（或數字鍵）會直接示範，按第二次是重的版本。
+雙人同一台鍵盤：左邊 WASD＋F G R T，必殺 V、B，大招 Y。右邊方向鍵＋J K U I，必殺 L、;，大招 O，也能用數字鍵盤。往後拉是擋，鍵盤和手把也能用轉的出招。
 
-現在是練習場：血會補回來，沒有回合和勝負。
+手機只能橫著玩，直著拿會蓋住畫面並暫停；方向鎖住的人可以按「直接橫著玩」。
 
 ## 檔案
 
-- `index.html` 頁面和樣式
-- `js/duel/` 四鍵規則（rules）、畫角色（core）、特效（fx）、場景（shop）、頁面（page）
-- `js/fighters/` 一位角色幾個檔：資料、動作和數字、特效。加角色就把檔名加進 `list.js`
-- `js/*.js` 從爆燈擂台複製來的底層：對打核心、電腦對手、畫面、聲音。在這裡改不會影響爆燈擂台
-- `img/` 遊戲用到的圖
+- `index.html`、`style.css` 頁面。`js/game.js` 所有畫面和流程：開始、選角、對打、暫停、結算、設定、招式表、教學條、輸入、畫質自動調整
+- `js/i18n.js` 中文字和英文對照，`js/cg.js` CrazyGames 的 SDK（不在他們網站上就不載，載不到也照玩）
+- `js/duel/` 四鍵規則（rules）、畫角色（core、body、gl）、特效（fx）、血條（hud）、場景（shop）、選單大畫面和字樣（poster）、音樂（music）
+- `js/fighters/` 一位角色幾個檔：資料、動作和數字、特效
+- `js/*.js` 其他是從爆燈擂台複製來的底層：對打核心、電腦對手、畫面、聲音。在這裡改不會影響爆燈擂台
+- `fonts/` 只裁出用得到的字（SIL OFL 授權），`img/` 遊戲用到的圖
 - `build.sh` 把要公開的檔案放進 `dist/`，`vercel.json` 上線設定，`ignore.sh` 這個資料夾沒改就不重新部署
 
 拆圖的程式、原畫和示範 gif 沒有放進 repo。
 
+## 加一位角色
+
+把檔名加進 `js/fighters/list.js`，在 `js/game.js` 的 `INFO` 補一句介紹，在 `js/i18n.js` 補英文名字和招名，在 `js/duel/hud.js` 的 `G.badge` 挑或畫一個徽章，最後重跑 `test/fonts.py`。
+
+## 畫面順不順
+
+規則固定每秒 60 格，畫面照螢幕自己的速度畫，中間補格，所以 75、120 Hz 的螢幕和慢動作都是順的。角色用 WebGL 一次畫完，不支援 WebGL 時退回 Canvas 2D。畫得太慢會自動降解析度。
+
 ## 開發
 
-- 在這個資料夾裡 `npm start`，開 http://localhost:8081
-- 網址加 `?lab` 會多出測試按鈕：慢動作、夜晚擂台、對手一直出輕拳。加 `?debug` 顯示幀數，`?p1=kohane&p2=mech` 指定角色
-- `npm test`（或 `node test/check.js kohane moves`、`... bots`）：每一招轉不轉得出來、連段、電腦互打。`node test/film.js` 印連續格。兩支都要先在 `~/lab` 裝 `@napi-rs/canvas`，或用 `CANVAS_DIR` 指定位置
-- 打包：`sh build.sh`，再把 `dist/` 裡面的東西壓成 zip
+- 在這個資料夾裡 `npm start`，開 http://localhost:8081 。網址可加 `?lang=en`、`?lang=zh`、`?touch`（手機按鍵）、`?nogl`（不用 WebGL）、`?sdk`（硬載 CrazyGames SDK）
+- 測試要先在 `~/lab` 裝 `@napi-rs/canvas`、`jsdom`（或用 `CANVAS_DIR` 指定位置）：
+  - `node test/check.js mech moves`、`... kohane bots`：每一招轉不轉得出來、連段、電腦互打
+  - `node test/flow.js en`、`zh`、`en touch`：從開始畫面走完每一頁，約 100 秒
+  - `node test/ads.js`：假的 SDK 走一遍廣告、靜音、存檔。`node test/text.js` 查漏翻。`node test/tween.js` 查補格
+  - `node test/film.js` 印連續格
+- 改了中文字要重跑 `python3 test/fonts.py`，不然新字會變成系統字型
+- 上架用的壓縮檔：`sh build.sh zip`，做出 `dist.zip`
