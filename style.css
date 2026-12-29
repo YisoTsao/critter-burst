@@ -145,7 +145,7 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 .touch .who.r{padding:7px 11px 8px 30px}
 .touch .who b{font-size:25px}.touch .who .g{font-size:44px}
 .touch .who p{margin:2px 0 5px;line-height:1.35}.touch .who dl{gap:2px 8px;font-size:11px}.touch .who .sp{margin:5px 0 0}
-.touch .tiles{height:clamp(62px,23%,92px);gap:4px}
+.touch .tiles{height:clamp(62px,calc(var(--h)*.62 - 160px),92px);gap:4px}
 .touch .tile span{font-size:12px}.touch .tile u{font-size:12px}.touch .tile s{font-size:10px}
 .touch .pick footer{padding-bottom:6px}
 .touch .pick .go{min-height:36px;font-size:16px}
