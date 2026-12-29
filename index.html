@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>爆燈擂台</title>
+<meta name="claude:search" content="爆燈擂台 is a playable 2D fighting game in Traditional Chinese. Five animal fighters (cat, rabbit, bear, fox, rooster) each command one element: fire, light, qi, blink slashes or lightning. Play against the computer at four levels, two players on one keyboard, a five-fight ladder or a training room. Works with a keyboard, a gamepad, or a phone held sideways with an on-screen stick, where specials need classic motions such as quarter circles. Night festival look with lanterns, big glowing special moves and close-up supers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <div id="stage">
+    <canvas id="cv" width="1280" height="720" aria-label="爆燈擂台對戰畫面"></canvas>
+    <div id="ui"></div>
+    <div id="hint" hidden></div>
+    <div id="train" hidden></div>
+    <button id="pauseBtn" aria-label="暫停" hidden>暫停</button>
+  </div>
+  <div id="pad" hidden>
+    <div id="zl"></div><div id="zr"></div>
+    <div id="stick" aria-label="方向搖桿"><i></i></div>
+    <div id="btns"></div>
+  </div>
+</main>
+<div id="turn" hidden>
+  <div class="ph"><span></span></div>
+  <h2>把手機轉成橫的</h2>
+  <p>這個遊戲只能橫著玩，轉過來就可以開始。</p>
+  <button id="force" class="lnk">轉了沒反應？改用橫向畫面</button>
+</div>
+<noscript>這個遊戲需要開啟 JavaScript。</noscript>
+<script src="js/sim.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
