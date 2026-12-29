@@ -360,7 +360,8 @@ class Sim {
       if (e.vx) for (const q of this.ents) if (q !== e && !q.dead && q.o !== e.o && q.vx && Math.abs(q.x - e.x) < (q.w + e.w) * 0.8 && Math.abs(q.y - e.y) < q.h + e.h) { const k = Math.min(q.hp, e.hp); q.hp -= k; e.hp -= k; this.ev('clash', { x: (q.x + e.x) / 2, y: (q.y + e.y) / 2, a: q.el, b: e.el }); if (q.hp <= 0) q.dead = true; if (e.hp <= 0) e.dead = true; this.stop = Math.max(this.stop, 6); }
       if (e.dead || !e.hit) continue;
       if (e.k === 'beam') { // 遇到自己的月鏡就分成三道
-        if (e.t === 1) { const mi = this.ents.find(q => q.k === 'mirror' && !q.dead && q.o === e.o && (q.x - e.x0) * e.face > 0 && Math.abs(e.y0 + dtan(e.ang) * Math.abs(q.x - e.x0) - q.y) < 85); if (mi) { e.split = { x: mi.x, y: mi.y, a: [0.42, 0, -0.42] }; e.hit = Object.assign({}, e.hit, { dmg: e.hit.dmg * 1.3 }); mi.hitT = mi.t; this.ev('split', { x: mi.x, y: mi.y }); } }
+        if (e.t === 1) { const mi = this.ents.find(q => q.k === 'mirror' && !q.dead && q.o === e.o && (q.x - e.x0) * e.face > 0 && Math.abs(e.y0 + dtan(e.ang) * Math.abs(q.x - e.x0) - q.y) < 85); if (mi) { e.split = { x: mi.x, y: mi.y, a: [0.42, 0, -0.42] }; e.hit = Object.assign({}, e.hit, { dmg: e.hit.dmg * 1.3 }); mi.hitT = mi.t; this.ev('split', { x: mi.x, y: mi.y }); }
+          if (!mi && !e.ang) { const q = this.ents.find(q => q.k === 'hole' && !q.dead && q.o !== e.o && q.t > 6 && q.t < q.delay && (q.x - e.x0) * e.face > 0); if (q) e.cut = q.x; } } // 對手的黑洞會把光吸掉
       }
       const st = e.delay || 0; if (e.act && (e.t <= st || e.t > st + e.act)) { if (e.t === st + 1) this.ev('strike', { k: e.k, x: e.x, y: e.y }); continue; }
       if (e.t === st + 1 && st) this.ev('strike', { k: e.k, x: e.x, y: e.y });
@@ -373,7 +374,7 @@ class Sim {
     }
     this.ents = this.ents.filter(e => !e.dead);
   }
-  beamHit(e, hb) {
+  beamHit(e, hb) { if (e.cut != null && ((hb.x0 + hb.x1) / 2 - e.cut) * e.face > 0) return false;
     const seg = (x0, y0, ang, len) => { for (let q = 0; q < len; q += 14) { const x = x0 + e.face * dcos(ang) * q, y = y0 + dsin(ang) * q; if (y < -5) break; if (x > hb.x0 - e.r && x < hb.x1 + e.r && y > hb.y0 - e.r && y < hb.y1 + e.r) return true; } return false; };
     if (!e.split) return seg(e.x0, e.y0, e.ang, 1700); if (seg(e.x0, e.y0, e.ang, Math.abs(e.split.x - e.x0))) return true; return e.split.a.some(a => seg(e.split.x, e.split.y, a, 1500));
   }

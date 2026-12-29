@@ -6,12 +6,12 @@ const NETS = [['很順 15ms', 15, 3, 0], ['同城 40ms', 40, 10, .002], ['一般
 let fail = 0; const sz = process.argv[3] ? [+process.argv[3]] : NETS.map((_, i) => i);
 for (const ni of sz) { const [name, D, J, L, U] = NETS[ni]; /* U 直連：不照順序、掉了不補 */ const A = { roll: 0, frames: 0, stall: 0, max: 0, sum: 0, same: 0, dup: 0, ev: 0, miss: 0, gap: 0 };
   for (let g = 0; g < N; g++) {
-    let t = 1000; const skew = [0, 31337.5], q = [], last = [0, 0], id = g % 250 + 1, cfg = { a: G.ORDER[g % 5], b: G.ORDER[(g * 3 + 1) % 5], seed: g * 7919 + 3, id, motion: g % 2, loose: [g % 2, 0] };
+    let t = 1000; const skew = [0, 31337.5], q = [], last = [0, 0], id = g % 250 + 1, cfg = { a: G.ORDER[g % 10], b: G.ORDER[(g * 3 + 1) % 10], seed: g * 7919 + 3, id, motion: g % 2, loose: [g % 2, 0] };
     const mk = i => new G.Roll({ ...cfg, me: i, delay: G.netDelay(D * 2 + J), now: () => t + skew[i], lossy: () => !!U, send: b => { if (U) { if (R() >= L) q.push([t + D + R() * J, 1 - i, b]); return true; } let at = t + D + (R() * 2 - 1) * J + (R() < L ? 200 + D : 0); at = Math.max(at, last[i]); last[i] = at; q.push([at, 1 - i, b]); } });
     const P = [mk(0), mk(1)], ai = P.map((p, i) => new G.AI(p.sim, i, 2 + (g + i) % 2)), acc = [0, 0], ev = [[], []], fps = [1000 / 60, g % 3 === 0 ? 1000 / 31 : 1000 / 60 + .01], nx = [t, t + 400]; let end = 0, hold = 0, pr = [t, t + 400];
     while (t < 1000 + 900e3) {
       t += 2; for (let k = 0; k < q.length;) if (q[k][0] <= t) { const [, to, b] = q.splice(k, 1)[0]; P[to].recv(b); } else k++;
-      for (const i of [0, 1]) if (t >= nx[i]) { const p = P[i]; let dt = Math.min(100, t - pr[i]); pr[i] = t; nx[i] = t + fps[i] + (R() < .003 ? 150 : 0); acc[i] += dt * p.rate(); let c = 0; while (acc[i] >= 1000 / 60 && c++ < 5) { acc[i] -= 1000 / 60; if (!p.ready()) { p.wait(); hold++; continue; } const inp = p.over ? 0 : g % 4 === 3 ? (R() < .2 ? (p.z = R() * 512 | 0) : p.z || 0) : ai[i].next(); for (const e of p.tick(inp)) ev[i].push(e); if (p.bad) { fail++; console.log('對不上', name, g, p.bad); t = 1e9; } } if (c >= 5) acc[i] = 0; }
+      for (const i of [0, 1]) if (t >= nx[i]) { const p = P[i]; let dt = Math.min(100, t - pr[i]); pr[i] = t; nx[i] = t + fps[i] + (R() < .003 ? 150 : 0); acc[i] += dt * p.rate(); let c = 0; while (acc[i] >= 1000 / 60 && c++ < 5) { acc[i] -= 1000 / 60; if (!p.ready()) { p.wait(); hold++; continue; } const inp = p.over ? 0 : g % 4 === 3 ? (R() < .2 ? (p.z = R() * 2048 | 0) : p.z || 0) : ai[i].next(); for (const e of p.tick(inp)) ev[i].push(e); if (p.bad) { fail++; console.log('對不上', name, g, p.bad); t = 1e9; } } if (c >= 5) acc[i] = 0; }
       if (P[0].over && P[1].over && ++end > 400) break;
     }
     const [x, y] = P; if (!x.over || !y.over) { fail++; console.log('沒打完', name, g, x.n, y.n, x.his.length, y.his.length, x.sim.phase); continue; }

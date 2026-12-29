@@ -7,11 +7,11 @@ const HB = (o) => Object.assign({ hs: 24, bs: 14, kx: 5, ky: 0, stop: 8, pow: 2,
 function beam(s, f, ox, y, ang, hv) {
   const x0 = fx(f, ox);
   spawn(s, { k: 'beam', o: f.i, el: 'light', x: x0, y, x0, y0: y, face: f.face, ang, still: 1, hp: 1, stay: 1, act: 8, life: 18, r: hv ? 26 : 18, hv, split: null, every: hv ? 4 : 99, maxHits: hv ? 2 : 1,
-    hit: { dmg: hv ? 50 : 72, hs: 24, bs: 15, kx: 8, ky: 0, stop: hv ? 6 : 9, pow: 2, chip: 1 } });
+    hit: { dmg: hv ? 42 : 60, hs: 24, bs: 15, kx: 8, ky: 0, stop: hv ? 6 : 9, pow: 2, chip: 1 } });
 }
 
 CH.fire = {
-  key: 'fire', name: '焦糖', animal: '橘貓', el: 'fire', elName: '火', hp: 1050, walkF: 5.3, walkB: 4.1, dash: 13.5, jump: 18.5, jx: 6.2, w: 34, wt: 0.98, reach: 1.03, power: 1.05,
+  key: 'fire', name: '焦糖', animal: '橘貓', el: 'fire', elName: '火', hp: 1030, walkF: 5.3, walkB: 4.1, dash: 13.5, jump: 18.5, jx: 6.2, w: 34, wt: 0.98, reach: 1.03, power: 1.02,
   style: '全能進攻', tip: '近身連打，再接火焰招式。',
   sp: {
     s1: { name: '火丸子', su: 12, ac: 1, re: 22, on(s, f, t, m) { if (t === 13) spawn(s, { k: 'fireball', o: f.i, el: 'fire', x: fx(f, 78), y: 98, vx: f.face * (m.hv ? 12.5 : 9.5), w: m.hv ? 34 : 28, h: m.hv ? 32 : 26, hp: m.hv ? 2 : 1,
@@ -35,10 +35,10 @@ CH.fire = {
     cine(s, a, v, t) { const gx = a.sup.x + a.face * (t < 36 ? 0 : -80 + 160 * (t - 36) / 66); v.x += (gx - v.x) * 0.2; v.y = t < 36 ? 40 + 14 * dsin(t * 0.5) : t < 74 ? 40 + 400 * dsin((t - 36) / 38 * Math.PI / 2) : t < 102 ? 440 * dcos((t - 74) / 28 * Math.PI / 2) : v.y; }, end: 102, endHit: { kx: 7, ky: 13 } }
 };
 CH.light = {
-  key: 'light', name: '小望', animal: '月兔', el: 'light', elName: '光', hp: 980, walkF: 4.6, walkB: 4.1, dash: 13, jump: 19.5, jx: 5.6, w: 32, wt: 1.04, reach: 1.04, power: 0.94,
+  key: 'light', name: '小望', animal: '月兔', el: 'light', elName: '光', hp: 960, walkF: 4.6, walkB: 4.1, dash: 13, jump: 19.5, jx: 5.6, w: 32, wt: 1.04, reach: 1.04, power: 0.94,
   style: '遠距壓制', tip: '拉開距離放光束，月鏡會把光束分成三道。',
   sp: {
-    s1: { name: '稜光束', su: 14, ac: 10, re: 25, on(s, f, t, m) { if (t === 15) beam(s, f, 60, 116, 0, m.hv); } },
+    s1: { name: '稜光束', su: 15, ac: 10, re: 27, on(s, f, t, m) { if (t === 16) beam(s, f, 60, 116, 0, m.hv); } },
     s2: { name: '光扇', su: 5, ac: 9, re: 25, inv: [1, 11], hits: [
       { f: [6, 9], box: [-30, 120, 60, 270], dmg: 48, hs: 26, bs: 14, kx: 2.5, ky: 13, stop: 8, pow: 2, chip: 1 },
       { f: [10, 14], box: [-30, 135, 60, 300], dmg: 52, hs: 30, bs: 14, kx: 5, ky: 15, stop: 10, pow: 2, chip: 1 }] },
@@ -107,15 +107,15 @@ CH.volt = {
     cine(s, a, v, t) { v.y += (26 - v.y) * 0.2; }, end: 94, endHit: { kx: 5, ky: 15 } }
 };
 CH.ice = {
-  key: 'ice', name: '冰糰', animal: '企鵝', el: 'ice', elName: '冰', hp: 1010, h: 176, walkF: 4.4, walkB: 3.7, dash: 14.5, jump: 18, jx: 5.8, w: 37, wt: 1, reach: 0.98, power: 1,
+  key: 'ice', name: '冰糰', animal: '企鵝', el: 'ice', elName: '冰', hp: 1060, h: 176, walkF: 4.8, walkB: 3.7, dash: 14.5, jump: 18, jx: 5.8, w: 37, wt: 1, reach: 1.03, power: 1.06,
   style: '滑行控場', tip: '趴下去滑很低，能從飛行招底下鑽過去。',
   sp: {
-    s1: { name: '雪晶鏢', su: 13, ac: 1, re: 23, on(s, f, t, m) { if (t === 14) spawn(s, { k: 'flake', o: f.i, el: 'ice', x: fx(f, 76), y: 96, vx: f.face * (m.hv ? 3 : 6), d: f.face, a: m.hv ? 0.42 : 0.5, w: m.hv ? 36 : 28, h: m.hv ? 36 : 28, hp: m.hv ? 2 : 1, life: 95,
+    s1: { name: '雪晶鏢', su: 12, ac: 1, re: 19, on(s, f, t, m) { if (t === 13) spawn(s, { k: 'flake', o: f.i, el: 'ice', x: fx(f, 76), y: 96, vx: f.face * (m.hv ? 3 : 6), d: f.face, a: m.hv ? 0.42 : 0.5, w: m.hv ? 36 : 28, h: m.hv ? 36 : 28, hp: m.hv ? 2 : 1, life: 95,
       hit: HB({ dmg: m.hv ? 46 : 64, frz: m.hv ? 1 : 0, bs: 15, kx: 7, stop: 9 }), step(s, e) { if (Math.abs(e.vx) < 16) e.vx += e.d * e.a; } }); } },
     s2: { name: '冰柱昇', su: 5, ac: 16, re: 25, inv: [1, 9], rise: 1, land: 14, hits: [
       HB({ f: [6, 9], box: [-20, 104, 0, 220], dmg: 44, kx: 2, ky: 15, stop: 8 }), HB({ f: [13, 20], box: [-30, 98, 50, 275], dmg: 54, hs: 30, kx: 5, ky: 15, stop: 10 })],
       on(s, f, t, m) { if (t === 6) { f.air = true; f.vy = m.hv ? 18 : 15.5; f.vx = f.face * 2.6; } } },
-    s3: { name: '肚皮滑', su: 8, ac: 28, re: 15, prof: 84, hits: [HB({ f: [9, 36], box: [0, 96, 0, 72], dmg: 74, lv: 'low', kx: 6, ky: 12, stop: 10 })],
+    s3: { name: '肚皮滑', su: 8, ac: 28, re: 11, prof: 84, hits: [HB({ f: [9, 36], box: [0, 96, 0, 72], dmg: 74, lv: 'low', kx: 6, ky: 12, stop: 10 })],
       on(s, f, t, m) { f.vx = t > 7 && t < 37 ? f.face * (f.contact ? 6 : m.hv ? 16.5 : 13) : f.vx * 0.72; } },
     s4: { name: '霜花陣', su: 16, ac: 1, re: 29, on(s, f, t, m) { const i = [17, 23, 29].indexOf(t); if (i >= 0) spawn(s, { k: 'spike', o: f.i, el: 'ice', x: clamp(fx(f, (m.hv ? 190 : 105) + i * 96), -WALL - 40, WALL + 40), y: 92, w: 40, h: 92 + i * 14, n: i, still: 1, hp: 1, stay: 1, delay: 4, act: 6, life: 34,
       hit: HB({ dmg: 36, hs: 26, kx: 4, ky: i < 2 ? 11 : 14, stop: 6, pow: i < 2 ? 1 : 2 }) }); if (t === 16) s.ev('quake', { x: fx(f, 40), pow: 1, el: 'ice' }); } },
@@ -126,7 +126,7 @@ CH.ice = {
     cine(s, a, v, t) { v.y += ((t < 100 ? 62 : 80) - v.y) * 0.12; }, end: 104, endHit: { kx: 9, ky: 13 } }
 };
 CH.bloom = {
-  key: 'bloom', name: '鈴蘭', animal: '花鹿', el: 'bloom', elName: '花', hp: 960, walkF: 5.7, walkB: 4.6, dash: 14.5, jump: 19.5, jx: 6.6, w: 31, wt: 1, reach: 1.06, power: 0.97, legs: 1.1,
+  key: 'bloom', name: '鈴蘭', animal: '花鹿', el: 'bloom', elName: '花', hp: 980, walkF: 5.7, walkB: 4.6, dash: 14.5, jump: 19.5, jx: 6.6, w: 31, wt: 1, reach: 1.06, power: 1.02, legs: 1.1,
   style: '長腿腳功', tip: '腿特別長。先用藤蔓把人綁住，再踢一整串。',
   sp: {
     s1: { name: '飛花', su: 12, ac: 1, re: 23, on(s, f, t, m) { if (t === 13) spawn(s, { k: 'petals', o: f.i, el: 'bloom', x: fx(f, 74), y: 104, y0: 104, vx: f.face * (m.hv ? 10.5 : 7.5), w: 36, h: 36, hp: 3, every: 7, life: m.hv ? 52 : 66,
@@ -145,10 +145,10 @@ CH.bloom = {
     cine(s, a, v, t) { v.y += (165 + 9 * dsin(t * 0.16) - v.y) * 0.09; }, end: 100, endHit: { kx: 8, ky: 12 } }
 };
 CH.stone = {
-  key: 'stone', name: '大磐', animal: '犀牛', el: 'stone', elName: '岩', hp: 1110, h: 205, walkF: 3.4, walkB: 2.7, dash: 11.5, jump: 17, jx: 4.8, w: 47, wt: 0.96, reach: 1.06, power: 1.06, slow: 1,
+  key: 'stone', name: '大磐', animal: '犀牛', el: 'stone', elName: '岩', hp: 1150, h: 205, walkF: 3.9, walkB: 2.7, dash: 11.5, jump: 17, jx: 4.8, w: 47, wt: 0.96, reach: 1.08, power: 1.1, slow: 1,
   style: '衝撞重裝', tip: '衝過去可以硬扛一下。岩柱會留在場上擋飛行招。',
   sp: {
-    s1: { name: '擲岩', su: 18, ac: 1, re: 25, on(s, f, t, m) { if (t === 19) spawn(s, { k: 'rock', o: f.i, el: 'stone', x: fx(f, 70), y: 170, vx: f.face * (m.hv ? 13 : 8.6), vy: 6.5, w: 34, h: 34, hp: 2, life: 120, b: 0,
+    s1: { name: '擲岩', su: 15, ac: 1, re: 22, on(s, f, t, m) { if (t === 16) spawn(s, { k: 'rock', o: f.i, el: 'stone', x: fx(f, 70), y: 170, vx: f.face * (m.hv ? 13 : 8.6), vy: 6.5, w: 34, h: 34, hp: 2, life: 120, b: 0,
       hit: HB({ dmg: 78, hs: 27, bs: 17, kx: 9, stop: 12, pow: 3 }), step(s, e) { e.vy -= 0.62; if (e.y < 34 && e.vy < 0) { e.y = 34; if (e.b++ > 0) { e.dead = true; s.ev('pop', { k: e.k, x: e.x, y: e.y, el: e.el }); } else { e.vy = 7.2; s.ev('quake', { x: e.x, pow: 0, el: 'stone' }); } } } }); } },
     s2: { name: '角頂', su: 6, ac: 7, re: 31, inv: [1, 7], hits: [HB({ f: [7, 13], box: [0, 112, 60, 265], dmg: 102, hs: 30, bs: 18, kx: 3.5, ky: 18.5, stop: 15, pow: 3 })],
       on(s, f, t, m) { f.vx = t > 3 && t < 10 ? f.face * (m.hv ? 12 : 7) : f.vx * 0.6; } },
@@ -160,14 +160,14 @@ CH.stone = {
     as: { name: '落石', su: 10, ac: 60, re: 6, air: true, dive: 1, land: 18, hits: [HB({ f: [11, 71], box: [-56, 58, -34, 80], dmg: 92, hs: 26, bs: 18, kx: 6, ky: 8, lv: 'high', stop: 14, pow: 3, airOnly: 1, gb: true })],
       on(s, f, t, m) { if (t < 11) { f.vx *= 0.8; f.vy = 2; } else if (!f.contact || f.contactT > 1) { f.vy = -23; f.vx = f.face * (m.hv ? 5 : 1); } }, onLand(s, f) { s.ev('quake', { x: f.x, pow: 2, el: 'stone' }); } }
   },
-  sup: { name: '山神降拳', at: 24, box: [-40, 540, 0, 300], len: 126, lock: 122, dmg: 345, ticks: [26, 42, 57, 71, 102], tw: [2, 2, 2, 2, 8],
+  sup: { name: '山神降拳', at: 18, box: [-40, 560, 0, 300], len: 126, lock: 122, dmg: 345, ticks: [26, 42, 57, 71, 102], tw: [2, 2, 2, 2, 8],
     cine(s, a, v, t) { const k = [26, 42, 57, 71, 102]; let q = 26; for (const z of k) if (t >= z) q = z; const u = t - q; v.y = Math.max(8, t > 71 ? 8 + 5 * u - 0.1 * u * u : 8 + 11 * u - 0.75 * u * u); }, end: 102, endHit: { kx: 3, ky: 17 } }
 };
 CH.star = {
-  key: 'star', name: '曜曜', animal: '貓頭鷹', el: 'star', elName: '星', hp: 900, h: 180, walkF: 4.7, walkB: 4.4, dash: 13, jump: 18, jx: 6, gv: 0.8, airDash: true, w: 34, wt: 1.02, reach: 1, power: 0.95,
+  key: 'star', name: '曜曜', animal: '貓頭鷹', el: 'star', elName: '星', hp: 960, h: 180, walkF: 4.7, walkB: 4.4, dash: 13, jump: 18, jx: 6, gv: 0.8, airDash: true, w: 34, wt: 1.02, reach: 1, power: 0.95,
   style: '飄浮佈陣', tip: '黑洞會把人吸過去再炸開，趁機從遠處補星星。',
   sp: {
-    s1: { name: '星軌', su: 13, ac: 1, re: 23, on(s, f, t, m) { if (t === 14) spawn(s, { k: 'sstar', o: f.i, el: 'star', x: fx(f, 64), y: 150, vx: f.face * (m.hv ? 10.5 : 7), vy: m.hv ? -1 : 3, w: 24, h: 24, hp: 1, life: m.hv ? 90 : 125,
+    s1: { name: '星軌', su: 12, ac: 1, re: 20, on(s, f, t, m) { if (t === 13) spawn(s, { k: 'sstar', o: f.i, el: 'star', x: fx(f, 64), y: 150, vx: f.face * (m.hv ? 10.5 : 7), vy: m.hv ? -1 : 3, w: 24, h: 24, hp: 1, life: m.hv ? 90 : 125,
       hit: HB({ dmg: 62, bs: 15, kx: 7, stop: 9 }), step(s, e) { const v = s.f[1 - e.o]; e.vy += clamp((v.y + 92 - e.y) * 0.02, -0.34, 0.34); e.vy *= 0.94; } }); } },
     s2: { name: '迴天', su: 6, ac: 19, re: 23, inv: [1, 11], hits: [0, 1, 2].map(i => HB({ f: [7 + i * 6, 11 + i * 6], box: [-118, 122, 20, 215], dmg: [30, 26, 44][i], hs: 27, bs: 13, kx: i < 2 ? 1.5 : 6, ky: i < 2 ? 12.5 : 15, stop: i < 2 ? 5 : 10, pow: i < 2 ? 1 : 2 })) },
     s3: { name: '黑洞', su: 16, ac: 1, re: 22, on(s, f, t, m) { if (t !== 17) return; for (const e of s.ents) if (e.k === 'hole' && e.o === f.i) e.dead = true;
@@ -182,10 +182,10 @@ CH.star = {
     pre(s, f, v, p, t) { f.y = t < 18 ? 130 * dsin(t / 18 * Math.PI / 2) : t > 106 ? Math.max(0, 130 - (t - 106) * 11) : 130 + 6 * dsin(t * 0.13); }, cine(s, a, v, t) { v.y += ((t < 90 ? 200 + 10 * dsin(t * 0.2) : 60) - v.y) * 0.1; }, end: 101, endHit: { kx: 4, ky: 14 } }
 };
 CH.venom = {
-  key: 'venom', name: '苔哥', animal: '變色龍', el: 'venom', elName: '毒', hp: 970, h: 180, walkF: 5, walkB: 4.2, dash: 14, jump: 18.5, jx: 6.2, w: 33, wt: 1, reach: 1.05, power: 0.97,
+  key: 'venom', name: '苔哥', animal: '變色龍', el: 'venom', elName: '毒', hp: 960, h: 180, walkF: 5, walkB: 4.2, dash: 14, jump: 18.5, jx: 6.2, w: 33, wt: 1, reach: 1.05, power: 0.97,
   style: '放毒拉人', tip: '舌頭能把遠處的人拉過來，中毒會慢慢扣血。',
   sp: {
-    s1: { name: '彈舌', su: 12, ac: 6, re: 25, hits: [HB({ f: [13, 18], box: [20, 335, 62, 136], dmg: 54, hs: 31, bs: 15, kx: 0, stop: 9, pull: 1 })], on(s, f, t, m) { f.vx = 0; if (t === 13 && m.hv) f.vx = f.face * clamp((Math.abs(s.f[1 - f.i].x - f.x) - 130) * 0.2, 0, 26); } },
+    s1: { name: '彈舌', su: 12, ac: 6, re: 26, hits: [HB({ f: [13, 18], box: [20, 330, 62, 136], dmg: 50, hs: 31, bs: 15, kx: 0, stop: 9, pull: 1 })], on(s, f, t, m) { f.vx = 0; if (t === 13 && m.hv) f.vx = f.face * clamp((Math.abs(s.f[1 - f.i].x - f.x) - 130) * 0.2, 0, 26); } },
     s2: { name: '孢子昇', su: 5, ac: 17, re: 23, inv: [1, 8], rise: 1, land: 14, hits: [0, 1, 2].map(i => HB({ f: [6 + i * 6, 10 + i * 6], box: [-50, 104, 20, 230], dmg: [32, 26, 42][i], hs: 27, bs: 12, kx: i < 2 ? 1.5 : 5, ky: 14.5, stop: i < 2 ? 5 : 10, psn: i === 2 ? 110 : 0 })),
       on(s, f, t, m) { if (t === 6) { f.air = true; f.vy = m.hv ? 18 : 15.5; f.vx = f.face * 3; } } },
     s3: { name: '毒霧', su: 14, ac: 1, re: 22, on(s, f, t, m) { if (t !== 15) return; for (const e of s.ents) if (e.k === 'cloud' && e.o === f.i) e.life = Math.min(e.life, e.t + 8);

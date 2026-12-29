@@ -21,6 +21,7 @@ const LIKE = {
   star: { far: { s1: 6, s3: 3, air: 1.4, wait: 1, walk: 1 }, mid: { s3: 3, s1: 3, s4: 2, air: 2, back: 2, hv: 1.4 }, near: { str: 5, low: 3, back: 3, s2: 1, thr: 1.4 } },
   venom: { far: { s3: 3, dash: 3, walk: 3, air: 1.4, jump: 1.4 }, mid: { s1: 4, s3: 2, s4: 2, dash: 1.6, jump: 1.6, air: 1.2, walk: 1.4 }, near: { str: 6, low: 3, thr: 2.4, s4: 0.8, s2: 0.4, back: 1.4 } }
 };
+const VS = { far: { s3: 5, dash: 6, jump: 2, walk: 4 }, mid: { dash: 5, s4: 4, s3: 2, jump: 2 }, near: { str: 7, low: 4, thr: 2 } }; // 曜曜打小望：站遠了光束永遠比星星快，要靠近
 const ENDER = { fire: ['s3', 's2', 's1', 's4'], light: ['s1', 's2'], qi: ['s1', 's3', 's4'], flash: ['s1', 's2', 's4'], volt: ['s1', 's2', 's4'], ice: ['s1', 's3', 's4'], bloom: ['s4', 's2', 's1'], stone: ['s2', 's3', 's4'], star: ['s4', 's2', 's1'], venom: ['s1', 's4', 's2'] };
 const KEY = { LP, LK, HP, HK }, OUT = 900; // OUT：整個場地都打得到的大招
 const WIDE = { light: 1, volt: 1, star: 1 };
@@ -64,7 +65,7 @@ class AI {
     if (['down', 'wake', 'thrown', 'cine'].includes(op.st)) { if (dist > 150) return fwd; this.cool = 6; return this.r() < 0.5 ? D | bk : 0; }
     // 有大招就找機會
     if (me.meter >= 100 && this.r() < lv.sup * 0.08 && dist < (WIDE[me.key] ? OUT : 380) && (openT || this.r() < 0.25)) return X;
-    const like = LIKE[me.key], z = dist < 125 + me.c.w ? 'near' : dist < 370 ? 'mid' : 'far', a = this.pick(like[z]);
+    const like = me.key === 'star' && op.key === 'light' ? VS : LIKE[me.key], z = dist < 125 + me.c.w ? 'near' : dist < 370 ? 'mid' : 'far', a = this.pick(like[z]);
     return this.act(a, me, fwd, bk, dist, lv);
   }
   act(a, me, fwd, bk, dist, lv) {
