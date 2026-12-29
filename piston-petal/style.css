@@ -23,7 +23,7 @@ h2,p{margin:0}
 .b,.sm,.chip{position:relative;z-index:0;font-weight:800;white-space:nowrap}
 .b::before,.sm::before,.chip::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(-12deg);background:linear-gradient(#5a3b2b,#38241b);box-shadow:0 0 0 .1em var(--ink),inset 0 0 0 .1em var(--brass)}
 .b{padding:.42em 1.5em .5em;font-size:1.36em;text-align:left;line-height:1.1}
-.b small{display:block;font-weight:600;font-size:.62em;color:#f1d3ad;margin-top:.16em;white-space:nowrap}
+.b small{display:block;font-weight:600;font-size:max(11px,.62em);color:#f1d3ad;margin-top:.16em;white-space:nowrap}
 .b.go::before{background:linear-gradient(#ffb04e,#e2641c 60%,#c9481a);box-shadow:0 0 0 .1em var(--ink),inset 0 0 0 .1em #fff0c4}
 .b.go{font-family:"PP Display","PingFang TC",sans-serif;font-weight:900;color:#fff;text-shadow:0 .07em 0 #6d2408,0 0 .3em rgba(109,36,8,.6)}.b.go small{font-family:"PP UI","PingFang TC",sans-serif;color:#fff2dc;text-shadow:0 0 .4em #6d2408}
 .sm{padding:.36em 1.1em .42em;font-size:1em}
@@ -123,7 +123,7 @@ input[type=range]{width:100%;height:1.8em;margin:0;accent-color:var(--brass)}
 .rot #app{transform:translateX(var(--h)) rotate(90deg)}
 /* ---------- 手機的選單：字和按鈕用手指按得到的大小 ---------- */
 .touch .b,.touch .sm,.touch .chip{min-height:38px}
-.touch .title .logo{width:min(37%,320px)}
-.touch .title .col{gap:9px}
+.touch .title .logo{width:min(37%,calc(var(--h)*.68))}
+.touch .title .col{gap:8px}.touch .title .col .b{font-size:1.15em;padding:.26em 1.4em .32em}.touch .title .col .go{font-size:1.7em}
 .touch .box.ps .col{grid-template-columns:1fr 1fr}
 @media (prefers-reduced-motion:reduce){#wipe i{animation-duration:.4s}.ph{animation:none;transform:rotate(90deg)}}
