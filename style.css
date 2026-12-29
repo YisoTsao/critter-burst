@@ -236,3 +236,4 @@ html:lang(en) .who .g{font-size:3.7cqw;top:.5em;right:.75em}html:lang(en) .who.r
 html:lang(en) .touch .who .g{font-size:26px;top:.35em}
 .touch .title>div:first-child{flex:1 1 0}.touch .title>div:last-child{flex:none}.touch .lamps{flex-wrap:wrap}.touch .lamps i{width:19px;height:19px;font-size:11px;border-width:1px}.touch .lamps span{margin-left:0;flex-basis:100%}
 html:lang(en) .touch h1{font-size:min(8.6cqw,calc(var(--h)*.21))}
+.touch .set{gap:3px 12px}.touch .set input{height:1.9em}.touch .menu button small{white-space:nowrap}.touch .tile s{font-size:11px}.goal small{font-size:max(.84em,11px)}

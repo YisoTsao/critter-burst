@@ -10,7 +10,7 @@ const CF = { u: 'https://critter-burst-server.yisoapp.workers.dev' }, SPARE = { 
 // CrazyGames 版只用 Cloudflare：備用的 Render 每月時數和其他網站共用，不能讓外面的人流一直叫醒它
 const PORTAL = !!root.CG_BUILD; G.HOSTS = LOCAL ? [{ u: 'http://localhost:8787' }] : PORTAL ? [CF] : [CF, SPARE]; G.HOSTMAP = { cf: CF, render: SPARE };
 // claude.ai 的預覽頁不能往外連線，那裡就不顯示連線對戰
-G.netOK = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname);
+G.netOK = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !/claude[a-z]*\.(ai|com)$/.test(location.hostname);
 const ERR = { none: '找不到這個房間。代碼打錯了，或房間已經關了。如果代碼沒錯，請朋友重新整理網頁再開一間。', full: '這個房間已經有兩個人了。', ver: '你們兩邊的遊戲版本不一樣。兩個人都重新整理網頁，再試一次。', slow: '試太多次了，過幾分鐘再來。', busy: '現在房間滿了，晚一點再開。', old: '這個房間放太久，已經關了。再開一間就好。', restart: '伺服器剛剛重新啟動，房間不見了。再開一間就好。', gone: '房間已經關了。再開一間就好。', wake: '連不上對戰伺服器。看一下網路，再試一次。', limit: '對戰伺服器今天的免費額度用完了。再按一次開房間，會改用備用的伺服器。', today: '今天的連線房間都用完了，明天再來。其他玩法照常可以玩。', moved: '這個房間在另一個分頁打開了。' };
 const now = () => performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
 let sig = null; const ver = () => sig || (sig = G.simSig());
