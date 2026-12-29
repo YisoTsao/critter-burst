@@ -5,9 +5,10 @@
   "description": "爆燈擂台：五隻動物、五種元素的 2D 格鬥遊戲",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "node test/moves.js && node test/cancel.js && node test/touch.js 1 && node test/touch.js 2 && node test/flow.js 1",
+    "test": "node test/moves.js && node test/cancel.js && node test/touch.js 1 && node test/touch.js 2 && node test/flow.js 1 && node test/save.js && node test/roll.js 4",
     "thumb": "node test/thumb.js 1500",
-    "bots": "node test/bots.js 16 2"
+    "bots": "node test/bots.js 16 2",
+    "server": "node server/index.js"
   },
   "devDependencies": {
     "@expo-google-fonts/noto-sans-tc": "^0.4.4",

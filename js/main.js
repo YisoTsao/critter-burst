@@ -219,7 +219,7 @@ function netHud() { // 右上角的連線狀況，和卡住時的說明
 }
 let resK = '';
 function netResult() { resK = !net.peer + (net.st ? net.st.wins.join() : '');
-  if (net.roll) net.roll.told = true; const me = net.me, w = nover ? nover.w : sim.matchWinner, W = net.st ? net.st.wins : [0, 0], y = nover && nover.why, h = w < 0 ? '平手' : w === me ? '你贏了' : '輸了';
+  if (net.roll) net.roll.told = true; const me = net.me, w = nover ? nover.w : sim.matchWinner, W = net.st ? net.st.wins : [0, 0], y = nover && nover.why, h = y === 'desync' ? '這場不算' : w < 0 ? '平手' : w === me ? '你贏了' : '輸了';
   const why = y === 'quit' ? '朋友離開了。' : y === 'timeout' ? (w === me ? '朋友太久沒回來，這場算你贏。' : w < 0 ? '兩邊都離開太久了。' : '離開太久，這場算朋友贏。') : y === 'lost' ? (w === me ? '朋友重新打開了網頁，這場算你贏。' : '') : y === 'desync' ? '兩邊畫面一直對不上。兩個人都重新整理網頁再試。' : w < 0 ? '兩盞燈一起亮。' : `${NAME(sim.f[w].key)}的燈亮了。`;
   show('result', `<h2>${h}</h2><p>${why}${W[0] + W[1] ? `　目前 ${W[me]} 比 ${W[1 - me]}。` : ''}</p><p><span id="netline"></span></p><div class="menu">${net.peer ? '<button data-r="again" data-first>再打一場</button><button data-r="pick">換角色</button>' : ''}<button data-r="out" ${net.peer ? '' : 'data-first'}>離開房間</button></div>`, 'res'); netLine();
   on('[data-r]', b => { const k = b.dataset.r; if (k === 'again') { net.pick(sel.a); b.classList.add('on'); } else if (k === 'pick') { net.pick(null); pick('net'); } else title(); }); focus();
