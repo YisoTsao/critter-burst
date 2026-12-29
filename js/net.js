@@ -125,7 +125,7 @@ class Net {
   away(v) { if (v === this.awayNow) return; this.awayNow = v; this.json({ t: 'away', on: v }); }
   end(w) { if (this.roll && !this.roll.told) { this.roll.told = true; this.json({ t: 'end', id: this.roll.id, w }); } }
   desync() { const r = this.roll; if (r && !r.told) { r.told = true; r.dead = true; this.json({ t: 'desync', id: r.id, n: r.bad && r.bad.n }); } }
-  // 連線好不好：0 斷 1 不穩 2 普通 3 順
+  // 連線好不好：0 斷 1 偏慢 2 普通 3 順
   quality() { const r = this.roll && !this.roll.over ? this.roll.rtt : this.rtt, j = this.roll && !this.roll.over ? this.roll.jit : this.jit; if (!this.via && (!this.up || !this.peer || !this.peer.on)) return { q: 0, ms: 0 }; return { q: !r ? 3 : r + j * 2 < 130 ? 3 : r + j * 2 < 240 ? 2 : 1, ms: Math.round(r) }; }
 }
 Net.ERR = ERR; G.Net = Net; if (typeof module !== 'undefined') module.exports = G;

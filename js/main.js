@@ -215,7 +215,7 @@ function netHud() { // 右上角的連線狀況，和卡住時的說明
   const now = performance.now(), e = $('#netmsg'), b = $('#pauseBtn'), live = scr === 'fight' || scr === 'pause', p = net.peer, r = net.roll; let t = '';
   if (live && r && !r.over) { const left = s => Math.max(0, Math.ceil(30 - (now - s) / 1000)); const off = net.via ? (p && p.away ? 'away' : '') : !net.up ? 'me' : !p || !p.on ? 'off' : p.away ? 'away' : ''; if (off !== netHud.off) { netHud.off = off; netHud.t = now; }
     if (off === 'me') t = `你的連線斷了，正在接回去（${left(netHud.t)} 秒）`; else if (off === 'off') t = `朋友斷線了，再等 ${left(netHud.t)} 秒`; else if (off === 'away') t = `朋友切出去了，再等 ${left(netHud.t)} 秒`; else if (now < holdT) t = '準備，繼續打！'; else if (lostT && now - lostT > 350) t = '網路卡住了，等一下…'; else if (now < noteT) t = note; }
-  if (t !== msgS) { msgS = t; e.textContent = t; e.hidden = !t; } if (live && now - barT > 500) { barT = now; const q = net.quality(), s = `選單　${pct(q)}${['斷線', '不穩', '普通', '順'][q.q]}${q.ms ? ' ' + q.ms : ''}`; if (s !== barS) { barS = s; b.innerHTML = s; } }
+  if (t !== msgS) { msgS = t; e.textContent = t; e.hidden = !t; } if (live && now - barT > 500) { barT = now; const q = net.quality(), s = `選單　${pct(q)}${['斷線', '偏慢', '普通', '順'][q.q]}${q.ms ? ' ' + q.ms : ''}`; if (s !== barS) { barS = s; b.innerHTML = s; } }
 }
 let resK = '';
 function netResult() { resK = !net.peer + (net.st ? net.st.wins.join() : '');
