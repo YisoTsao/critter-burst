@@ -56,7 +56,7 @@ function showPad() { const h = !(touch && scr === 'fight' && !paused && mode !==
 // ---------- 只能橫著玩 ----------
 let force = false; const upright = () => touch && innerHeight > innerWidth;
 function layout() {
-  const up = upright(), r = up && force, w = r ? innerHeight : innerWidth, h = r ? innerWidth : innerHeight, m = Math.min(w / 1280, h / 720), st = root.style; body.classList.toggle('rot', r); st.setProperty('--w', w + 'px'); st.setProperty('--h', h + 'px'); st.setProperty('--f', Math.max(13.3, 20 * m).toFixed(2) + 'px');
+  const up = upright(), r = up && force, w = r ? innerHeight : innerWidth, h = r ? innerWidth : innerHeight, m = Math.min(w / 1280, h / 720), st = root.style; body.classList.toggle('rot', r); body.classList.toggle('short', h < 345); st.setProperty('--w', w + 'px'); st.setProperty('--h', h + 'px'); st.setProperty('--f', Math.max(13.3, 20 * m).toFixed(2) + 'px');
   const t = up && !force; if ($('#turn').hidden === t) { $('#turn').hidden = !t; $('#app').inert = t; if (t) { drop(); if (scr === 'fight' && !paused) pause(true); } last = 0; } resize();
 }
 $('#force').onclick = () => { force = true; layout(); }; const turnText = () => { $('#turn h2').textContent = T('請把手機轉橫'); $('#turn p').textContent = T('這款遊戲只能橫著玩。'); $('#force').textContent = T('方向鎖住了轉不過來？直接橫著玩'); }; turnText();
@@ -67,7 +67,7 @@ addEventListener('resize', layout); addEventListener('orientationchange', () => 
 // ---------- 開打 ----------
 function start(m, a, b, o) {
   o = o || {}; mode = m; const lv = o.lv == null ? sel.lv : o.lv; sim = new G.Duel(a, b, { seed: Date.now() & 0xffffff, rounds: 2, time: 60, meter: 40, show: o.show !== false }); if (a === b) FT[a].needAlt(); ais = [null, m === 'two' ? null : new G.DuelAI(sim, 1, lv)]; sim.f[0].man = true; sim.f[1].man = m === 'two';
-  view.reset(); acc = 0; slow = 0; endT = 0; paused = false; best = [[0, 0], [0, 0]]; played = 0; late = 0; tag = m === 'two' ? [T('玩家一'), T('玩家二')] : [T('你'), T('電腦') + ' · ' + T(G.LEVELS[lv].name)]; au.music('fight'); show('fight'); cg.play(); coachStart();
+  view.reset(); view.stage.tone(0); acc = 0; slow = 0; endT = 0; paused = false; best = [[0, 0], [0, 0]]; played = 0; late = 0; tag = m === 'two' ? [T('玩家一'), T('玩家二')] : [T('你'), T('電腦') + ' · ' + T(G.LEVELS[lv].name)]; au.music('fight'); show('fight'); cg.play(); coachStart();
 }
 const again = () => mode === 'run' ? runGo() : start(mode, sel.a, sel.b, { show: false });
 function runStart() { const o = K.filter(k => k !== sel.a).concat(sel.a), L = []; for (let i = 0; i < 5; i++) L.push(o[i % o.length]); run = { o: L, i: 0, lv: [0, 1, 1, 2, 3] }; runGo(); }
@@ -93,7 +93,7 @@ function coach(ev) { if (!co || sim.phase !== 'fight') { if (co && co.k && sim.p
 function tick() {
   tm = touch ? padTick() : 0; const h0 = human(0); let a = h0, b = ais[1] ? ais[1].next() : human(1); for (const [k, v] of pulse) v <= 1 ? pulse.delete(k) : pulse.set(k, v - 1); if (sim.phase === 'intro' && (a | (mode === 'two' ? b : 0)) & (B.LP | B.LK | B.HP | B.HK | B.S | B.X) && sim.f.some(f => f.st === 'intro')) sim.skip(); sim.f[0].loose = touch;
   if (sim.phase === 'fight') played++; sim.step(a, b); const E = sim.events;
-  for (const e of E) { au.ev(e, sim); if ((e.type === 'hit' || e.type === 'stick') && e.i != null) { const w = best[1 - e.i]; w[0] = Math.max(w[0], e.n || 0); w[1] = Math.max(w[1], sim.f[e.i].comboDmg); } if (e.type === 'ko') { slow = 46; late = e.w >= 0 && sim.f[e.w].hp >= sim.f[e.w].c.hp ? 'P' : e.w < 0 ? 'D' : 0; } }
+  for (const e of E) { au.ev(e, sim); if ((e.type === 'hit' || e.type === 'stick') && e.i != null) { const w = best[1 - e.i]; w[0] = Math.max(w[0], e.n || 0); w[1] = Math.max(w[1], sim.f[e.i].comboDmg); } if (e.type === 'round') view.stage.tone(e.n - 1); if (e.type === 'ko') { slow = 46; late = e.w >= 0 && sim.f[e.w].hp >= sim.f[e.w].c.hp ? 'P' : e.w < 0 ? 'D' : 0; } }
   coach(E); view.tick(sim); if (late && sim.phase === 'ko' && sim.pt === 112) { view.banner = { txt: T(late === 'P' ? '完美！' : '同歸於盡'), t: 0, life: 70, s: 110, pink: 1 }; late = 0; } E.length = 0; if (sim.phase === 'done' && ++endT === 34) wipe(result);
 }
 // 規則固定每秒 60 格。60 赫茲的螢幕一格對一格；其他更新率和慢動作的時候，畫面畫在兩格的中間
@@ -171,7 +171,7 @@ async function boot() {
   await Promise.all(K.map(async k => { const F = FT[k]; F.setImage(await img(F.img.src)); if (F.fx.load) await F.fx.load(img); })); await fonts; await sdk;
   // 大的圖和第一次用到的東西先畫過一輪，打起來才不會突然頓一下
   resize(); bar(.85); await rest(); try { view.warm(); } catch (e) { console.warn(e); } await rest(); bar(.92); const B0 = G.body(); if (B0) try { for (const k of K) { const R = FT[k].rig; B0.image(R.img); if (R.img2) B0.image(R.img2); } } catch (e) {} await rest();
-  try { const s = new G.Duel(K[0], K[1] || K[0], { training: true }); view.reset(); for (let i = 0; i < 3; i++) { s.step(0, 0); view.tick(s); view.draw(s, {}); } for (const k of ['steam', 'dust']) G.puffs(k); } catch (e) { console.warn(e); } view.reset(); bar(1);
+  try { const s = new G.Duel(K[0], K[1] || K[0], { training: true }); view.reset(); for (let i = 0; i < 3; i++) { s.step(0, 0); view.tick(s); view.draw(s, {}); } for (const n of [1, 2, 0]) { view.stage.tone(n); view.stage.draw(view.x, view.cam, 0, {}, 0); } } catch (e) { console.warn(e); } view.reset(); bar(1);
   title(); $('#load').classList.add('bye'); setTimeout(() => $('#load').remove(), 400); cg.loaded();
 }
 window.game = { sim: () => sim, view, poster, au, start, title, pick, result, pause, moves, settings, set: () => set, sel, stat: () => ({ fps, drawMs, q: view.q, per, scr, mode, gl: !!G.body() }), touch: touchMode };

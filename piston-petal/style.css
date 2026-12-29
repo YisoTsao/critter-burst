@@ -70,7 +70,7 @@ input[type=range]{width:100%;height:1.8em;margin:0;accent-color:var(--brass)}
 .res{align-items:flex-end;justify-content:center}
 .res .in{width:min(23em,48%);display:grid;gap:.7em}
 .res h2{font-size:3.5em;line-height:1}.res.lose h2{color:#d9d3e6}
-.res h2 small{display:block;font:800 .34em/1.2 "PP UI","PingFang TC",sans-serif;color:var(--c);margin-bottom:.3em}
+.res h2 small{display:table;font:800 .3em/1.2 "PP UI","PingFang TC",sans-serif;color:var(--c);background:var(--ink);padding:.1em .7em .16em;margin-bottom:.5em}
 .stats{display:grid;gap:.1em;background:rgba(42,24,24,.74);padding:.5em .9em}
 .stats div{display:flex;justify-content:space-between;gap:1em}.stats b{font-weight:800;color:#ffe3a8}
 .steps{display:flex;gap:.5em}.steps i{width:1.5em;height:.5em;transform:skewX(-20deg);background:rgba(42,24,24,.7);box-shadow:0 0 0 .08em var(--ink)}.steps i.on{background:var(--brass)}
@@ -124,6 +124,6 @@ input[type=range]{width:100%;height:1.8em;margin:0;accent-color:var(--brass)}
 /* ---------- 手機的選單：字和按鈕用手指按得到的大小 ---------- */
 .touch .b,.touch .sm,.touch .chip{min-height:38px}
 .touch .title .logo{width:min(37%,calc(var(--h)*.68))}
-.touch .title .col{gap:8px}.touch .title .col .b{font-size:1.15em;padding:.26em 1.4em .32em}.touch .title .col .go{font-size:1.7em}
+.short .title small{display:none}.touch .title .col{gap:8px}.touch .title .col .b{font-size:1.15em;padding:.26em 1.4em .32em}.touch .title .col .go{font-size:1.7em}
 .touch .box.ps .col{grid-template-columns:1fr 1fr}
 @media (prefers-reduced-motion:reduce){#wipe i{animation-duration:.4s}.ph{animation:none;transform:rotate(90deg)}}
