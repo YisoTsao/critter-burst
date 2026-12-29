@@ -16,7 +16,7 @@ class Roll {
     this.n = 0; this.mine = new Array(this.delay).fill(0); this.his = []; this.used = []; this.snap = new Array(KEEP); this.checked = 0; this.sent = 0;
     this.hm = new Map(); this.hh = new Map(); this.hq = []; this.hNext = EVERY; this.same = 0; this.bad = null;
     this.log = []; this.held = []; this.out = []; this.over = false;
-    this.rtt = o.rtt || 0; this.jit = 0; this.adv = 0; this.hisAdv = 0; this.lastTs = 0; this.lastAt = -1; this.heard = this.now(); this.beat = 0;
+    this.ack = 0; this.rn = 0; this.rtt = o.rtt || 0; this.jit = 0; this.adv = 0; this.hisAdv = 0; this.lastTs = 0; this.lastAt = -1; this.heard = this.now(); this.beat = 0;
     this.stat = { roll: 0, frames: 0, max: 0, stall: 0, hist: new Array(MAX + 1).fill(0) };
   }
   get lead() { return this.n - this.his.length; }
@@ -24,7 +24,8 @@ class Roll {
   ready() { this.fix(); return this.over || this.lead < MAX; }
   // 跑多快：比對手超前就放慢一點點，讓他追上
   rate() { if (this.over || this.lastAt < 0) return 1; const d = (this.adv - this.hisAdv) / 2; return d > .6 ? 1 - Math.min(.12, d * .03) : d < -.6 ? 1.015 : 1; }
-  wait() { this.stat.stall++; if (this.now() - this.beat > 90) this.flush(); }
+  get lossy() { return !!(this.o.lossy && this.o.lossy()); }
+  wait() { this.stat.stall++; if (this.now() - this.beat > (this.lossy ? 30 : 90)) this.flush(); }
   // 走一格。回傳這一格要演出的事件
   tick(raw) {
     this.fix(); if (!this.over) this.mine.push(raw & MASK);
@@ -68,20 +69,23 @@ class Roll {
   match(k) { if (!this.hm.has(k) || !this.hh.has(k)) return; if (this.hm.get(k) !== this.hh.get(k)) { if (!this.bad) this.bad = { n: k, why: 'hash' }; } else this.same++; this.hm.delete(k); this.hh.delete(k); }
   // ---------- 封包 ----------
   flush() {
+    // 直連會掉封包：每次都從對手確定收到的地方重傳，不用等補
+    const ls = this.lossy; if (ls || this.wasLossy) this.sent = Math.min(this.sent, this.ack); this.wasLossy = ls;
     const t = this.now(); this.beat = t; const from = this.sent, c = Math.min(60, this.mine.length - from), b = new ArrayBuffer(HEAD + c * 2), v = new DataView(b), h = this.hq.shift();
     v.setUint8(0, 1); v.setUint8(1, this.id); v.setUint32(2, this.n); v.setUint32(6, this.his.length); v.setInt8(10, clamp(Math.round(this.adv * 4), -127, 127)); v.setUint16(11, t & 65535); v.setUint16(13, this.lastAt < 0 ? 0 : Math.round(this.lastTs + t - this.lastAt) & 65535);
     v.setUint8(15, this.lastAt < 0 ? 0 : 1); v.setUint32(16, h ? h[0] : 0); v.setUint32(20, h ? h[1] : 0); v.setUint32(24, from); for (let i = 0; i < c; i++) v.setUint16(HEAD + i * 2, this.mine[from + i]);
-    if (this.o.send(b) === false) { if (h) this.hq.unshift(h); return; } this.sent += c; if (this.sent < this.mine.length && c === 60) this.flush();
+    if (this.o.send(b) === false) { if (h) this.hq.unshift(h); return; } this.sent += c; if (!ls && this.sent < this.mine.length && c === 60) this.flush();
   }
   // 斷線回來：請對手從我有的地方接著傳
   resync() { const b = new ArrayBuffer(6), v = new DataView(b); v.setUint8(0, 3); v.setUint8(1, this.id); v.setUint32(2, this.his.length); this.o.send(b); }
   recv(b) {
     if (!(b instanceof ArrayBuffer) || b.byteLength < 6) return false; const v = new DataView(b), y = v.getUint8(0); if (v.getUint8(1) !== this.id) return false;
-    if (y === 3) { const k = v.getUint32(2); if (k <= this.mine.length) { this.sent = Math.min(this.sent, k); this.flush(); } return true; }
+    if (y === 3) { const k = v.getUint32(2); if (k <= this.mine.length) { this.ack = Math.max(this.ack, k); this.sent = Math.min(this.sent, k); this.flush(); } return true; }
     if (y !== 1 || b.byteLength < HEAD || (b.byteLength - HEAD) % 2) return false; const t = this.now(), c = (b.byteLength - HEAD) / 2, from = v.getUint32(24), rn = v.getUint32(2); if (c > 60) return false;
     this.heard = t; this.lastTs = v.getUint16(11); this.lastAt = t; if (v.getUint8(15)) { const d = (t - v.getUint16(13)) % 65536, r = ((d % 65536) + 65536) % 65536; if (r < 5000) this.ping(r); }
     if (from > this.his.length) { if (t - (this.asked || -1e9) > 500) { this.asked = t; this.resync(); } } else for (let i = this.his.length - from; i < c; i++) { if (this.his.length > this.n + 600) break; this.his.push(v.getUint16(HEAD + i * 2) & MASK); }
-    if (rn < this.n + 36000) { const a = this.n - (rn + this.rtt / 2 / FMS); this.adv += (clamp(a, -30, 30) - this.adv) * .1; } this.hisAdv = v.getInt8(10) / 4;
+    const ak = v.getUint32(6); if (ak <= this.mine.length) this.ack = Math.max(this.ack, ak);
+    if (rn >= this.rn && rn < this.n + 36000) { this.rn = rn; const a = this.n - (rn + this.rtt / 2 / FMS); this.adv += (clamp(a, -30, 30) - this.adv) * .1; } if (rn === this.rn) this.hisAdv = v.getInt8(10) / 4;
     const hk = v.getUint32(16); if (hk && hk < this.n + 3600 && this.hh.size < 200) { this.hh.set(hk, v.getUint32(20)); this.match(hk); } return true;
   }
   ping(r) { if (!this.rtt) this.rtt = r; this.jit += (Math.abs(r - this.rtt) - this.jit) * .06; this.rtt += (r - this.rtt) * .08; }

@@ -2,12 +2,12 @@
 // node test/roll.js [每種幾場]
 const G = require('../js/sim.js'); require('../js/ai.js'); require('../js/roll.js'); const N = +process.argv[2] || 20;
 let seed = 5; const R = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x9e3779b9 >>> 0; return (seed ^ seed >>> 16) >>> 0 / 1 ? ((seed ^ seed >>> 13) >>> 0) / 4294967296 : 0; };
-const NETS = [['很順 15ms', 15, 3, 0], ['同城 40ms', 40, 10, .002], ['一般 70ms', 70, 20, .005], ['慢 110ms', 110, 30, .01], ['很慢 160ms', 160, 40, .01], ['會塞車 60ms', 60, 30, .04], ['超慢 230ms', 230, 50, .02]];
+const NETS = [['很順 15ms', 15, 3, 0], ['同城 40ms', 40, 10, .002], ['一般 70ms', 70, 20, .005], ['慢 110ms', 110, 30, .01], ['很慢 160ms', 160, 40, .01], ['會塞車 60ms', 60, 30, .04], ['超慢 230ms', 230, 50, .02], ['直連 12ms', 12, 6, .01, 1], ['直連掉很多 30ms', 30, 25, .1, 1], ['直連慢 90ms', 90, 40, .05, 1]];
 let fail = 0; const sz = process.argv[3] ? [+process.argv[3]] : NETS.map((_, i) => i);
-for (const ni of sz) { const [name, D, J, L] = NETS[ni]; const A = { roll: 0, frames: 0, stall: 0, max: 0, sum: 0, same: 0, dup: 0, ev: 0, miss: 0, gap: 0 };
+for (const ni of sz) { const [name, D, J, L, U] = NETS[ni]; /* U 直連：不照順序、掉了不補 */ const A = { roll: 0, frames: 0, stall: 0, max: 0, sum: 0, same: 0, dup: 0, ev: 0, miss: 0, gap: 0 };
   for (let g = 0; g < N; g++) {
     let t = 1000; const skew = [0, 31337.5], q = [], last = [0, 0], id = g % 250 + 1, cfg = { a: G.ORDER[g % 5], b: G.ORDER[(g * 3 + 1) % 5], seed: g * 7919 + 3, id, motion: g % 2, loose: [g % 2, 0] };
-    const mk = i => new G.Roll({ ...cfg, me: i, delay: G.netDelay(D * 2 + J), now: () => t + skew[i], send: b => { let at = t + D + (R() * 2 - 1) * J + (R() < L ? 200 + D : 0); at = Math.max(at, last[i]); last[i] = at; q.push([at, 1 - i, b]); } });
+    const mk = i => new G.Roll({ ...cfg, me: i, delay: G.netDelay(D * 2 + J), now: () => t + skew[i], lossy: () => !!U, send: b => { if (U) { if (R() >= L) q.push([t + D + R() * J, 1 - i, b]); return true; } let at = t + D + (R() * 2 - 1) * J + (R() < L ? 200 + D : 0); at = Math.max(at, last[i]); last[i] = at; q.push([at, 1 - i, b]); } });
     const P = [mk(0), mk(1)], ai = P.map((p, i) => new G.AI(p.sim, i, 2 + (g + i) % 2)), acc = [0, 0], ev = [[], []], fps = [1000 / 60, g % 3 === 0 ? 1000 / 31 : 1000 / 60 + .01], nx = [t, t + 400]; let end = 0, hold = 0, pr = [t, t + 400];
     while (t < 1000 + 900e3) {
       t += 2; for (let k = 0; k < q.length;) if (q[k][0] <= t) { const [, to, b] = q.splice(k, 1)[0]; P[to].recv(b); } else k++;

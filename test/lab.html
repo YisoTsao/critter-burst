@@ -1,14 +1,14 @@
 <!DOCTYPE html><meta charset="utf-8"><title>連線測試</title><meta name="robots" content="noindex">
-<body style="background:#111;color:#8f8;font:14px/1.6 monospace;padding:12px"><p>兩個電腦玩家經過真的對戰伺服器互打。網址參數：d 單程多加幾毫秒、j 抖動、l 塞車機率、n 場數、t 一回合秒數。</p><pre id="o" style="white-space:pre-wrap"></pre>
+<body style="background:#111;color:#8f8;font:14px/1.6 monospace;padding:12px"><p>兩個電腦玩家經過真的對戰伺服器互打。網址參數：d 單程多加幾毫秒、j 抖動、l 塞車（直連時是掉封包）機率、p2p 直連、n 場數、t 一回合秒數。</p><pre id="o" style="white-space:pre-wrap"></pre>
 <script src="js/sim.js"></script><script src="js/ai.js"></script><script src="js/roll.js"></script><script src="js/net.js"></script>
 <script>
 const Q = new URLSearchParams(location.search), num = (k, v) => Q.has(k) ? +Q.get(k) : v, D = num('d', 0), J = num('j', 0), L = num('l', 0), N = num('n', 1), T = num('t', 0), out = s => { o.textContent += s + '\n'; }, sleep = ms => new Promise(r => setTimeout(r, ms));
 // 塞車：掉一個封包，後面整串都要等重送
-const lag = () => { const q = () => { let last = 0; return (d, f) => { const t = performance.now(); let at = t + D / 2 + Math.random() * J / 2 + (Math.random() < L ? 200 + D * 2 : 0); at = Math.max(at, last); last = at; at - t < 1 ? f(d) : setTimeout(() => f(d), at - t); }; }; return { in: q(), out: q() }; };
+const lag = () => { const q = () => { let last = 0; return (d, f) => { const t = performance.now(); let at = t + D / 2 + Math.random() * J / 2 + (Math.random() < L ? 200 + D * 2 : 0); at = Math.max(at, last); last = at; at - t < 1 ? f(d) : setTimeout(() => f(d), at - t); }; }; return { in: q(), out: q(), drop: (d, f) => { if (Math.random() < L) return; const w = D + Math.random() * J; w < 1 ? f(d) : setTimeout(() => f(d), w); } }; };
 (async () => {
-  const w0 = performance.now(); addEventListener('error', e => out('錯誤 ' + e.message)); const C = [0, 1].map(i => { const c = { i }; c.net = new G.Net((t, m) => { if (t === 'go') { if (T) c.net.roll.sim.time = T * 60; c.ai = new G.AI(c.net.roll.sim, i, 3); c.t = performance.now(); c.acc = 0; c.fin = 0; } if (t === 'error') out('錯誤 ' + i + ' ' + m); if (t === 'room' && !i) c.code = m.code; if (t === 'over') out('結束 ' + m.why); }, { lag: lag(), mem: null }); return c; });
+  const w0 = performance.now(); addEventListener('error', e => out('錯誤 ' + e.message)); const C = [0, 1].map(i => { const c = { i }; c.net = new G.Net((t, m) => { if (t === 'go') { if (T) c.net.roll.sim.time = T * 60; c.ai = new G.AI(c.net.roll.sim, i, 3); c.t = performance.now(); c.acc = 0; c.fin = 0; } if (t === 'error') out('錯誤 ' + i + ' ' + m); if (t === 'room' && !i) c.code = m.code; if (t === 'over') out('結束 ' + m.why); }, { lag: lag(), mem: null, rtc: Q.has('p2p') ? undefined : false }); return c; });
   await C[0].net.create(); while (!C[0].code) await sleep(30); out(`連上伺服器花了 ${((performance.now() - w0) / 1000).toFixed(1)} 秒`); await C[1].net.join(C[0].code); while (!C[0].net.peer || !C[0].net.peer.on) await sleep(20); await sleep(4000);
-  out(`兩人之間來回 ${C[0].net.rtt | 0}ms（含這頁故意加的 ${D * 2}ms）抖動 ${C[0].net.jit.toFixed(1)}`); const A = { same: 0, roll: 0, frames: 0, stall: 0, max: 0, sum: 0, rtt: 0, n: 0 };
+  out(`兩人之間來回 ${C[0].net.rtt | 0}ms，${C[0].net.direct ? '直連' : '經過伺服器'}（含這頁故意加的 ${D * 2}ms）抖動 ${C[0].net.jit.toFixed(1)}`); const A = { same: 0, roll: 0, frames: 0, stall: 0, max: 0, sum: 0, rtt: 0, n: 0 };
   const line = () => `加 單程${D}±${J} 塞車${L * 100}%｜來回 ${(A.rtt / A.n) | 0}ms 按鍵晚 ${A.delay} 格｜${A.n} 場 ${A.frames / 2 | 0} 格 核對 ${A.same} 次 不同 0｜倒回 ${(A.roll / A.frames * 100).toFixed(1)}% 的格 平均退 ${(A.sum / (A.roll || 1)).toFixed(1)} 最多 ${A.max}｜停等 ${(A.stall / A.frames * 100).toFixed(2)}%`;
   for (let g = 0; g < N; g++) {
     C[0].net.pick(G.ORDER[g % 5]); C[1].net.pick(G.ORDER[(g * 2 + 1) % 5]); while (!C.every(c => c.ai)) await sleep(5);

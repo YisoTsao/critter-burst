@@ -11,7 +11,7 @@ const server = http.createServer((q, r) => {
   if (q.method === 'GET' && q.url.split('?')[0] === '/healthz') { r.writeHead(200, h); return r.end(JSON.stringify({ ok: 1, game: 'critter-burst', rooms: rooms.size, up: Math.round((now() - t0) / 1000) })); }
   r.writeHead(404, h); r.end('{}');
 });
-const wss = new WebSocketServer({ noServer: true, maxPayload: LIM.msg, perMessageDeflate: false });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
 const ipOf = q => String(q.headers['x-forwarded-for'] || q.socket.remoteAddress || '').split(',')[0].trim();
 server.on('upgrade', (q, s, head) => {
   s.on('error', () => {}); const no = c => { s.write(`HTTP/1.1 ${c}\r\nConnection: close\r\n\r\n`); s.destroy(); };
@@ -42,7 +42,7 @@ function open(ws, I) {
   ws.on('pong', () => { ws.alive = now(); }); ws.on('error', () => {}); ws.on('close', () => { I.n--; detach(ws); });
   ws.on('message', (d, bin) => {
     const t = now(); ws.alive = t; ws.tok = Math.min(LIM.burst, ws.tok + (t - ws.tt) / 1000 * LIM.rate); ws.tt = t; if (--ws.tok < 0) return ws.close(4008, 'rate');
-    const r = ws.room;
+    const r = ws.room; if (!bin && d.length > LIM.msg && !d.toString('latin1', 0, 12).startsWith('{"t":"sig"')) return ws.close(4000, 'big');
     if (bin) { if (!r || d.length < 6 || d.length > 160) return; r.t = t; const i = r.seats[0] && r.seats[0].ws === ws ? 0 : 1, p = r.seats[1 - i]; if (p && p.ws && p.ws.readyState === 1 && p.ws.bufferedAmount < 65536) p.ws.send(d); return; }
     let m; try { m = JSON.parse(d.toString()); } catch (e) { return ws.close(4000, 'junk'); } if (!m || typeof m !== 'object') return ws.close(4000, 'junk');
     if (m.t === 'p') return send(ws, { t: 'q', n: m.n | 0 }); if (r) r.t = t;
@@ -60,6 +60,8 @@ function open(ws, I) {
       case 'away': if (s && !!s.away !== !!m.on) { if (s.away) s.spent += t - s.away; s.away = m.on ? t : 0; tell(r); if (!m.on && r.phase === 'fight') all(r, { t: 'on', i: r.seats.indexOf(s) }); } break;
       case 'end': if (s && r.phase === 'fight' && m.id === r.id && !s.ended) { s.ended = true; const w = [-1, 0, 1].includes(m.w) ? m.w : -1; if (!r.scored && w >= 0) { r.wins[w]++; r.scored = true; } if (r.seats.every(q => !q || q.ended)) r.phase = 'lobby'; tell(r); tryBegin(r); } break;
       case 'desync': if (s && r.phase === 'fight' && m.id === r.id) { console.log('desync', JSON.stringify(r.play), m.n | 0); if (r.re === r.id) { finish(r, 'desync', -1); tell(r); } else { r.seats[0] && r.seats[1] && (r.seats[0].pick = r.play[0], r.seats[1].pick = r.play[1], begin(r, true), r.re = r.id); } } break;
+      // 兩台要直接連線時互相交換的資料，原樣轉給對方，不看也不記
+      case 'sig': if (s && ['offer', 'answer', 'ice'].includes(m.k) && typeof m.s === 'string' && (s.sigs = (s.sigs || 0) + 1) < 400) { const p = r.seats.find(q => q && q !== s); if (p) send(p.ws, { t: 'sig', k: m.k, s: m.s }); } break;
       case 'leave': leave(ws); break;
     }
   });

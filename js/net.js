@@ -1,4 +1,5 @@
 // 連線房間：叫醒伺服器、開房間、加入、斷線自動接回來。對打的同步在 roll.js。
+// 按鍵有兩條路：先走伺服器轉送；兩台能直接連上（WebRTC）就改走直連，直連斷了自動換回伺服器。
 (function (root) {
 const G = root.G = root.G || {};
 const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -10,7 +11,11 @@ const now = () => performance.now(), wait = ms => new Promise(r => setTimeout(r,
 let sig = null; const ver = () => sig || (sig = G.simSig());
 class Net {
   // on(type, data)：status room state go over error on
-  constructor(on, o) { this.on = on; o = o || {}; this.host = o.host || G.NETHOST; this.WS = o.WS || root.WebSocket; this.fetch = o.fetch || (root.fetch && root.fetch.bind(root)); this.mem = o.mem || null; this.touch = !!o.touch; this.ws = null; this.code = this.key = null; this.me = 0; this.st = null; this.roll = null; this.dead = true; this.rtt = 0; this.jit = 0; this.lag = o.lag || null; this.run = 0; this.awayNow = false; }
+  constructor(on, o) { this.on = on; o = o || {}; this.host = o.host || G.NETHOST; this.WS = o.WS || root.WebSocket; this.fetch = o.fetch || (root.fetch && root.fetch.bind(root)); this.mem = o.mem || null; this.touch = !!o.touch; this.ws = null; this.code = this.key = null; this.me = 0; this.st = null; this.roll = null; this.dead = true; this.lag = o.lag || null; this.run = 0; this.awayNow = false; this.RTC = o.rtc === false ? null : o.rtc || root.RTCPeerConnection; this.P = [this.path(), this.path()]; }
+  path() { return { rtt: 0, jit: 0, pt: null, pa: 0, at: -1e9 }; }
+  // 現在走哪條路：直連通了而且一秒內有聽到對方，就走直連
+  get direct() { return !!this.dc && this.dc.readyState === 'open' && now() - this.P[1].at < 1000; }
+  get rtt() { return this.P[this.direct ? 1 : 0].rtt; } get jit() { return this.P[this.direct ? 1 : 0].jit; }
   get seat() { return this.st && this.st.seats[this.me]; } get peer() { return this.st && this.st.seats[1 - this.me]; } get up() { return !!this.ws && this.ws.readyState === 1; }
   // 伺服器沒人用會睡著，第一次連要等它醒
   async wake(run) {
@@ -36,22 +41,50 @@ class Net {
     this.tries = (this.tries || 0) + 1; this.on('status', 'lost'); if (this.tries > 40) return this.fail(ERR.gone); setTimeout(() => { if (!this.dead && !this.ws) this.dial({ t: 'back', code: this.code, key: this.key, id: this.roll ? this.roll.id : 0 }); }, Math.min(2500, 250 * this.tries));
   }
   fail(m) { const had = this.dead; this.close(); if (!had || m) this.on('error', m); }
-  close(quiet) { this.run++; clearInterval(this.timer); this.timer = 0; const ws = this.ws; this.ws = null; this.dead = true; this.tries = 0; if (!quiet) { this.code = this.key = null; this.save(); } this.st = null; this.roll = null; if (ws) try { ws.close(); } catch (e) {} }
+  close(quiet) { this.run++; clearInterval(this.timer); this.timer = 0; const ws = this.ws; this.ws = null; this.dead = true; this.tries = 0; if (!quiet) { this.code = this.key = null; this.save(); } this.st = null; this.roll = null; this.unlink(); if (ws) try { ws.close(); } catch (e) {} }
   leave() { if (this.up) this.json({ t: 'leave' }); const w = this.ws; this.ws = null; this.close(); if (w) setTimeout(() => w.close(), 150); }
   json(o) { if (this.up) this.ws.send(JSON.stringify(o)); }
-  bin(b) { if (!this.up || !this.code) return false; if (this.lag) this.lag.out(b, d => { if (this.up) this.ws.send(d); }); else this.ws.send(b); return true; }
-  tick() { clearInterval(this.timer); let k = 0; this.timer = setInterval(() => { if (!this.up) return; k++; if (k % 4 === 0) this.json({ t: 'p', n: k }); if (now() - this.heard > 7000 && (typeof document === 'undefined' || !document.hidden)) { const w = this.ws; this.ws = null; w.close(); return this.lost(true); } if (this.peer && this.peer.on && !(this.roll && !this.roll.over)) this.probe(); }, 500); }
-  probe() { const b = new ArrayBuffer(8), v = new DataView(b), t = now(); v.setUint8(0, 2); v.setUint16(2, t & 65535); if (this.pt != null) { v.setUint8(6, 1); v.setUint16(4, Math.round(this.pt + t - this.pa) & 65535); } this.bin(b); }
+  bin(b) {
+    if (this.direct) { const go = d => { try { if (this.dc && this.dc.readyState === 'open') this.dc.send(d); } catch (e) {} }; if (this.lag && this.lag.drop) this.lag.drop(b, go); else go(b); return true; }
+    return this.viaServer(b);
+  }
+  viaServer(b) { if (!this.up || !this.code) return false; if (this.lag) this.lag.out(b, d => { if (this.up) this.ws.send(d); }); else this.ws.send(b); return true; }
+  tick() { clearInterval(this.timer); let k = 0; this.timer = setInterval(() => { if (!this.up) return; k++; if (k % 8 === 0) this.relink(); if (k % 8 === 0) this.json({ t: 'p', n: k }); if (now() - this.heard > 7000 && (typeof document === 'undefined' || !document.hidden)) { const w = this.ws; this.ws = null; w.close(); return this.lost(true); } if (this.peer && this.peer.on && k % 2 && !(this.roll && !this.roll.over && !this.direct)) this.probe(0); if (this.peer && this.dc && this.dc.readyState === 'open') this.probe(1); }, 250); }
+  probe(i) { const p = this.P[i], b = new ArrayBuffer(8), v = new DataView(b), t = now(); v.setUint8(0, 2); v.setUint8(1, i); v.setUint16(2, t & 65535); if (p.pt != null) { v.setUint8(6, 1); v.setUint16(4, Math.round(p.pt + t - p.pa) & 65535); } if (!i) return this.viaServer(b); const go = d => { try { this.dc.send(d); } catch (e) {} }; if (this.lag && this.lag.drop) this.lag.drop(b, go); else go(b); }
+  // 收到對手的資料（兩條路都從這裡進來）
+  data(d, i) {
+    if (!(d instanceof ArrayBuffer) || d.byteLength < 6 || d.byteLength > 160) return; const t = now(), p = this.P[i]; p.at = t; const v = new DataView(d);
+    if (v.getUint8(0) !== 2) { if (this.roll) this.roll.recv(d); return; } if (d.byteLength !== 8) return; p.pt = v.getUint16(2); p.pa = t;
+    if (v.getUint8(6)) { const r = (((t - v.getUint16(4)) % 65536) + 65536) % 65536; if (r < 5000) { if (!p.rtt) p.rtt = r; p.jit += (Math.abs(r - p.rtt) - p.jit) * .2; p.rtt += (r - p.rtt) * .3; } }
+  }
+  // ---------- 直連 ----------
+  link(offer) {
+    this.unlink(); if (!this.RTC) return; let pc; try { pc = this.pc = new this.RTC({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] }); } catch (e) { return; }
+    const dc = this.dc = pc.createDataChannel('k', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }); dc.binaryType = 'arraybuffer'; this.wait = []; this.linkAt = now();
+    dc.onmessage = e => { if (this.dc === dc) this.data(e.data, 1); }; dc.onopen = () => { if (this.dc === dc) this.probe(1); }; pc.onicecandidate = e => { if (this.pc === pc && e.candidate && e.candidate.candidate) this.json({ t: 'sig', k: 'ice', s: JSON.stringify(e.candidate) }); };
+    if (offer) pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => { if (this.pc === pc) this.json({ t: 'sig', k: 'offer', s: pc.localDescription.sdp }); }).catch(() => {});
+  }
+  unlink() { const pc = this.pc; this.pc = this.dc = null; this.P[1] = this.path(); if (pc) try { pc.close(); } catch (e) {} }
+  async signal(m) {
+    if (!this.RTC || typeof m.s !== 'string') return; try {
+      if (m.k === 'offer') { this.link(false); const pc = this.pc; if (!pc) return; await pc.setRemoteDescription({ type: 'offer', sdp: m.s }); await pc.setLocalDescription(await pc.createAnswer()); if (this.pc !== pc) return; this.json({ t: 'sig', k: 'answer', s: pc.localDescription.sdp }); this.flushIce(pc); }
+      else if (m.k === 'answer' && this.pc && !this.pc.remoteDescription) { const pc = this.pc; await pc.setRemoteDescription({ type: 'answer', sdp: m.s }); this.flushIce(pc); }
+      else if (m.k === 'ice' && this.pc) { const c = JSON.parse(m.s); if (this.pc.remoteDescription) await this.pc.addIceCandidate(c); else if (this.wait.length < 40) this.wait.push(c); }
+    } catch (e) {}
+  }
+  flushIce(pc) { const w = this.wait; this.wait = []; for (const c of w) pc.addIceCandidate(c).catch(() => {}); }
+  // 兩個人都在，由開房間那邊起頭；直連斷了每 8 秒再試一次
+  relink() { const p = this.peer, on = !!(p && p.on && this.up); if (!p) { if (this.pc) this.unlink(); return; } if (this.me === 0 && on && this.RTC && (!this.pc || (!this.direct && now() - this.linkAt > 8000 && (this.links = (this.links || 0) + 1) < 6))) this.link(true); }
   msg(d) {
     if (typeof d !== 'string') {
-      if (!(d instanceof ArrayBuffer) || d.byteLength < 6) return; const v = new DataView(d); if (v.getUint8(0) === 2) { if (d.byteLength !== 8) return; const t = now(); this.pt = v.getUint16(2); this.pa = t; if (v.getUint8(6)) { const r = (((t - v.getUint16(4)) % 65536) + 65536) % 65536; if (r < 5000) { if (!this.rtt) this.rtt = r; this.jit += (Math.abs(r - this.rtt) - this.jit) * .2; this.rtt += (r - this.rtt) * .3; } } return; }
-      if (this.roll) this.roll.recv(d); return;
+      this.data(d, 0); return;
     }
     let m; try { m = JSON.parse(d); } catch (e) { return; }
     switch (m.t) {
       case 'room': this.code = m.code; this.key = m.key; this.me = m.me ? 1 : 0; this.tries = 0; this.save(); this.awayNow = false; this.on('room', m); if (m.back && this.roll) this.roll.resync(); if (typeof document !== 'undefined' && this.isAway && this.isAway()) this.away(true); break;
-      case 'st': this.st = m; if (m.id && this.roll && m.phase === 'lobby' && !this.roll.over && m.seats[this.me] && m.seats[this.me].ended && this.roll.id === (m.id & 255) && !this.roll.told) { this.roll.dead = true; } this.on('state', m); break;
-      case 'go': { const o = { a: m.k[0], b: m.k[1], seed: m.seed, me: this.me, loose: m.loose, motion: m.motion, id: m.id, rtt: this.rtt, delay: G.netDelay(this.rtt + this.jit * 2), send: b => this.bin(b) }; this.roll = new G.Roll(o); this.go = m; this.on('go', m); break; }
+      case 'st': this.st = m; if (m.id && this.roll && m.phase === 'lobby' && !this.roll.over && m.seats[this.me] && m.seats[this.me].ended && this.roll.id === (m.id & 255) && !this.roll.told) { this.roll.dead = true; } this.relink(); this.on('state', m); break;
+      case 'sig': this.signal(m); break;
+      case 'go': { const o = { a: m.k[0], b: m.k[1], seed: m.seed, me: this.me, loose: m.loose, motion: m.motion, id: m.id, rtt: this.rtt, delay: G.netDelay(this.rtt + this.jit * 2), send: b => this.bin(b), lossy: () => this.direct }; this.roll = new G.Roll(o); this.go = m; this.on('go', m); break; }
       case 'over': if (this.roll && m.id === this.roll.id) { this.on('over', m); } break;
       case 'on': if (this.roll) this.roll.resync(); this.on('on', m); break;
       case 'err': this.dead = true; this.fail(ERR[m.e] || ERR.gone); break;
@@ -63,7 +96,7 @@ class Net {
   end(w) { if (this.roll && !this.roll.told) { this.roll.told = true; this.json({ t: 'end', id: this.roll.id, w }); } }
   desync() { const r = this.roll; if (r && !r.told) { r.told = true; r.dead = true; this.json({ t: 'desync', id: r.id, n: r.bad && r.bad.n }); } }
   // 連線好不好：0 斷 1 不穩 2 普通 3 順
-  quality() { const r = this.roll && !this.roll.over ? this.roll.rtt : this.rtt, j = this.roll && !this.roll.over ? this.roll.jit : this.jit; if (!this.up || !this.peer || !this.peer.on) return { q: 0, ms: 0 }; return { q: !r ? 3 : r + j * 2 < 130 ? 3 : r + j * 2 < 240 ? 2 : 1, ms: Math.round(r) }; }
+  quality() { const r = this.roll && !this.roll.over ? this.roll.rtt : this.rtt, j = this.roll && !this.roll.over ? this.roll.jit : this.jit; if (!this.direct && (!this.up || !this.peer || !this.peer.on)) return { q: 0, ms: 0 }; return { q: !r ? 3 : r + j * 2 < 130 ? 3 : r + j * 2 < 240 ? 2 : 1, ms: Math.round(r) }; }
 }
 Net.ERR = ERR; G.Net = Net; if (typeof module !== 'undefined') module.exports = G;
 })(typeof window !== 'undefined' ? window : globalThis);
