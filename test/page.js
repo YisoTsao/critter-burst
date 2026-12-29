@@ -4,7 +4,7 @@
 // 它開一個同網址的小框，接管那一框的時間，所以幾秒就跑完。回傳一串 ✓ ✗。
 window.pageTest = async (T, W, H) => {
   W = W || 1280; H = H || 720; const L = []; let bad = 0; const ok = (n, v, x) => { if (!v) bad++; L.push((v ? '✓ ' : '✗ ') + n + (x === undefined ? '' : '：' + x)); return v; };
-  const F = document.createElement('iframe'); F.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;border:0;z-index:99`; F.src = (window.TP || '/?') + '&t=' + Date.now(); await new Promise(r => { F.onload = r; document.body.append(F); });
+  const F = document.createElement('iframe'); F.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;border:0;z-index:99`; F.src = (window.TP || '/?') + '&t=' + Date.now(); await new Promise(r => { F.onload = r; document.body.append(F); }); for (let i = 0; i < 80 && !F.contentWindow.__game; i++) await new Promise(r => setTimeout(r, 100)); // CrazyGames 版要等 SDK
   const w = F.contentWindow, D = w.document, g = w.__game, G = w.G, errs = []; w.addEventListener('error', e => errs.push(e.message)); w.addEventListener('unhandledrejection', e => errs.push(String(e.reason)));
   let raf = [], now = w.performance.now() + 50, dn = 0; w.requestAnimationFrame = f => raf.push(f); await new Promise(r => setTimeout(r, 80)); const dr = g.view.draw.bind(g.view); g.view.draw = (...a) => { if (dn++ % 12 === 0) dr(...a); };
   const run = n => { for (let i = 0; i < (n || 1); i++) { now += 1000 / 60 + .01; const q = raf; raf = []; for (const f of q) f(now); } }, breathe = () => new Promise(r => setTimeout(r, 0));

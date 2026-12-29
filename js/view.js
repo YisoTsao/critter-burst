@@ -37,7 +37,8 @@ class View {
     for (const f of sim.f) { const el = f.c.el, on = f.meter >= 100 ? 1 : .35 + f.meter * .003; this.lit[el] = lerp(this.lit[el] || 0, sim.superOn === f ? 2 : on, .1); f.lag += (f.hp - f.lag) * (['hit', 'launch', 'cine', 'thrown'].includes(f.st) ? 0 : .09); }
     for (const k of G.ORDER) if (!sim.f.some(f => f.c.el === k)) this.lit[k] = lerp(this.lit[k] || 0, this.keep && this.keep[k] ? .8 : 0, .1);
   }
-  msg(o) { this.msgs.push(Object.assign({ t: 0, life: 50 }, o)); }
+  // 同一個地方連跳兩個字（反射＋反擊）時，後面的往上疊
+  msg(o) { if (o.hud == null) for (const q of this.msgs) if (q.hud == null && q.t < 45 && Math.abs(q.x - o.x) < 130 && Math.abs(q.y - o.y) < 38) o.y = q.y + 46; this.msgs.push(Object.assign({ t: 0, life: 50 }, o)); }
   event(e, sim) {
     const fx = this.fx;
     switch (e.type) {
