@@ -51,6 +51,8 @@ class Body {
   }
   // 開始畫一個人。draw(rec) 裡照原本的順序呼叫部位；k 縮放、face 面向、cx cy 腳底在格子裡的位置（像素）
   begin(k, face, cx, cy) { const g = this.gl, N = this.N; g.bindFramebuffer(g.FRAMEBUFFER, this.fbo); g.viewport(0, 0, N, N); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.useProgram(this.P.p); for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i); this.rec.reset(k * face, 0, 0, -k, cx, cy); this.k = k; this.im = null; g.activeTexture(g.TEXTURE0); g.uniform1i(this.P.u.T, 0); return this.rec; }
+  // 畫好的那張圖。整張搬成點陣圖只搬一次；直接拿 GL 畫布去貼的話，每貼一次瀏覽器就要複製一次
+  pic() { if (!this.cv.transferToImageBitmap || this.slow) return this.cv; if (this.bm) this.bm.close(); return this.bm = this.cv.transferToImageBitmap(); }
   // 收進畫布的第 slot 格。o：ov 蓋色、ro 邊緣光方向、rc 邊緣光顏色、flat 剪影、line 描線
   end(slot, o) { const g = this.gl, u = this.Q.u, N = this.N; for (let i = 1; i < 4; i++) g.disableVertexAttribArray(i); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(slot * N, 0, N, N); g.enable(g.SCISSOR_TEST); g.scissor(slot * N, 0, N, N); g.clear(g.COLOR_BUFFER_BIT); g.disable(g.SCISSOR_TEST); g.useProgram(this.Q.p); g.bindTexture(g.TEXTURE_2D, this.ft); this.im = null; g.bindBuffer(g.ARRAY_BUFFER, this.quad); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     g.uniform1i(u.T, 0); g.uniform4f(u.R, -1, -1, 2, 2); g.uniform4fv(u.ov, o.ov || [0, 0, 0, 1]); g.uniform2fv(u.ro, o.ro || [0, 0]); g.uniform4fv(u.rc, o.rc || [0, 0, 0, 0]); g.uniform4fv(u.flat_, o.flat || [0, 0, 0, 0]); g.uniform1f(u.line, o.line ? 1 : 0); g.uniform2f(u.px, 1 / N, 1 / N); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
