@@ -17,6 +17,7 @@ const LIKE = {
   volt: { far: { s3: 4, dash: 3, walk: 2, s1: 0.6, jump: 1.4 }, mid: { s1: 4, jump: 2, dash: 2, air: 1.4, s3: 1, walk: 2 }, near: { str: 6, low: 3, thr: 2, back: 1.4, s2: 0.4 } }
 };
 const ENDER = { fire: ['s3', 's2', 's1'], light: ['s1', 's2'], qi: ['s1', 's3'], flash: ['s1', 's2'], volt: ['s1', 's2'] };
+G.LIKE = LIKE; G.ENDER = ENDER; // 新角色可以自己加
 class AI {
   constructor(sim, i, level) { this.s = sim; this.i = i; this.lv = G.LEVELS[level]; this.log = []; this.plan = []; this.seq = null; this.cool = 0; this.guard = null; this.seen = new Set(); this.seed = (sim.o.seed || 7) * 31 + i * 977; }
   r() { this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff; return this.seed / 0x7fffffff; }

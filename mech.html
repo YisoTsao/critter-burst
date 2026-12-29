@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>機師試打</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{--ink:#2b211b;--paper:#d8ccc0;--line:#8f7a62;--dark:#3a2d25;--rust:#a94f1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#2a211c;color:#f3e9dd;font:500 16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#wrap{position:relative;width:min(100%,calc((100dvh - 132px)*16/9),1500px);min-width:min(100%,520px);aspect-ratio:16/9;background:#b9ab9d;border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-weight:700}
+#ref{position:absolute;left:0;bottom:0;height:76%;border-radius:0 10px 0 0;box-shadow:0 0 0 3px var(--dark)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;max-width:1100px}
+.grp{display:flex;gap:6px;align-items:center}.grp>span{color:#cdbba8;font-size:14px;margin-right:2px}
+button{font:700 15px/1 inherit;font-family:inherit;min-height:40px;padding:0 14px;color:#f3e9dd;background:#463830;border:1px solid #6a574a;border-radius:8px;cursor:pointer}
+button:hover{background:#574639}button:focus-visible{outline:3px solid #ffc27a;outline-offset:2px}
+button[aria-pressed=true]{background:#f0b56c;color:var(--ink);border-color:#f0b56c}
+kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;border:1px solid #6a574a;border-radius:6px;background:#3a2e27;font:700 14px/1.5 inherit;font-family:inherit}
+#keys{margin:0;color:#dccdbd;font-size:15px;text-align:center}
+#pad{display:none;width:100%;max-width:760px;justify-content:space-between;gap:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad div{display:flex;gap:10px}#pad button{width:62px;height:62px;padding:0;border-radius:50%;font-size:20px;touch-action:none}#pad .hit{background:var(--rust);border-color:#d97a3d}
+#pad button.dn{filter:brightness(1.4)}
+@media (hover:none) and (pointer:coarse){#pad{display:flex}#keys{display:none}
+ @media (orientation:landscape){body{padding-top:6px;gap:6px}#wrap{width:min(100%,calc((100dvh - 64px)*16/9))}#pad{position:fixed;left:0;right:0;bottom:60px;max-width:none;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}#pad button{pointer-events:auto;opacity:.82}.bar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start}.grp>span{display:none}.grp button{white-space:nowrap}}}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv" width="1280" height="720" aria-label="機師在工坊裡對打的畫面"></canvas><img id="ref" src="img/mech-ref.webp" alt="原圖裡的橘髮角色" hidden><div id="load">載入角色圖…</div></div>
+<p id="keys"><kbd>A</kbd> <kbd>D</kbd> 走　<kbd>J</kbd> 輕拳　<kbd>K</kbd> 重拳　往後拉＝擋　<kbd>S</kbd> 蹲　<kbd>W</kbd> 跳</p>
+<div id="pad"><div><button data-k="L" aria-label="往左">◀</button><button data-k="R" aria-label="往右">▶</button><button data-k="D" aria-label="蹲">▼</button></div><div><button class="hit" data-k="A">輕</button><button class="hit" data-k="B">重</button></div></div>
+<div class="bar">
+  <div class="grp" id="foe"><span>對手</span><button data-v="stand" aria-pressed="true">站著</button><button data-v="punch">一直出輕拳</button><button data-v="cpu">會還手</button></div>
+  <div class="grp"><button id="slow" aria-pressed="false">慢動作</button><button id="cmp" aria-pressed="false">對照原圖</button><button id="night" aria-pressed="false">換成夜晚擂台</button><button id="snd" aria-pressed="true">聲音</button></div>
+</div>
+<script src="js/sim.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mech-data.js"></script>
+<script src="js/mech.js"></script>
+<script src="js/mech-test.js"></script>
+</body>
+</html>
