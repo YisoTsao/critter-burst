@@ -100,7 +100,7 @@ let demoT = 0;
 const fit = () => { const w = cv.clientWidth * (devicePixelRatio || 1) / 1280; return Math.max(.5, Math.min(touch ? 1 : 1.5, Math.round(w * 8) / 8)) * qk; }; let qk = 1, qNow = 1, ft = [], last = 0;
 function resize() { const q = Math.max(.5, fit()); if (Math.abs(q - qNow) > .05) { qNow = q; view.setQ(q); } }
 addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 200)); addEventListener('visibilitychange', () => { last = 0; netAway(); if (document.hidden && scr === 'fight' && !paused && mode !== 'demo' && mode !== 'net') pause(true); });
-let skipH = 1; function tick() {
+let resX = 0, skipH = 1; function tick() {
   let a, b; if (ais[0]) a = ais[0].next(); else { tm = touch ? padTick() : 0; if (demoQ.length) { a = demoNext(); demoT = 60; } else { a = human(0); if (demoT > 0) demoT--; } } sim.f[0].loose = touch; if (ais[1]) b = ais[1].next(); else b = mode === 'train' ? dummyInput() : human(1);
   for (const [k, v] of pulse) v <= 1 ? pulse.delete(k) : pulse.set(k, v - 1);
   if (sim.opening && sim.phase === 'intro' && mode !== 'demo' && mode !== 'watch') { const h = (ais[0] ? 0 : a) | (ais[1] ? 0 : b), at = h & (B.LP | B.LK | B.HP | B.HK | B.S | B.X); if (at && !skipH && sim.pt > 20 && sim.skip()) { view.reset(); hint(); } skipH = at; }
@@ -113,7 +113,7 @@ function loop(now) {
   requestAnimationFrame(loop); const dt = last ? Math.min(100, now - last) : 16; last = now; padNow = pads(); padMenu();
   if (!sim) return; if (!$('#turn').hidden) return; const nr = mode === 'net', run = nr ? ['fight', 'pause', 'result'].includes(scr) && !!net.roll : !paused && ['fight', 'title', 'result', 'net'].includes(scr);
   if (run && nr) netRun(dt, now); else if (run) { acc += dt * (slow > 0 ? .34 : 1); let n = 0; while (acc >= 1000 / 60 && n < 5) { acc -= 1000 / 60; tick(); if (slow > 0) slow--; n++; } if (n === 5) acc = 0; }
-  if (pv && run0(dt)) { /* 選角畫面自己畫 */ } else if (scr !== 'pick') { if (view.pose) view.draw(sim, { hud: mode !== 'demo' && scr !== 'result', tag, top: touch, keys: mode === 'two' ? ['Y', 'O'] : mode === 'watch' ? ['', ''] : mode === 'net' ? (net.me ? ['', superKey()] : [superKey(), '']) : touch ? ['m236236', ''] : ['O', ''] }); }
+  if (pv && run0(dt)) { /* 選角畫面自己畫 */ } else if (scr !== 'pick') { const cx = view.cam.x; if (scr === 'result' && sim.matchWinner >= 0) { resX = Math.min(1, resX + .03); const w = sim.f[sim.matchWinner], k = 1 - (1 - resX) ** 3; view.cam.x += (w.x + 250 / view.cam.z - cx) * k; } else if (scr !== 'result') resX = 0; if (view.pose) view.draw(sim, { hud: mode !== 'demo' && scr !== 'result', tag, top: touch, keys: mode === 'two' ? ['Y', 'O'] : mode === 'watch' ? ['', ''] : mode === 'net' ? (net.me ? ['', superKey()] : [superKey(), '']) : touch ? ['m236236', ''] : ['O', ''] }); view.cam.x = cx; } // 結束畫面：贏的人移到左邊，不被按鈕蓋住
   if (mode === 'net') netHud();
   // 跑太慢就自動降畫質
   if (run && mode !== 'demo') { ft.push(dt); if (ft.length >= 90) { const s = ft.slice().sort((a, b) => a - b), m = s[60]; ft = []; if (m > 21 && qk > .55) { qk *= .8; view.fx.low = qk < .85; resize(); } } }
