@@ -20,7 +20,7 @@ const EN = {
   '鏈雷': 'Chain Bolt', '雷昇': 'Thunder Rise', '落雷': 'Lightning Strike', '雷輪踢': 'Thunder Wheel', '雷墜': 'Thunder Dive', '萬雷齊鳴': 'Thunderstorm',
   '冰糰': 'Sherbet', '企鵝': 'Penguin', '滑行控場': 'Slippery zoner', '趴下去滑很低，能從飛行招底下鑽過去。': 'Slides so low that projectiles fly right over.',
   '雪晶鏢': 'Snowflake Dart', '冰柱昇': 'Icicle Lift', '肚皮滑': 'Belly Slide', '霜花陣': 'Frost Garden', '墜冰': 'Ice Drop', '極光冰封': 'Aurora Freeze',
-  '鈴蘭': 'Lily', '花鹿': 'Spotted deer', '長腿腳功': 'Long-legged kicker', '腿特別長。先用藤蔓把人綁住，再踢一整串。': 'Very long legs. Tie them up with vines, then kick away.',
+  '鈴蘭': 'Lily', '花鹿': 'Spotted deer', '長腿腳功': 'Kick specialist', '腿特別長。先用藤蔓把人綁住，再踢一整串。': 'Very long legs. Tie them up with vines, then kick away.',
   '飛花': 'Petal Gust', '躍鹿': 'Leaping Antlers', '藤鎖': 'Vine Snare', '繁花連踢': 'Blossom Barrage', '落英腳': 'Falling Petal', '萬花春深': 'Garden of Spring',
   '大磐': 'Granite', '犀牛': 'Rhino', '衝撞重裝': 'Charging tank', '衝過去可以硬扛一下。岩柱會留在場上擋飛行招。': 'The charge shrugs off one hit. Rock pillars stay up and block projectiles.',
   '擲岩': 'Rock Toss', '角頂': 'Horn Upper', '犀衝': 'Rhino Rush', '裂地': 'Rock Pillar', '落石': 'Boulder Drop', '山神降拳': "Mountain God's Fists",
