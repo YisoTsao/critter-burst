@@ -9,7 +9,7 @@ class View {
     this.o = Object.assign({ q: 1, shake: 1, flash: 1 }, o); this.cv = canvas; this.x = canvas.getContext('2d', { alpha: false }); this.setQ(this.o.q); this.stage = new G.Stage(); this.fx = new G.FX(); this.fx.flB = []; this.reset();
   }
   setQ(q) { this.q = q; this.cv.width = W * q; this.cv.height = H * q; const s = Math.round(FXS * q); this.A = G.mk(s, s); this.B = G.mk(s, s); this.ax = this.A.getContext('2d'); this.bx = this.B.getContext('2d'); this.gl = G.mk(640, 360); this.gx = this.gl.getContext('2d'); this.b1 = G.mk(160, 90); this.b2 = G.mk(48, 27); this.tmp = null; }
-  reset() { this.t = 0; this.cam = { x: 0, y: 0, z: 1.05, gy: 612, sx: 0, sy: 0, k: 0, r: 0 }; this.v = [{ gh: [] }, { gh: [] }]; this.fx.clear(); this.fx.flB = []; this.sh = 0; this.white = 0; this.wcol = '#fff'; this.sup = null; this.shards = null; this.msgs = []; this.combo = [null, null]; this.lit = {}; this.ko = 0; this.lines = []; this.banner = null; this.trail = [[], []]; this.soot = [0, 0]; this.xray = [0, 0]; this.fl = [0, 0]; }
+  reset() { this.pose = null; this.t = 0; this.cam = { x: 0, y: 0, z: 1.05, gy: 612, sx: 0, sy: 0, k: 0, r: 0 }; this.v = [{ gh: [] }, { gh: [] }]; this.fx.clear(); this.fx.flB = []; this.sh = 0; this.white = 0; this.wcol = '#fff'; this.sup = null; this.shards = null; this.msgs = []; this.combo = [null, null]; this.lit = {}; this.ko = 0; this.lines = []; this.banner = null; this.trail = [[], []]; this.soot = [0, 0]; this.xray = [0, 0]; this.fl = [0, 0]; }
   shake(n) { this.sh = Math.max(this.sh, n * this.o.shake); }
   flashW(a, col) { this.white = Math.max(this.white, a * this.o.flash); this.wcol = col || '#fff'; }
   // ---------- 每一格 ----------
