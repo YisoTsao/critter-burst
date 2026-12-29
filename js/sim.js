@@ -9,6 +9,9 @@ G.RULES = { WALL, GRAV, HPMAX, METER, ROUND_SEC };
 const SCALE = [1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3];
 // 搓招的寬鬆度（格）：quarter 一個四分之一圈、dp 昇招、sup 大招兩圈、rel 轉完到按鍵、skip 漏掉斜角、late 先按後轉完
 G.MOTION = { quarter: 20, dp: 20, sup: 56, rel: 12, skip: 6, walk: 14, gap: 7, brief: 12, short: 11, hold: 14 }; const LATE = 7, MIR = [0, 3, 2, 1, 6, 5, 4, 9, 8, 7];
+// 各家瀏覽器的 Math.sin 最後一位可能不一樣，連線時兩邊會慢慢對不上。這裡只用加減乘除自己算，每台都一樣。
+function dsin(x) { const k = Math.round(x / Math.PI), r = x - k * Math.PI, q = r * r; const s = r * (1 + q * (-1 / 6 + q * (1 / 120 + q * (-1 / 5040 + q * (1 / 362880 + q * (-1 / 39916800 + q / 6227020800)))))); return k % 2 ? -s : s; }
+const dcos = x => dsin(x + Math.PI / 2), dtan = x => dsin(x) / dcos(x);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 // ---------- 一般攻擊 ----------
@@ -56,7 +59,7 @@ CH.fire = {
       on(s, f, t, m) { if (t < 7) { f.vx *= 0.8; f.vy = 1.2; } else if (!f.contact) { f.vx = f.face * 11; f.vy = -14; } else if (f.contactT === 1) { f.vx = -f.face * 4; f.vy = 9; } }, land: 9 }
   },
   sup: { name: '火鯉沖天', at: 12, box: [0, 430, 0, 300], len: 128, lock: 122, dmg: 330, ticks: [14, 20, 26, 32, 40, 48, 56, 64, 102], tw: [1, 1, 1, 1, 1, 1, 1, 1, 6],
-    cine(s, a, v, t) { const gx = a.sup.x + a.face * (t < 36 ? 0 : -80 + 160 * (t - 36) / 66); v.x += (gx - v.x) * 0.2; v.y = t < 36 ? 40 + 14 * Math.sin(t * 0.5) : t < 74 ? 40 + 400 * Math.sin((t - 36) / 38 * Math.PI / 2) : t < 102 ? 440 * Math.cos((t - 74) / 28 * Math.PI / 2) : v.y; }, end: 102, endHit: { kx: 7, ky: 13 } }
+    cine(s, a, v, t) { const gx = a.sup.x + a.face * (t < 36 ? 0 : -80 + 160 * (t - 36) / 66); v.x += (gx - v.x) * 0.2; v.y = t < 36 ? 40 + 14 * dsin(t * 0.5) : t < 74 ? 40 + 400 * dsin((t - 36) / 38 * Math.PI / 2) : t < 102 ? 440 * dcos((t - 74) / 28 * Math.PI / 2) : v.y; }, end: 102, endHit: { kx: 7, ky: 13 } }
 };
 CH.light = {
   key: 'light', name: '小望', animal: '月兔', el: 'light', elName: '光', hp: 980, walkF: 4.6, walkB: 4.1, dash: 13, jump: 19.5, jx: 5.6, w: 32, wt: 1.04, reach: 1.04, power: 0.94,
@@ -72,7 +75,7 @@ CH.light = {
     as: { name: '斜光束', su: 10, ac: 8, re: 14, air: true, on(s, f, t, m) { f.vx *= 0.85; f.vy = t < 24 ? Math.max(f.vy * 0.5, -0.4) : f.vy; if (t === 11) beam(s, f, 50, f.y + 95, -0.72, m.hv); }, land: 8 }
   },
   sup: { name: '滿月天光', at: 15, box: [30, 1700, 10, 250], len: 122, lock: 118, dmg: 320, ticks: [16, 22, 28, 35, 42, 49, 56, 63, 70, 77, 84, 96], tw: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3],
-    cine(s, a, v, t) { v.x = clamp(v.x + a.face * 1.6, -WALL, WALL); v.y += (46 + 8 * Math.sin(t * 0.7) - v.y) * 0.15; }, end: 96, endHit: { kx: 12, ky: 12 } }
+    cine(s, a, v, t) { v.x = clamp(v.x + a.face * 1.6, -WALL, WALL); v.y += (46 + 8 * dsin(t * 0.7) - v.y) * 0.15; }, end: 96, endHit: { kx: 12, ky: 12 } }
 };
 CH.qi = {
   key: 'qi', name: '阿岳', animal: '黑熊', el: 'qi', elName: '氣', hp: 1060, walkF: 3.6, walkB: 2.8, dash: 11.5, jump: 17.5, jx: 5, w: 44, wt: 1, reach: 1.07, power: 1.04, slow: 1,
@@ -137,6 +140,8 @@ for (const k of G.ORDER) {
 G.CH = CH;
 
 // ---------- 對戰 ----------
+const SKIP = { o: 1, events: 1, f: 1, ents: 1, stopLog: 1 }, HF = new Float64Array(1), HU = new Uint32Array(HF.buffer);
+const HK = ['key', 'x', 'y', 'vx', 'vy', 'face', 'air', 'hp', 'meter', 'st', 't', 'stun', 'inv', 'combo', 'comboDmg', 'jug', 'inp', 'contact', 'contactT', 'hitMask', 'stat', 'crouch', 'ghost', 'landT', 'jumpX', 'loose'];
 class Sim {
   constructor(a, b, o) {
     this.o = Object.assign({ rounds: 2, time: ROUND_SEC, training: false }, o);
@@ -174,6 +179,27 @@ class Sim {
     if (this.phase === 'fight' && (a.hp <= 0 || b.hp <= 0) ) this.endRound('ko');
     if (this.o.training) this.train();
   }
+  // ---------- 存檔、讀檔、核對碼（連線倒回重算用） ----------
+  // move、armorAt、pp、dirs 裡的每一筆做出來之後就不會改，共用就好；lag 是血條的動畫，不算規則
+  save() {
+    const S = {}; for (const k in this) if (!SKIP[k]) S[k] = this[k];
+    S.wins = this.wins.slice(); S.stats = Object.assign({}, this.stats); S.flash = this.flash && Object.assign({}, this.flash); S.discharge = this.discharge && Object.assign({}, this.discharge);
+    S.f = this.f.map(f => { const q = Object.assign({}, f); q.dirs = f.dirs.slice(); q.press = Object.assign({}, f.press); q.used = Object.assign({}, f.used); q.buf = f.buf && Object.assign({}, f.buf); q.sup = f.sup && Object.assign({}, f.sup); return q; });
+    S.ents = this.ents.map(e => [e, Object.assign({}, e)]); return S;
+  }
+  load(S) { // 角色和飛行道具沿用原本的物件，畫面記著它們
+    for (const k in this) if (!SKIP[k] && !(k in S)) this[k] = undefined;
+    for (const k in S) if (k !== 'f' && k !== 'ents') this[k] = S[k];
+    this.f.forEach((f, i) => { const q = S.f[i], lag = f.lag; for (const k in f) if (!(k in q)) f[k] = undefined; Object.assign(f, q); f.lag = lag; });
+    this.ents = S.ents.map(([e, q]) => { for (const k in e) if (!(k in q)) e[k] = undefined; return Object.assign(e, q); }); this.events = [];
+  }
+  hash() { // 對 save() 出來的存檔也能用：G.Sim.prototype.hash.call(S)
+    let h = 2166136261; const n = v => { if (typeof v === 'boolean') v = v ? 1 : 0; if (typeof v === 'number') { HF[0] = v; h = Math.imul(h ^ HU[0], 16777619); h = Math.imul(h ^ HU[1], 16777619); } else if (typeof v === 'string') for (let i = 0; i < v.length; i++) h = Math.imul(h ^ v.charCodeAt(i), 16777619); else h = Math.imul(h ^ 77, 16777619); h ^= h >>> 15; };
+    for (const v of [this.seed, this.frame, this.eid, this.time, this.stop, this.phase, this.pt, this.wins[0], this.wins[1], this.round, this.flash ? this.flash.t : -1, this.superOn ? this.superOn.i : -1, this.discharge ? this.discharge.t : -1]) n(v);
+    for (const f of this.f) { for (const k of HK) n(f[k]); n(f.move ? f.move.id : ''); n(f.sup ? f.sup.t : -1); n(f.sup ? f.sup.x : 0); n(f.buf ? f.buf.c : ''); n(f.dirs.length); if (f.dirs.length) n(f.dirs[f.dirs.length - 1].d); }
+    for (let e of this.ents) { if (e.length) e = e[1]; n(e.k); n(e.o); n(e.t); n(e.x); n(e.y); n(e.vx); n(e.vy); n(e.hp); n(e.hitT); n(e.life); }
+    return h >>> 0;
+  }
   train() { for (const f of this.f) { if (this.o.infMeter) f.meter = METER; const n = !['hit', 'launch', 'down', 'cine', 'thrown', 'wake'].includes(f.st); f.regen = n ? f.regen + 1 : 0; if (f.regen > 50) f.hp = f.c.hp; if (f.hp < 1) f.hp = 1; } }
   endRound(why) {
     const [a, b] = this.f; this.phase = 'ko'; this.pt = 0; this.why = why;
@@ -191,6 +217,7 @@ class Sim {
   // ---------- 讀輸入 ----------
   read(f, raw) {
     if ((raw & L) && (raw & R)) raw &= ~(L | R);
+    if (this.o.motion) raw &= ~(S | X); // 這一場大家都要轉招
     const pr = raw & ~f.inp; f.prev = f.inp; f.inp = raw;
     const fwd = f.face > 0 ? R : L, bk = f.face > 0 ? L : R;
     const h = raw & fwd ? 1 : raw & bk ? -1 : 0, v = raw & D ? -1 : raw & U ? 1 : 0, dir = 5 + h + v * 3;
@@ -353,7 +380,7 @@ class Sim {
     if (!g && t <= 9 && v.buf && v.buf.c === 'T') { v.buf = null; for (const q of [f, v]) { this.set(q, 'hit'); q.stun = 16; q.combo = 0; } f.vx = -f.face * 11; v.vx = f.face * 11; this.stop = 8; this.ev('tech', { x: (f.x + v.x) / 2, y: 120 }); return; }
     // 抓住 → 過肩 → 砸地
     const k = clamp((t - 8) / (len - 14), 0, 1), a = k * Math.PI, rad = 74;
-    if (t < 8) { v.x += (f.x + f.face * 62 - v.x) * 0.4; v.y += (24 - v.y) * 0.3; } else { v.x = f.x + f.face * Math.cos(a * (g ? 1 : 0.95)) * rad * 1.1; v.y = 24 + Math.sin(a) * (g ? 210 : 130); }
+    if (t < 8) { v.x += (f.x + f.face * 62 - v.x) * 0.4; v.y += (24 - v.y) * 0.3; } else { v.x = f.x + f.face * dcos(a * (g ? 1 : 0.95)) * rad * 1.1; v.y = 24 + dsin(a) * (g ? 210 : 130); }
     v.x = clamp(v.x, -WALL, WALL); v.air = true; v.spin = k * Math.PI * 1.1 * f.face;
     if (k >= 1) { v.combo = 0; this.hurt(f, v, f.tdmg, true); v.combo = 1; this.stop = g ? 16 : 11; this.set(v, 'launch'); v.jug = 5; v.air = true; v.y = 6; v.vy = g ? 11 : 8; v.vx = -f.face * 6; v.gbUsed = true; this.ev('slam', { x: v.x, el: f.c.el, pow: g ? 3 : 2, i: f.i }); this.set(f, 'recover'); f.st = 'land'; f.landT = 20; }
   }
@@ -438,7 +465,7 @@ class Sim {
       if (e.vx) for (const q of this.ents) if (q !== e && !q.dead && q.o !== e.o && q.vx && Math.abs(q.x - e.x) < (q.w + e.w) * 0.8 && Math.abs(q.y - e.y) < q.h + e.h) { const k = Math.min(q.hp, e.hp); q.hp -= k; e.hp -= k; this.ev('clash', { x: (q.x + e.x) / 2, y: (q.y + e.y) / 2, a: q.el, b: e.el }); if (q.hp <= 0) q.dead = true; if (e.hp <= 0) e.dead = true; this.stop = Math.max(this.stop, 6); }
       if (e.dead || !e.hit) continue;
       if (e.k === 'beam') { // 遇到自己的月鏡就分成三道
-        if (e.t === 1) { const mi = this.ents.find(q => q.k === 'mirror' && !q.dead && q.o === e.o && (q.x - e.x0) * e.face > 0 && Math.abs(e.y0 + Math.tan(e.ang) * Math.abs(q.x - e.x0) - q.y) < 85); if (mi) { e.split = { x: mi.x, y: mi.y, a: [0.42, 0, -0.42] }; e.hit = Object.assign({}, e.hit, { dmg: e.hit.dmg * 1.3 }); mi.hitT = mi.t; this.ev('split', { x: mi.x, y: mi.y }); } }
+        if (e.t === 1) { const mi = this.ents.find(q => q.k === 'mirror' && !q.dead && q.o === e.o && (q.x - e.x0) * e.face > 0 && Math.abs(e.y0 + dtan(e.ang) * Math.abs(q.x - e.x0) - q.y) < 85); if (mi) { e.split = { x: mi.x, y: mi.y, a: [0.42, 0, -0.42] }; e.hit = Object.assign({}, e.hit, { dmg: e.hit.dmg * 1.3 }); mi.hitT = mi.t; this.ev('split', { x: mi.x, y: mi.y }); } }
       }
       const st = e.delay || 0; if (e.act && (e.t <= st || e.t > st + e.act)) { if (e.t === st + 1) this.ev('strike', { k: e.k, x: e.x, y: e.y }); continue; }
       if (e.t === st + 1 && st) this.ev('strike', { k: e.k, x: e.x, y: e.y });
@@ -452,7 +479,7 @@ class Sim {
     this.ents = this.ents.filter(e => !e.dead);
   }
   beamHit(e, hb) {
-    const seg = (x0, y0, ang, len) => { for (let q = 0; q < len; q += 14) { const x = x0 + e.face * Math.cos(ang) * q, y = y0 + Math.sin(ang) * q; if (y < -5) break; if (x > hb.x0 - e.r && x < hb.x1 + e.r && y > hb.y0 - e.r && y < hb.y1 + e.r) return true; } return false; };
+    const seg = (x0, y0, ang, len) => { for (let q = 0; q < len; q += 14) { const x = x0 + e.face * dcos(ang) * q, y = y0 + dsin(ang) * q; if (y < -5) break; if (x > hb.x0 - e.r && x < hb.x1 + e.r && y > hb.y0 - e.r && y < hb.y1 + e.r) return true; } return false; };
     if (!e.split) return seg(e.x0, e.y0, e.ang, 1700); if (seg(e.x0, e.y0, e.ang, Math.abs(e.split.x - e.x0))) return true; return e.split.a.some(a => seg(e.split.x, e.split.y, a, 1500));
   }
   // ---------- 爆燈（超必殺） ----------
@@ -465,7 +492,7 @@ class Sim {
     if (t === 1) this.ev('supergo', { i: f.i, el: f.c.el });
     if (d.pull && t > d.pull[0] && t < d.pull[1] && !v.inv && !['down', 'cine'].includes(v.st)) { const q = (f.x + f.face * 150 - v.x) * f.face; if (q < 0 && q > -640) v.x -= f.face * Math.min(6.5, -q); if (v.st === 'hit') v.stun = Math.max(v.stun, v.t + 4); if (v.st === 'launch') { v.vy = Math.max(v.vy, 0.8); v.vx *= 0.8; } }
     if (f.key === 'flash') { if (t >= 10 && t < 16) { const tx = clamp(p.vx0 + f.face * 190, -WALL + 40, WALL - 40); f.x += (tx - f.x) * 0.45; if (t === 10) this.ev('blink', { i: f.i, x: f.x, y: 90 }); } }
-    if (f.key === 'volt') f.y = t < 20 ? 190 * Math.sin(t / 20 * Math.PI / 2) : t > 104 ? Math.max(0, 190 - (t - 104) * 14) : 190 + 6 * Math.sin(t * 0.2);
+    if (f.key === 'volt') f.y = t < 20 ? 190 * dsin(t / 20 * Math.PI / 2) : t > 104 ? Math.max(0, 190 - (t - 104) * 14) : 190 + 6 * dsin(t * 0.2);
     if (t >= d.at && t < d.at + 3 && !p.hit) {
       const box = f.key === 'flash' ? { x0: Math.min(p.x0, p.x0 + f.face * 720), x1: Math.max(p.x0, p.x0 + f.face * 720), y0: 0, y1: 260 } : this.world({ x: p.x0, y: 0, face: f.face }, d.box); const hb = this.hurtBox(v);
       if (hb && this.over(box, hb) && this.hittable(v)) {
@@ -485,5 +512,12 @@ class Sim {
 }
 function e2(f, v) { return Math.sign(v.x - f.x) || 1; }
 G.Sim = Sim;
+// 規則指紋：照固定的按鍵打一小段，算出核對碼。版本不同，或這台的算法和別人不一樣，數字就會不同。
+G.simSig = function () {
+  let h = G.NETV; const keys = [0, R, L, D, U, A, B, S, T, X, D | R, D | L, U | R, A | B, R | S, D | S];
+  G.ORDER.forEach((k, i) => { const s = new Sim(k, G.ORDER[(i + 2) % 5], { seed: 77 + i, meter: 100 }); let z = 9 + i; for (let t = 0; t < 900; t++) { if (t % 5 === 0) z = Math.imul(z ^ z >>> 13, 1540483477) + t >>> 0; s.step(keys[z >>> 3 & 15], keys[z >>> 11 & 15]); s.events.length = 0; } h = Math.imul(h ^ s.hash(), 16777619) >>> 0; });
+  return h.toString(36);
+};
+G.NETV = 1;
 if (typeof module !== 'undefined') module.exports = G;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

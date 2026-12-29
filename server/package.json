@@ -1,0 +1,10 @@
+{
+  "name": "critter-burst-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "爆燈擂台的連線房間：發代碼、配對兩個人、轉送按鍵。不存任何資料。",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}

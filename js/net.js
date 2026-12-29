@@ -1,0 +1,69 @@
+// 連線房間：叫醒伺服器、開房間、加入、斷線自動接回來。對打的同步在 roll.js。
+(function (root) {
+const G = root.G = root.G || {};
+const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+G.NETHOST = LOCAL ? 'http://localhost:8787' : 'https://critter-burst-server.onrender.com';
+// claude.ai 的預覽頁不能往外連線，那裡就不顯示連線對戰
+G.netOK = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname);
+const ERR = { none: '找不到這個房間。代碼打錯了，或房間已經關了。', full: '這個房間已經有兩個人了。', ver: '你們兩邊的遊戲版本不一樣。兩個人都重新整理網頁，再試一次。', slow: '試太多次了，過幾分鐘再來。', busy: '現在房間滿了，晚一點再開。', old: '這個房間放太久，已經關了。再開一間就好。', restart: '伺服器剛剛重新啟動，房間不見了。再開一間就好。', gone: '房間已經關了。再開一間就好。', wake: '連不上對戰伺服器。看一下網路，再試一次。', moved: '這個房間在另一個分頁打開了。' };
+const now = () => performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
+let sig = null; const ver = () => sig || (sig = G.simSig());
+class Net {
+  // on(type, data)：status room state go over error on
+  constructor(on, o) { this.on = on; o = o || {}; this.host = o.host || G.NETHOST; this.WS = o.WS || root.WebSocket; this.fetch = o.fetch || (root.fetch && root.fetch.bind(root)); this.mem = o.mem || null; this.touch = !!o.touch; this.ws = null; this.code = this.key = null; this.me = 0; this.st = null; this.roll = null; this.dead = true; this.rtt = 0; this.jit = 0; this.lag = o.lag || null; this.run = 0; this.awayNow = false; }
+  get seat() { return this.st && this.st.seats[this.me]; } get peer() { return this.st && this.st.seats[1 - this.me]; } get up() { return !!this.ws && this.ws.readyState === 1; }
+  // 伺服器沒人用會睡著，第一次連要等它醒
+  async wake(run) {
+    const t0 = now(); let told = false; for (;;) { if (run !== this.run) return false; const c = new AbortController(), k = setTimeout(() => c.abort(), 12e3); try { const r = await this.fetch(this.host + '/healthz', { signal: c.signal, cache: 'no-store' }); if (r.ok && (await r.json()).ok) return true; } catch (e) {} finally { clearTimeout(k); }
+      if (!told && now() - t0 > 1500) { told = true; this.on('status', 'wake'); } if (now() - t0 > 120e3) return false; await wait(1500); }
+  }
+  async open(first) {
+    this.close(true); this.dead = false; const run = ++this.run; this.on('status', 'connect'); const slow = setTimeout(() => { if (run === this.run && !this.up) this.on('status', 'wake'); }, 2500);
+    const ok = await this.wake(run); clearTimeout(slow); if (run !== this.run) return; if (!ok) { this.dead = true; return this.on('error', ERR.wake); } this.first = Object.assign({ v: ver(), touch: this.touch }, first); this.dial(this.first);
+  }
+  create() { this.code = null; return this.open({ t: 'create' }); }
+  join(code) { this.code = null; return this.open({ t: 'join', code }); }
+  // 重新整理之後回到原本的房間
+  resume() { let q = null; try { q = JSON.parse(this.mem && this.mem.getItem('baodeng.room')); } catch (e) {} if (!q || !q.code) return false; this.code = q.code; this.key = q.key; this.open({ t: 'back', code: q.code, key: q.key }); return true; }
+  save() { try { if (this.mem) this.code ? this.mem.setItem('baodeng.room', JSON.stringify({ code: this.code, key: this.key })) : this.mem.removeItem('baodeng.room'); } catch (e) {} }
+  dial(hi) {
+    const ws = this.ws = new this.WS(this.host.replace(/^http/, 'ws') + '/ws'); ws.binaryType = 'arraybuffer'; this.heard = now(); let was = false;
+    ws.onopen = () => { was = true; this.heard = now(); this.json(hi); this.tick(); }; ws.onmessage = e => { if (this.ws !== ws) return; this.heard = now(); if (this.lag) this.lag.in(e.data, d => { if (this.ws === ws) this.msg(d); }); else this.msg(e.data); };
+    ws.onclose = e => { if (this.ws !== ws) return; this.ws = null; if (this.dead) return; if (e.code === 4001) { this.dead = true; return this.fail(ERR.moved); } this.lost(was); };
+  }
+  lost() { // 斷了就一直試著接回來；對打中伺服器最多等 30 秒
+    if (this.dead) return; if (!this.key) { this.tries = (this.tries || 0) + 1; if (this.tries > 6) return this.fail(ERR.wake); setTimeout(() => { if (!this.dead && !this.ws) this.dial(this.first); }, 1200); return; }
+    this.tries = (this.tries || 0) + 1; this.on('status', 'lost'); if (this.tries > 40) return this.fail(ERR.gone); setTimeout(() => { if (!this.dead && !this.ws) this.dial({ t: 'back', code: this.code, key: this.key, id: this.roll ? this.roll.id : 0 }); }, Math.min(2500, 250 * this.tries));
+  }
+  fail(m) { const had = this.dead; this.close(); if (!had || m) this.on('error', m); }
+  close(quiet) { this.run++; clearInterval(this.timer); this.timer = 0; const ws = this.ws; this.ws = null; this.dead = true; this.tries = 0; if (!quiet) { this.code = this.key = null; this.save(); } this.st = null; this.roll = null; if (ws) try { ws.close(); } catch (e) {} }
+  leave() { if (this.up) this.json({ t: 'leave' }); const w = this.ws; this.ws = null; this.close(); if (w) setTimeout(() => w.close(), 150); }
+  json(o) { if (this.up) this.ws.send(JSON.stringify(o)); }
+  bin(b) { if (!this.up || !this.code) return false; if (this.lag) this.lag.out(b, d => { if (this.up) this.ws.send(d); }); else this.ws.send(b); return true; }
+  tick() { clearInterval(this.timer); let k = 0; this.timer = setInterval(() => { if (!this.up) return; k++; if (k % 4 === 0) this.json({ t: 'p', n: k }); if (now() - this.heard > 7000 && (typeof document === 'undefined' || !document.hidden)) { const w = this.ws; this.ws = null; w.close(); return this.lost(true); } if (this.peer && this.peer.on && !(this.roll && !this.roll.over)) this.probe(); }, 500); }
+  probe() { const b = new ArrayBuffer(8), v = new DataView(b), t = now(); v.setUint8(0, 2); v.setUint16(2, t & 65535); if (this.pt != null) { v.setUint8(6, 1); v.setUint16(4, Math.round(this.pt + t - this.pa) & 65535); } this.bin(b); }
+  msg(d) {
+    if (typeof d !== 'string') {
+      if (!(d instanceof ArrayBuffer) || d.byteLength < 6) return; const v = new DataView(d); if (v.getUint8(0) === 2) { if (d.byteLength !== 8) return; const t = now(); this.pt = v.getUint16(2); this.pa = t; if (v.getUint8(6)) { const r = (((t - v.getUint16(4)) % 65536) + 65536) % 65536; if (r < 5000) { if (!this.rtt) this.rtt = r; this.jit += (Math.abs(r - this.rtt) - this.jit) * .2; this.rtt += (r - this.rtt) * .3; } } return; }
+      if (this.roll) this.roll.recv(d); return;
+    }
+    let m; try { m = JSON.parse(d); } catch (e) { return; }
+    switch (m.t) {
+      case 'room': this.code = m.code; this.key = m.key; this.me = m.me ? 1 : 0; this.tries = 0; this.save(); this.awayNow = false; this.on('room', m); if (m.back && this.roll) this.roll.resync(); if (typeof document !== 'undefined' && this.isAway && this.isAway()) this.away(true); break;
+      case 'st': this.st = m; if (m.id && this.roll && m.phase === 'lobby' && !this.roll.over && m.seats[this.me] && m.seats[this.me].ended && this.roll.id === (m.id & 255) && !this.roll.told) { this.roll.dead = true; } this.on('state', m); break;
+      case 'go': { const o = { a: m.k[0], b: m.k[1], seed: m.seed, me: this.me, loose: m.loose, motion: m.motion, id: m.id, rtt: this.rtt, delay: G.netDelay(this.rtt + this.jit * 2), send: b => this.bin(b) }; this.roll = new G.Roll(o); this.go = m; this.on('go', m); break; }
+      case 'over': if (this.roll && m.id === this.roll.id) { this.on('over', m); } break;
+      case 'on': if (this.roll) this.roll.resync(); this.on('on', m); break;
+      case 'err': this.dead = true; this.fail(ERR[m.e] || ERR.gone); break;
+    }
+  }
+  pick(k) { this.json({ t: 'pick', k }); }
+  setTouch(v) { this.touch = v; this.json({ t: 'touch', touch: v }); }
+  away(v) { if (v === this.awayNow) return; this.awayNow = v; this.json({ t: 'away', on: v }); }
+  end(w) { if (this.roll && !this.roll.told) { this.roll.told = true; this.json({ t: 'end', id: this.roll.id, w }); } }
+  desync() { const r = this.roll; if (r && !r.told) { r.told = true; r.dead = true; this.json({ t: 'desync', id: r.id, n: r.bad && r.bad.n }); } }
+  // 連線好不好：0 斷 1 不穩 2 普通 3 順
+  quality() { const r = this.roll && !this.roll.over ? this.roll.rtt : this.rtt, j = this.roll && !this.roll.over ? this.roll.jit : this.jit; if (!this.up || !this.peer || !this.peer.on) return { q: 0, ms: 0 }; return { q: !r ? 3 : r + j * 2 < 130 ? 3 : r + j * 2 < 240 ? 2 : 1, ms: Math.round(r) }; }
+}
+Net.ERR = ERR; G.Net = Net; if (typeof module !== 'undefined') module.exports = G;
+})(typeof window !== 'undefined' ? window : globalThis);
