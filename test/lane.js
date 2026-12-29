@@ -1,5 +1,5 @@
 // 快車道：房間伺服器遠、備用伺服器近時，打到一半自動換過去；快車道突然不見要換回來，兩邊都不能對不上或漏按鍵
-const path = require('path'), { spawn } = require('child_process'), WS = require(path.join(__dirname, '../server/node_modules/ws')), G = require('../js/sim.js'); require('../js/ai.js'); require('../js/roll.js'); require('../js/net.js');
+const path = require('path'), { spawn } = require('child_process'), WS = require(path.join(__dirname, '../server/node_modules/ws')), G = require('../js/sim.js'); require('../js/roster.js'); require('../js/ai.js'); require('../js/roll.js'); require('../js/net.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let bad = 0; const ok = (n, v) => { console.log(v ? '✓' : '✗', n); if (!v) bad++; }, till = async (f, ms) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await sleep(20); return !!f(); };
 class DWS extends WS { constructor(u) { super(u, { origin: 'http://localhost' }); this.ms = /9981/.test(u) ? 85 : 8; this.on('error', () => {}); } send(d) { setTimeout(() => { if (this.readyState === 1) super.send(d); }, this.ms); } }
 (async () => {

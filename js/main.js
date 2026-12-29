@@ -61,7 +61,7 @@ function full() { const d = document; if (d.fullscreenElement) return d.exitFull
 function start(m, a, b, o) {
   endPick(); mode = m; $('#pauseBtn').textContent = '暫停'; barS = ''; o = o || {}; sim = new G.Sim(a, b, { seed: Date.now() & 0xffffff, rounds: 2, training: m === 'train', infMeter: m === 'train', quick: m === 'demo', meter: m === 'train' ? 100 : 60 }); ais = [null, null]; const lv = o.lv == null ? sel.lv : o.lv; if (m === 'demo' || m === 'watch') ais = [new G.AI(sim, 0, 2), new G.AI(sim, 1, 2)]; else if (m === 'cpu' || m === 'ladder') ais[1] = new G.AI(sim, 1, lv);
   view.reset(); G.sceneWarm(G.CH[a].el); G.sceneWarm(G.CH[b].el); acc = 0; slow = 0; endT = 0; paused = false; tag = m === 'two' ? ['玩家一', '玩家二'] : m === 'cpu' || m === 'ladder' ? ['你', '電腦・' + G.LEVELS[lv].name] : m === 'watch' ? ['電腦', '電腦'] : m === 'train' ? ['你', '木人'] : null; au.music(m === 'demo' ? 'menu' : 'fight');
-  if (m !== 'demo') { show('fight'); hintT = touch ? 420 : 900; done = {}; goal = 0; okT = 0; demoQ = []; demoT = 0; $('#train').hidden = m !== 'train'; if (m === 'train') train(); }
+  if (m !== 'demo') { show('fight'); hintT = touch ? 420 : 900; done = {}; goal = 0; okT = 0; demoQ = []; demoT = 0; $('#train').hidden = m !== 'train'; if (m === 'train') train(); hint(); }
 }
 let tag = null, hintT = 0;
 function hint() { const h = $('#hint'), me = mode === 'net' ? net.me : 0; const k = s => `<kbd>${s}</kbd>`; h.hidden = !(scr === 'fight' && hintT > 0 && !paused && mode !== 'demo' && mode !== 'watch' && !(touch && mode === 'train')); if (h.hidden) return;
