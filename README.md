@@ -17,7 +17,7 @@
 
 # Critter Burst（爆燈擂台）
 
-五隻動物、五種元素的 2D 格鬥遊戲。橘貓用火、月兔用光、黑熊用氣、黑狐用閃、公雞用電。純 Canvas 2D，不用任何遊戲引擎或圖檔，角色、特效和聲音都是程式畫的。
+十隻動物、十種元素的 2D 格鬥遊戲。純 Canvas 2D，不用任何遊戲引擎或圖檔，角色、特效和聲音都是程式畫的。
 
 網址：https://critter-burst.vercel.app （不用登入，手機要橫著玩）
 
@@ -38,30 +38,56 @@
 
 ## 操作
 
-| | 鍵盤 | 手把 | 手機 |
+| | 鍵盤 | 手把（Xbox 名稱） | 手機 |
 |---|---|---|---|
-| 移動、跳、蹲 | WASD 或方向鍵 | 左搖桿 | 左邊搖桿 |
-| 輕、重、摔 | J、K、U | X、Y、B | 右邊三顆鍵 |
-| 特殊技 | L（配 ↓ 或 →），或轉招 | A，或轉招 | 只能轉招 |
-| 爆燈（大招） | I，或轉招 | R1，或轉招 | 只能轉招 |
+| 移動、跳、蹲、擋 | WASD 或方向鍵，往後拉是擋 | 左搖桿 | 左邊搖桿 |
+| 輕手、輕腳 | J、K | X、A | 內側兩顆 |
+| 重手、重腳 | U、I | Y、B | 外側兩顆 |
+| 摔 | J＋K | LB，或 X＋A | 中間小顆，或輕手＋輕腳 |
+| 特殊技 | L（空著、↓、→、← 各一招），或轉招 | RB，或轉招 | 只能轉招 |
+| 爆燈（大招） | O，或轉招 | RT 或 LT，或轉招 | 只能轉招 |
+
+雙人同一個鍵盤：玩家一是 WASD 加 F 輕手、G 輕腳、R 重手、T 重腳、H 特殊技、Y 爆燈；玩家二是方向鍵加 J K U I L O（或數字鍵 1 2 4 5 3 6）。
 
 手機只能橫著玩。直拿會蓋住畫面並自動暫停；手機鎖定直向時，可以按「改用橫向畫面」讓畫面轉 90 度。
 
-轉招（面向右邊時）：↓↘→、→↓↘、↓↙←、大招 ↓↘→↓↘→，最後按輕或重。空中招是跳起來後 ↓↘→。
+轉招（面向右邊時）：↓↘→ 加手、↓↘→ 加腳、→↓↘、↓↙←、大招 ↓↘→↓↘→。輕的快、重的遠或痛。空中招是跳起來後 ↓↘→。
 
-## 招式表
+開場動作可以按攻擊鍵跳過（連線對戰除外）。
 
-| 焦糖（火） | 小望（光） | 阿岳（氣） | 小朔（閃） | 雷咕（電） |
+## 角色和招式表
+
+| 角色 | 動物 | 元素 | 打法 | 大招 | 招式表 |
+|---|---|---|---|---|---|
+| 焦糖 | 橘貓 | 火 | 全能進攻 | 火鯉沖天 | [圖](docs/moves-fire.jpg) |
+| 小望 | 月兔 | 光 | 遠距壓制 | 滿月天光 | [圖](docs/moves-light.jpg) |
+| 阿岳 | 黑熊 | 氣 | 近身重擊 | 山河一掌 | [圖](docs/moves-qi.jpg) |
+| 小朔 | 黑狐 | 閃 | 瞬移突襲 | 一瞬千閃 | [圖](docs/moves-flash.jpg) |
+| 雷咕 | 公雞 | 電 | 麻痺壓制 | 萬雷齊鳴 | [圖](docs/moves-volt.jpg) |
+| 冰糰 | 企鵝 | 冰 | 滑行控場 | 極光冰封 | [圖](docs/moves-ice.jpg) |
+| 鈴蘭 | 花鹿 | 花 | 長腿腳功 | 萬花春深 | [圖](docs/moves-bloom.jpg) |
+| 大磐 | 犀牛 | 岩 | 衝撞重裝 | 山神降拳 | [圖](docs/moves-stone.jpg) |
+| 曜曜 | 貓頭鷹 | 星 | 飄浮佈陣 | 銀河傾落 | [圖](docs/moves-star.jpg) |
+| 苔哥 | 變色龍 | 毒 | 放毒拉人 | 螢光魔林 | [圖](docs/moves-venom.jpg) |
+
+| 焦糖 | 小望 | 阿岳 | 小朔 | 雷咕 |
 |---|---|---|---|---|
 | ![焦糖](docs/moves-fire.jpg) | ![小望](docs/moves-light.jpg) | ![阿岳](docs/moves-qi.jpg) | ![小朔](docs/moves-flash.jpg) | ![雷咕](docs/moves-volt.jpg) |
 
+| 冰糰 | 鈴蘭 | 大磐 | 曜曜 | 苔哥 |
+|---|---|---|---|---|
+| ![冰糰](docs/moves-ice.jpg) | ![鈴蘭](docs/moves-bloom.jpg) | ![大磐](docs/moves-stone.jpg) | ![曜曜](docs/moves-star.jpg) | ![苔哥](docs/moves-venom.jpg) |
+
 ## 檔案
 
-- `js/sim.js` 對打規則和所有數值，每秒 60 格，不碰畫面。搓招的寬鬆度在 `G.MOTION`
+- `js/sim.js` 對打規則，每秒 60 格，不碰畫面。搓招的寬鬆度在 `G.MOTION`
+- `js/roster.js` 十個角色的所有數值（體力、速度、每一招的格數和傷害），調平衡改這裡
 - `js/moves.js` 招式表的文字和按法，遊戲、測試和圖片都讀這份
 - `js/pad.js` 虛擬搖桿怎麼判斷八個方向
 - `js/ai.js` 電腦對手，四種難度
-- `js/rig.js` 角色骨架和動作、`js/fx.js` 粒子和元素、`js/stage.js` 背景、`js/view.js` 鏡頭、大招特寫、血條
+- `js/rig.js`、`js/rig2.js` 角色骨架和外型，`js/poses.js` 新招式的動作
+- `js/fx.js`、`js/fx2.js` 粒子和元素，`js/show.js` 每個角色的出招、開場、大招演出，`js/scene.js` 十個大招背景
+- `js/stage.js` 塔樓擂台、`js/view.js` 鏡頭和血條、`js/pick.js` 選角畫面的即時預覽
 - `js/audio.js` 用程式合成的音效和音樂
 - `js/main.js` 輸入、觸控板、選單、練習場、橫式限制、連線對戰的畫面
 - `js/roll.js` 連線同步：只傳按鍵，猜錯就退回去重算
@@ -91,12 +117,14 @@
 
 先跑 `npm install`，再跑 `npm test`。
 
-- `test/moves.js` 招式表每一招照著按一次（五隻、輕重、左右、三種快慢）
+- `test/page.js` 在真的瀏覽器裡跑完整流程（選單、選角、練習場、單挑、雙人、連戰、手機觸控和版面）。打開網站後在開發者工具執行：
+  `await new Promise(r => { const s = document.createElement('script'); s.src = '/page.js'; s.onload = r; document.head.append(s) }); await pageTest('keys')`，手機版是 `await pageTest('touch', 667, 375)`
+- `test/moves.js` 招式表每一招照著按一次（十隻、輕重、左右、三種快慢）
 - `test/cancel.js` 打中後用轉的接招
 - `test/thumb.js` 模擬三種熟練度的拇指，算成功率和誤放率
-- `test/touch.js 1|2|3 [寬 高]` 手機流程：多點觸控、直拿、轉回來、打完一場
-- `test/flow.js 1|2|3` 鍵盤流程
-- `test/bots.js` 電腦互打看平衡、`test/fuzz.js` 亂按找無限連段、`test/strict.js 0-3` 找瀏覽器會丟錯的畫法
+- `test/balance.js [每組場數] [難度]` 十隻互打的勝率表，新增或調整角色後看這個
+- `test/shots.js 角色 招式 輸出.png 格數` 打出一招並拍下那幾格
+- `test/bots.js` 電腦互打的比賽長短、`test/fuzz.js` 亂按找無限連段、`test/strict.js 0-3` 找瀏覽器會丟錯的畫法
 - `test/save.js` 存讀檔要和沒存過的一模一樣
 - `test/roll.js [場數]` 十種網路狀況的同步測試，和標準答案比對
 - `test/net.js [延遲 抖動 塞車 場數]` 兩個客戶端經過本機的房間伺服器打完整場（要 miniflare；前面加 `SPARE=1` 改測備用伺服器）

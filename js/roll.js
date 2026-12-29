@@ -2,7 +2,7 @@
 // 不碰網路也不碰畫面：send 由外面給，收到的封包丟進 recv。瀏覽器和 Node 測試共用。
 (function (root) {
 const G = root.G = root.G || {};
-const MAX = 10, KEEP = MAX + 3, EVERY = 30, HEAD = 28, MASK = 0x1ff, FMS = 1000 / 60;
+const MAX = 10, KEEP = MAX + 3, EVERY = 30, HEAD = 28, MASK = 0x7ff, FMS = 1000 / 60;
 const HOLD = { ko: 1, timeup: 1, match: 1 }; // 這幾件大事等確定了才演出
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // 依照兩人之間的來回時間（毫秒）決定自己的按鍵晚幾格生效
@@ -29,7 +29,9 @@ class Roll {
   // 走一格。回傳這一格要演出的事件
   tick(raw) {
     this.fix(); if (!this.over) this.mine.push(raw & MASK);
-    this.run(true); this.release(); this.flush(); const e = this.first ? this.first.concat(this.out) : this.out; this.first = null; this.out = []; return e;
+    // 經房間伺服器轉送時，按鍵沒變就不用每格都送（對手本來就先猜「照上一格」），有變馬上送。省伺服器的額度
+    const w = this.o.every && !this.over && !this.lossy ? this.o.every() : 1, m = this.mine.length; if (w < 2 || this.mine[m - 1] !== this.mine[m - 2] || m - this.sent >= w) this.go = true;
+    this.run(true); this.release(); if (this.go || this.over) { this.go = false; this.flush(); } const e = this.first ? this.first.concat(this.out) : this.out; this.first = null; this.out = []; return e;
   }
   run(live) {
     const n = this.n, s = this.sim; this.snap[n % KEEP] = { n, s: s.save() };

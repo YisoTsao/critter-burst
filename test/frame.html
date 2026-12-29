@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset="utf-8"><title>小視窗檢查</title>
+<!-- 只有預覽版有。用指定大小的小框打開遊戲，可以一次開好幾個，各自照步驟走：
+  frame.html?w=821&h=462&p=/?lang=en&s=[data-m=set]&s=[data-m=cpu],w:1   （p 裡的 & 要寫成 %26）
+  步驟用逗號分開，每 0.4 秒一步：選擇器＝點它，k:KeyJ:毫秒＝按鍵，w:3＝等 3 秒，t＝改成觸控
+  frame.html?test=keys 或 test=touch&w=667&h=375：跑 page.js 的整套流程測試 -->
+<style>body{margin:0;background:#444;font:12px sans-serif;color:#fff;display:flex;flex-wrap:wrap;gap:4px}iframe{border:0;display:block}pre{white-space:pre-wrap;position:relative;z-index:999;background:#222;margin:0;padding:10px}div{max-width:calc(var(--w)*1px)}</style>
+<body><script>
+const q = new URLSearchParams(location.search), W = +q.get('w') || 800, H = +q.get('h') || 450, P = q.get('p') || 'cg/?useLocalSdk=true'; document.body.style.setProperty('--w', W);
+const texts = (d, w) => [...d.querySelectorAll('#stage *,#pad *,#turn *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.getClientRects().length && w.getComputedStyle(e).visibility !== 'hidden');
+const small = (d, w) => { let m = 99, n = ''; for (const e of texts(d, w)) { const z = parseFloat(w.getComputedStyle(e).fontSize); if (z < m) { m = z; n = e.textContent.trim().slice(0, 18); } } return m.toFixed(1) + '(' + n + ')'; };
+const over = (d, w) => { const L = []; for (const e of texts(d, w)) { const r = e.getBoundingClientRect(), s = e.closest('.list'); if (!s && (r.left < -1 || r.top < -1 || r.right > w.innerWidth + 1 || r.bottom > w.innerHeight + 1)) L.push(e.textContent.trim().slice(0, 14)); else if (e.scrollWidth > e.clientWidth + 3 && w.getComputedStyle(e).display !== 'inline') L.push('擠:' + e.textContent.trim().slice(0, 14)); } for (const e of d.querySelectorAll('.scr,.box')) if (e.scrollHeight > e.clientHeight + 2 && e.getClientRects().length) L.push('太高:' + e.className + (e.scrollHeight - e.clientHeight)); return L.slice(0, 6).join('、') || '沒有'; };
+async function open1(steps) {
+  const b = document.createElement('div'), f = document.createElement('iframe'), o = document.createElement('div'), errs = []; o.className = 'st'; f.width = W; f.height = H; f.src = P; f.allow = 'autoplay; clipboard-write; gamepad'; b.append(f, o); document.body.append(b); await new Promise(r => f.onload = r); const w = f.contentWindow, d = w.document, nap = ms => new Promise(r => setTimeout(r, ms));
+  w.addEventListener('error', e => errs.push(e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno)); w.addEventListener('unhandledrejection', e => errs.push('' + (e.reason && e.reason.message || e.reason)));
+  setInterval(() => { const g = w.__game; o.textContent = (g ? g.scr + ' ' + g.mode + (g.touch ? ' 觸控' : '') + (g.net && g.net.code ? ' ' + g.net.code : '') : '還沒開') + ' | 最小字 ' + small(d, w) + ' | 超出 ' + over(d, w) + ' | 錯誤 ' + (errs.join(' ; ') || '沒有'); }, 700); await nap(1500);
+  for (const s of steps) { if (s[0] === 'w') { await nap(+s.slice(2) * 1000); continue; } if (s === 't') d.body.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 5, clientX: 4, clientY: 4 })); else if (s[0] === 'k') { const [, c, ms] = s.split(':'); w.dispatchEvent(new w.KeyboardEvent('keydown', { code: c, bubbles: true })); await nap(+ms || 60); w.dispatchEvent(new w.KeyboardEvent('keyup', { code: c, bubbles: true })); } else { const e = d.querySelector(s); if (e) e.click(); else errs.push('找不到 ' + s); } await nap(400); }
+}
+if (q.get('test')) { const r = document.createElement('pre'), s = document.createElement('script'); r.textContent = '跑測試中'; document.body.append(r); s.src = 'page.js'; window.TP = q.get('p') || '/?lang=en'; s.onload = async () => { r.textContent = await pageTest(q.get('test'), +q.get('w') || 0, +q.get('h') || 0).catch(e => '中斷 ' + e.stack); }; document.body.append(s); }
+else for (const s of q.getAll('s').length ? q.getAll('s') : ['']) open1(s.split(',').filter(Boolean));
+</script>

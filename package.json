@@ -2,10 +2,11 @@
   "name": "critter-burst",
   "version": "0.2.0",
   "private": true,
-  "description": "爆燈擂台：五隻動物、五種元素的 2D 格鬥遊戲",
+  "description": "爆燈擂台：十隻動物、十種元素的 2D 格鬥遊戲",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "node test/moves.js && node test/cancel.js && node test/touch.js 1 && node test/touch.js 2 && node test/flow.js 1 && node test/save.js && node test/roll.js 4",
+    "test": "node test/moves.js && node test/cancel.js && node test/save.js && node test/roll.js 4",
+    "balance": "node test/balance.js 24 2",
     "thumb": "node test/thumb.js 1500",
     "bots": "node test/bots.js 16 2",
     "server": "node server/index.js"
@@ -13,7 +14,6 @@
   "devDependencies": {
     "@expo-google-fonts/noto-sans-tc": "^0.4.4",
     "@napi-rs/canvas": "^1.2.1",
-    "jsdom": "^31.3.0",
     "node-web-audio-api": "^2.3.0"
   }
 }

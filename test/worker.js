@@ -6,6 +6,8 @@ const pair = async (A, B) => { const a = await go('', { t: 'create' }), c = last
 (async () => {
   const mf = await start(port, { conns: 500, makes: 500, env: { AWAY_MS: '1500', QUIET_MS: '2500', IDLE_MS: '14000' } });
   ok('別的網站連不進來', /403/.test((await conn('', { origin: 'https://evil.example' })).err)); ok('像的網址也不行', /403/.test((await conn('', { origin: 'https://critter-burst.vercel.app.evil.com' })).err));
+  for (const o of ['https://critter-burst.game-files.crazygames.com', 'https://www.crazygames.com', 'capacitor://app.crazygames.com']) { const w = await conn('', { origin: o }); ok('CrazyGames 連得進來 ' + o, w.readyState === 1); w.terminate(); }
+  for (const o of ['https://crazygames.com.evil.com', 'https://evilcrazygames.com', 'http://www.crazygames.com']) ok('假的 CrazyGames 不行 ' + o, /403/.test((await conn('', { origin: o })).err));
   const a = await go('', { t: 'create' }), R = last(a, 'room'); ok('開房間拿到四碼', /^[A-Z2-9]{4}$/.test(R.code)); ok('錯的代碼', last(await go('ZZZZ', { t: 'join' }), 'err').e === 'none'); ok('怪代碼', last(await go('a%2F..', { t: 'join' }), 'err').e === 'none'); ok('版本不同', last(await go(R.code, { t: 'join', v: 'y' }), 'err').e === 'ver');
   ok('不能在別人的房間上再開一間', last(await go(R.code, { t: 'create' }), 'err').e === 'busy');
   const J = await Promise.all([0, 0, 0].map(() => go(R.code.toLowerCase(), { t: 'join' }))); await sleep(T); ok('三個人同時搶，只有一個進得來', J.filter(j => last(j, 'room')).length === 1 && J.filter(j => (last(j, 'err') || {}).e === 'full').length === 2); const b = J.find(j => last(j, 'room'));
@@ -13,7 +15,7 @@ const pair = async (A, B) => { const a = await go('', { t: 'create' }), c = last
   say(a, { t: 'pick', k: 'hacker' }); say(b, { t: 'pick', k: 'fire' }); await sleep(T); ok('亂選角色不算', !last(a, 'go') && !last(a, 'st').seats[0].ready); say(a, { t: 'pick', k: 'qi' }); await sleep(T); const g = last(a, 'go'); ok('兩邊選好就開打，設定一樣', g && JSON.stringify(g) === JSON.stringify(last(b, 'go')));
   b.b = 0; a.send(Buffer.alloc(40, 1)); a.send(Buffer.alloc(200)); a.send(Buffer.alloc(2)); await sleep(T); ok('按鍵有轉送，太長太短的丟掉', b.b === 1); a.b = 0; b.send(Buffer.alloc(40, 1)); await sleep(T); ok('反方向也通', a.b === 1);
   a.send('{"t":"p"}'); await sleep(T); ok('報平安有回', !!last(a, 'q')); say(b, { t: 'end', id: 999, w: 1 }); await sleep(T); ok('別場的結果不算', last(b, 'st').phase === 'fight');
-  say(a, { t: 'sig', k: 'offer', s: 'S'.repeat(3000) }); await sleep(T); ok('直連要交換的資料有轉送', last(b, 'sig').s.length === 3000);
+  say(a, { t: 'sig', k: 'offer', s: 'S'.repeat(3000) }); await sleep(T); ok('直連要交換的資料有轉送', last(b, 'sig').s.length === 3000); say(a, { t: 'sig', k: 'name', s: 'Cat.Fan_1' }); await sleep(T); ok('使用者名稱有轉給朋友', last(b, 'sig').s === 'Cat.Fan_1');
   const key = last(b, 'room').key; b.terminate(); await sleep(T); ok('斷線會通知對方', last(a, 'st').seats[1].on === false); const b2 = await go(R.code, { t: 'back', key, id: g.id }); ok('接回原本的位子', last(b2, 'room').me === 1 && !!last(a, 'on'));
   const b3 = await go(R.code, { t: 'back', key, id: g.id }); ok('另一個分頁接手，舊的收到通知', b2.c === 4001 && last(b3, 'room').me === 1 && last(a, 'st').seats[1].on);
   say(b3, { t: 'away', on: true }); await sleep(2000); ok('離開太久算棄權，不會卡死', (last(a, 'over') || {}).why === 'timeout' && last(a, 'over').w === 0 && last(a, 'st').wins[0] === 1);

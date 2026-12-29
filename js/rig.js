@@ -37,13 +37,30 @@ const M = {
   slashAir: [{ ta: -.3, B: [-20, 160], wa: 2.4 }, { ta: .5, B: [70, 30], wa: -.95, f: [10, 40, -.5], b: [-24, 34, -.8] }],
   peck: [{ ta: -.2, hx: -6, F: [30, 80], B: [-20, 70] }, { bx: 20, ta: .55, hx: 26, hy: -8, F: [4, 70], B: [-30, 84], f: [50, 0, 0], b: [-36, 0, 0] }]
 };
+Object.assign(M, {
+  lowk: [{ bx: -2, ta: -.05, b: [2, 38, -.3], F: [40, 88] }, { bx: 10, by: 56, ta: -.24, b: [112, 50, .28], f: [10, 0, 0], F: [32, 98], B: [-26, 82], hx: 0 }],
+  cross: [{ bx: -12, by: 50, ta: -.34, B: [-44, 98], F: [48, 90] }, { bx: 28, by: 45, ta: .52, B: [130, 102], F: [-4, 72], f: [66, 0, 0], b: [-52, 0, 0], hx: 13 }],
+  round: [{ bx: -6, by: 56, ta: .3, b: [-34, 34, -.7], F: [34, 70], B: [-34, 84] }, { bx: 14, by: 66, ta: -.72, b: [128, 152, 1.05], f: [14, 0, 0], F: [-4, 92], B: [-62, 84], hx: -6, ha: .25 }],
+  stompk: [{ bx: -8, by: 58, ta: -.2, b: [34, 92, .1], F: [44, 120], B: [-40, 104] }, { bx: 24, by: 52, ta: -.12, b: [124, 88, .75], f: [6, 0, 0], F: [30, 70], B: [-46, 76] }],
+  drop: [{ by: 40, ta: .4, F: [20, 60], B: [-20, 60] }, { bx: 12, by: 62, ta: -1.15, b: [112, 84, 1.2], f: [104, 62, 1.2], F: [-30, 120], B: [-54, 96], hx: -6, ha: .5 }],
+  hammer: [{ bx: -10, ta: -.4, B: [-24, 192], F: [6, 196] }, { bx: 30, by: 40, ta: .72, B: [122, 62], F: [114, 76], f: [68, 0, 0], b: [-46, 0, 0], hx: 10 }],
+  fan: [{ bx: -8, ta: -.25, B: [-50, 128], F: [-10, 132] }, { bx: 24, by: 46, ta: .42, B: [124, 122], F: [120, 78], f: [60, 0, 0], b: [-46, 0, 0], hx: 10, fh: 'palm', bh: 'palm' }],
+  axe: [{ bx: -4, by: 64, ta: -.5, b: [60, 190, 1.3], F: [24, 96], B: [-40, 100] }, { bx: 20, by: 60, ta: .1, b: [136, 78, .1], f: [6, 0, 0], F: [4, 110], B: [-50, 104] }],
+  hornup: [{ by: 30, ta: .95, hx: 18, hy: -22, F: [30, 34], B: [-20, 40] }, { by: 70, ta: -.1, hx: 12, hy: 12, ha: .5, F: [10, 70], B: [-40, 84], f: [24, 0, 0], b: [-24, 4, -.4] }],
+  cjab: [{ by: 32, ta: .15, F: [14, 58], B: [26, 48] }, { by: 32, bx: 10, ta: .44, F: [108, 70], B: [4, 46], f: [44, 0, 0] }],
+  spinsw: [{ by: 30, ta: .45, b: [-46, 16, 0], B: [-26, 52], F: [34, 40] }, { by: 27, bx: 8, ta: -.5, b: [134, 9, .12], f: [8, 0, 0], F: [-10, 18], B: [-54, 34], hx: -4, hy: -4 }],
+  airK: [{ b: [0, 44, -.3], f: [8, 38, -.4] }, { ta: -.28, b: [82, 20, .1], f: [-2, 46, -.6], B: [-34, 106], F: [28, 112] }],
+  airP: [{ ta: -.34, B: [-14, 178], F: [30, 122] }, { ta: .58, B: [94, 58], F: [6, 92], f: [14, 42, -.5], b: [-26, 36, -.8] }]
+});
+const AIRN = { jLP: 'airA', jLK: 'airK', jHP: 'airP', jHK: 'airB' }, LOWN = { cLP: 'cjab', cLK: 'sweep', cHP: 'upper', cHK: 'spinsw' };
 const NORM = {
-  fire: { A1: 'jab', A2: 'hook', A3: 'kick', cA: 'sweep', cB: 'upper', jA: 'airA', jB: 'airB' },
-  light: { A1: 'slap', A2: 'hook', A3: 'kick', cA: 'sweep', cB: 'upper', jA: 'airA', jB: 'airB' },
-  qi: { A1: 'slap', A2: 'hook', A3: 'push', cA: 'sweep', cB: 'upper', jA: 'airA', jB: 'airB' },
-  flash: { A1: 'slashL', A2: 'slashU', A3: 'slashH', cA: 'slashLow', cB: 'slashUp', jA: 'airA', jB: 'slashAir' },
-  volt: { A1: 'jab', A2: 'peck', A3: 'kick', cA: 'sweep', cB: 'upper', jA: 'airA', jB: 'airB' }
+  fire: { LP: 'jab', LP2: 'hook', LK: 'lowk', HP: 'cross', HK: 'round', ...LOWN, ...AIRN },
+  light: { LP: 'slap', LP2: 'hook', LK: 'lowk', HP: 'fan', HK: 'kick', ...LOWN, ...AIRN },
+  qi: { LP: 'slap', LP2: 'hook', LK: 'lowk', HP: 'push', HK: 'stompk', ...LOWN, ...AIRN },
+  flash: { LP: 'slashL', LP2: 'slashU', LK: 'lowk', HP: 'slashH', HK: 'round', ...LOWN, cLP: 'slashLow', cHP: 'slashUp', ...AIRN, jHP: 'slashAir' },
+  volt: { LP: 'jab', LP2: 'peck', LK: 'lowk', HP: 'cross', HK: 'kick', ...LOWN, ...AIRN }
 };
+const SPEC = {}, SUPP = {}, INTRO = {}, WINP = {}, RX = {}; // 其他檔案把新角色、新招的姿勢加進這幾張表
 const P = (key, o) => pose(o, STANCE[key]);
 function attack(key, name, m, t) {
   const [w, h] = M[name], st = m.crouch ? P(key, CR) : m.air ? P(key, AIR) : STANCE[key], wp = Object.assign({}, st, w), hp = Object.assign({}, st, h); return timing(st, wp, hp, m, t);
@@ -58,6 +75,7 @@ function timing(st, wp, hp, m, t) {
 const BALL = { by: 62, ta: .9, F: [40, 40], B: [30, 34], f: [22, 26, -.6], b: [6, 24, -.6], hx: 2, hy: -14 };
 function special(key, id, f, t) {
   const m = f.move.d, S = STANCE[key], T = (w, h, base) => timing(base || S, P(key, w), P(key, h), m, t), k = key + id;
+  if (SPEC[k]) return SPEC[k](f, t, T, o => P(key, o), S, m);
   switch (k) {
     case 'fires1': return T({ bx: -10, by: 46, ta: -.3, B: [-44, 84], F: [-26, 66], fh: 'palm', bh: 'palm' }, { bx: 22, ta: .42, B: [104, 100], F: [92, 84], f: [56, 0, 0], b: [-42, 0, 0], fh: 'palm', bh: 'palm' });
     case 'fires2': case 'flashs2': case 'volts2': {
@@ -85,7 +103,8 @@ function special(key, id, f, t) {
 }
 function superPose(key, f, t, sim) {
   const fl = sim.flash && sim.superOn === f, S = STANCE[key], q = P.bind(null, key);
-  if (fl) { const k = 1 - sim.flash.t / sim.flash.len; const w = { fire: q({ by: 40, ta: -.2, F: [-10, 50], B: [-30, 56], ha: .1 }), light: q({ by: 62, F: [40, 150], B: [-30, 150], ha: .2, fh: 'palm', bh: 'palm' }), qi: q({ by: 42, ta: 0, F: [44, 72], B: [30, 60], fh: 'palm', bh: 'palm' }), flash: q({ by: 34, ta: .6, B: [-34, 46], F: [-8, 54], wa: 3.3, f: [52, 0, 0], b: [-52, 0, 0], hx: 16, hy: -8 }), volt: q({ by: 58, ta: -.1, F: [50, 160], B: [-40, 160], ha: .2 }) }[key]; return mix(S, w, eo(clamp(k * 3, 0, 1))); }
+  if (fl) { const k = 1 - sim.flash.t / sim.flash.len; const w = SUPP[key] ? SUPP[key](f, -k * 54, q, S) : { fire: q({ by: 40, ta: -.2, F: [-10, 50], B: [-30, 56], ha: .1 }), light: q({ by: 62, F: [40, 150], B: [-30, 150], ha: .2, fh: 'palm', bh: 'palm' }), qi: q({ by: 42, ta: 0, F: [44, 72], B: [30, 60], fh: 'palm', bh: 'palm' }), flash: q({ by: 34, ta: .6, B: [-34, 46], F: [-8, 54], wa: 3.3, f: [52, 0, 0], b: [-52, 0, 0], hx: 16, hy: -8 }), volt: q({ by: 58, ta: -.1, F: [50, 160], B: [-40, 160], ha: .2 }) }[key]; return mix(S, w, eo(clamp(k * 3, 0, 1))); }
+  if (SUPP[key]) return SUPP[key](f, t, q, S);
   switch (key) {
     case 'fire': return t < 10 ? mix(q({ by: 34, ta: .7, B: [10, 8], F: [40, 40] }), q({ by: 30, ta: .8, B: [40, 6], F: [30, 30], f: [40, 0, 0] }), t / 10) : t < 36 ? q({ by: 30, ta: .8, B: [44, 6], F: [30, 30], f: [40, 0, 0], b: [-40, 0, 0] }) : t < 104 ? mix(q({ by: 34, ta: .6, B: [44, 20] }), q({ by: 66, ta: -.2, B: [40, 206], F: [-34, 60], ha: .3 }), eo(clamp((t - 36) / 10, 0, 1))) : mix(q({ by: 66, ta: -.2, B: [40, 206], F: [-34, 60], ha: .3 }), S, clamp((t - 104) / 16, 0, 1));
     case 'light': return t < 98 ? q({ bx: -10, by: 56, ta: -.12 + .02 * Math.sin(t), F: [70, 122], B: [62, 104], f: [40, 0, 0], b: [-44, 0, 0], fh: 'palm', bh: 'palm' }) : mix(q({ bx: -10, F: [70, 122], B: [62, 104] }), S, clamp((t - 98) / 18, 0, 1));
@@ -110,15 +129,16 @@ G.getPose = function (f, sim, tt) {
     case 'throw': p = timing(S, P(k, { F: [20, 100], B: [10, 90] }), P(k, { bx: 16, ta: .4, F: [84, 104], B: [82, 78], f: [46, 0, 0], fh: 'palm', bh: 'palm' }), { su: 4, ac: 3, len: 30 }, t); break;
     case 'throwing': { const n = f.tk === 'grab' ? 46 : 34, q = clamp((t - 8) / (n - 14), 0, 1), a = q * PI, r = f.tk === 'grab' ? 80 : 64; face = 'a'; p = t < 8 ? P(k, { bx: 10, ta: .35, F: [76, 90], B: [72, 70], fh: 'palm', bh: 'palm' }) : P(k, { bx: 6 - 16 * q, by: 54 - 8 * Math.sin(a), ta: .3 - q * .9, F: [Math.cos(a) * r, 96 + Math.sin(a) * 90], B: [Math.cos(a) * r + 4, 80 + Math.sin(a) * 96] }); break; }
     case 'block': face = 'b'; p = f.crouch ? P(k, { by: 32, ta: .1, hy: -6, F: [40, 92], B: [36, 70], f: [26, 0, 0], b: [-32, 0, 0] }) : P(k, { bx: -8, by: 50, ta: -.14, F: [40, 118], B: [36, 92], f: [24, 0, 0], b: [-36, 0, 0] }); p.bx -= Math.max(0, 6 - t); break;
-    case 'hit': { face = 'h'; const q = eo(clamp(t / Math.max(8, f.stun), 0, 1)); p = mix(f.hitHi ? P(k, { bx: -16, by: 52, ta: -.55, hx: -14, ha: -.4, F: [16, 58], B: [-30, 66], f: [28, 0, 0], b: [-34, 0, 0] }) : P(k, { bx: -18, by: 44, ta: .72, hx: 8, ha: .3, F: [48, 46], B: [30, 40], f: [22, 0, 0], b: [-36, 0, 0] }), S, q * .8); break; }
+    case 'intro': p = INTRO[k] && t > 0 ? INTRO[k](t, o => P(k, o), S, f) : pose({ a: INTRO[k] ? 0 : 1 }, S); if (p.mood) face = p.mood; break;
+    case 'hit': { face = 'h'; const q = f.frz > 0 || f.bind > 0 ? .15 : eo(clamp(t / Math.max(8, f.stun), 0, 1)); p = mix(f.hitHi ? P(k, { bx: -16, by: 52, ta: -.55, hx: -14, ha: -.4, F: [16, 58], B: [-30, 66], f: [28, 0, 0], b: [-34, 0, 0] }) : P(k, { bx: -18, by: 44, ta: .72, hx: 8, ha: .3, F: [48, 46], B: [30, 40], f: [22, 0, 0], b: [-36, 0, 0] }), S, q * .8); break; }
     case 'launch': case 'thrown': case 'cine': { face = 'h'; const w = f.st === 'cine' ? Math.sin(t * .4) * 4 : 0; p = P(k, { by: 58, ta: -.4, hx: -10, ha: -.35, F: [30, 110 + w], B: [-30, 116 - w], f: [40, 30 + w, .4], b: [22, 12 - w, .2] }); p.rot = f.st === 'thrown' ? .4 + (f.spin || 0) * f.face * -1 : f.st === 'cine' ? .3 + .1 * Math.sin(t * .3) : clamp(.75 - f.vy * .055, .1, 1.6); if (f.st === 'cine' && f.y > 90) p.rot = .5 + f.y * .006; break; }
     case 'down': case 'wake': { face = f.hp <= 0 ? 'k' : 'h'; const L = P(k, { by: 60, ta: -.05, hx: -4, F: [34, 120], B: [-20, 116], f: [16, 4, .1], b: [-6, 0, .2] }); L.rot = 1.52; L.dy = -42 + (k === 'qi' ? 12 : 0); L.lie = 1; if (f.st === 'down') { p = L; const h = Math.max(0, 6 - t); p.dy += h * 1.4; } else { const q = clamp(t / 13, 0, 1); p = q < .5 ? mix(L, P(k, { ...CR, rot: .3 }), eo(q * 2)) : mix(P(k, { ...CR, rot: .3 }), S, eio(q * 2 - 1)); p.dy = lerp(L.dy, 0, eo(clamp(q * 2, 0, 1))); } break; }
-    case 'win': { face = 'w'; const h = Math.abs(Math.sin(t * .11)); p = { fire: P(k, { by: 58, B: [30, 196 + h * 8], F: [28, 60], ta: -.1, dy: h * 14, f: [16, 0, 0], b: [-14, 0, 0] }), light: P(k, { by: 60, ta: 0, F: [24, 98 + br * 3], B: [14, 96 + br * 3], f: [10, 0, 0], b: [-10, 0, 0], fh: 'palm', bh: 'palm' }), qi: P(k, { by: 52, ta: -.1, F: [46, 58], B: [-40, 58], dy: 0, ha: .1 + br * .04 }), flash: P(k, { by: 54, ta: 0, B: [-8, 54], F: [30, 66], wa: 3.5, f: [14, 0, 0], b: [-14, 0, 0] }), volt: P(k, { by: 60, ta: -.2, F: [54, 170 + h * 10], B: [-46, 170 + h * 10], ha: .35, dy: h * 10 }) }[k]; break; }
+    case 'win': { face = 'w'; const h = Math.abs(Math.sin(t * .11)); p = WINP[k] ? WINP[k](t, h, br, o => P(k, o)) : { fire: P(k, { by: 58, B: [30, 196 + h * 8], F: [28, 60], ta: -.1, dy: h * 14, f: [16, 0, 0], b: [-14, 0, 0] }), light: P(k, { by: 60, ta: 0, F: [24, 98 + br * 3], B: [14, 96 + br * 3], f: [10, 0, 0], b: [-10, 0, 0], fh: 'palm', bh: 'palm' }), qi: P(k, { by: 52, ta: -.1, F: [46, 58], B: [-40, 58], dy: 0, ha: .1 + br * .04 }), flash: P(k, { by: 54, ta: 0, B: [-8, 54], F: [30, 66], wa: 3.5, f: [14, 0, 0], b: [-14, 0, 0] }), volt: P(k, { by: 60, ta: -.2, F: [54, 170 + h * 10], B: [-46, 170 + h * 10], ha: .35, dy: h * 10 }) }[k]; break; }
     case 'super': face = 'a'; p = superPose(k, f, t, sim); break;
     default: p = pose({}, S);
   }
   if (['idle', 'crouch'].includes(f.st)) { p = pose({ by: p.by + br * 1.6, F: [p.F[0], p.F[1] + br * 2.6], B: [p.B[0], p.B[1] + br * 2] }, p); }
-  p.face = face; if (p.a == null) p.a = 1; return p;
+  if (RX[k] && RX[k].float && !p.lie) p.dy = (p.dy || 0) + RX[k].float(f, tt); p.face = face; if (p.a == null) p.a = 1; return p;
 };
 G.STANCE = STANCE; G.poseFor = P; G.mixPose = mix;
 
@@ -233,7 +253,8 @@ const HEAD = {
     C.strokeStyle = c.acc; C.lineWidth = 4; C.lineJoin = 'miter'; C.beginPath(); C.moveTo(-26, 6); C.lineTo(-18, 0); C.lineTo(-25, -4); C.lineTo(-16, -12); C.stroke();
   }
 };
-G.drawHead = function (ctx, key, face, alt) { C = ctx; HEAD[key](palOf(key, alt), face, {}); };
+// 頭像用：近看時把脖子以上的配件一起畫出來
+G.drawHead = function (ctx, key, face, alt, big) { C = ctx; if (big && RX[key] && RX[key].bust) RX[key].bust(palOf(key, alt)); HEAD[key](palOf(key, alt), face, {}); };
 
 // ---------- 整隻 ----------
 const BODY = { fire: { ar: 13, al: 34, leg: 31, lr: 16, tw: 25, th: 40, hs: 1, hand: 14, foot: 19 }, light: { ar: 11, al: 34, leg: 32, lr: 14, tw: 23, th: 40, hs: .98, hand: 12.5, foot: 18 }, qi: { ar: 20, al: 38, leg: 29, lr: 21, tw: 42, th: 50, hs: 1.06, hand: 20, foot: 24 }, flash: { ar: 11, al: 35, leg: 33, lr: 14, tw: 22, th: 40, hs: .96, hand: 12.5, foot: 18 }, volt: { ar: 13, al: 34, leg: 31, lr: 12, tw: 28, th: 42, hs: .98, hand: 14, foot: 20 } };
@@ -262,11 +283,13 @@ const TORSO = {
 // v：這隻角色的飄動鏈與狀態；o：{alt, soot}
 G.drawFighter = function (ctx, f, p, v, o) {
   C = ctx; o = o || {}; const key = f.key, c = palOf(key, o.alt), j = joints(key, p), b = j.b, far = { arm: key === 'light' ? c.csh : key === 'flash' ? c.csh : key === 'volt' ? c.gsh : c.sh, leg: key === 'volt' ? c.fsh : key === 'light' ? c.csh : key === 'flash' ? c.csh : key === 'fire' ? c.csh : c.sh };
+  const X = RX[key]; if (X && X.far) Object.assign(far, X.far(c)); if (p.flip) ctx.save(), ctx.scale(-1, 1);
   ctx.save(); ctx.translate(p.dx || 0, p.dy || 0); if (p.rot) { ctx.translate(0, 78); ctx.rotate(p.rot); ctx.translate(0, -78); } ctx.scale(p.sx, p.sy);
   const T = v && v.chains, loc = ch => { // 世界座標的鏈 → 局部
     const cs = Math.cos(-(p.rot || 0)), sn = Math.sin(-(p.rot || 0)); return ch.p.map(q => { let x = (q.x - f.x) * f.face - (p.dx || 0), y = q.y - f.y - (p.dy || 0) - 78; const X = x * cs - y * sn, Y = x * sn + y * cs; return [X / p.sx, (Y + 78) / p.sy]; }); };
   const tail = (pts, ws, col, tip, n) => { tube(pts, ws, col); if (tip) { C.save(); const q = pts.slice(-n), w = ws.slice(-n).map(x => x - 1.2); C.lineCap = 'round'; C.strokeStyle = tip; for (let i = 0; i < q.length - 1; i++) { C.lineWidth = w[i] * 2; C.beginPath(); C.moveTo(...q[i]); C.lineTo(...q[i + 1]); C.stroke(); } C.restore(); } };
   // 背後
+  if (X && X.back) X.back(c, j, p, T, loc, tail, b);
   if (T) {
     if (key === 'fire') { tail(loc(T.tail), [7, 7, 7, 7, 7.5, 8], c.fur, c.belly, 2); for (const s of [T.s2, T.s1]) { const q = loc(s); tube(q, q.map((_, i) => 5 + i * 1.3), s === T.s1 ? c.acc : c.ash); } }
     if (key === 'light') { const q = loc(T.rib); tube(q, q.map((_, i) => 4 + i * .8), '#7a8cf0'); fillLine(ell(j.hip[0] - b.tw * 1.1, j.hip[1] + 2, 12, 12), '#fff'); }
@@ -275,16 +298,16 @@ G.drawFighter = function (ctx, f, p, v, o) {
     if (key === 'volt') { const cx = j.sh[0] - 8, cy = j.sh[1] + 8; C.strokeStyle = LINE; C.lineWidth = 12; C.beginPath(); C.arc(cx, cy, 66, PI * .3, PI * 1.2); C.stroke(); C.strokeStyle = '#c98a24'; C.lineWidth = 5; C.stroke(); for (let i = 0; i < 5; i++) { const a = PI * (.32 + i * .21), x = cx + Math.cos(a) * 66, y = cy + Math.sin(a) * 66; const d = ell(x, y, 17, 17); fillLine(d, '#c23145'); C.fillStyle = '#fff2d0'; C.fill(ell(x, y, 11.5, 11.5)); C.strokeStyle = '#3b62e0'; C.lineWidth = 3; C.lineJoin = 'miter'; C.beginPath(); C.moveTo(x + 3, y + 8); C.lineTo(x - 3, y + 1); C.lineTo(x + 3, y - 1); C.lineTo(x - 3, y - 8); C.stroke(); } for (const s of [T.t3, T.t2, T.t1]) { const q = loc(s); tube(q, [5, 8, 9, 8, 4].slice(0, q.length), s === T.t1 ? '#2f9ed8' : s === T.t2 ? '#2f6fe0' : '#5a48c9'); } }
   }
   // 遠側手腳
-  const sleeve = key === 'light' ? [b.ar - 1, b.ar + 2, b.ar + 9] : [b.ar, b.ar - 1, b.ar - 2.5], armC = key === 'light' ? c.cloth : key === 'flash' ? c.cloth : key === 'volt' ? c.glove : c.fur, armS = key === 'light' ? c.csh : key === 'flash' ? c.csh : key === 'volt' ? c.gsh : c.sh, legC = key === 'volt' ? c.foot : key === 'qi' ? c.fur : c.cloth;
-  const lw = key === 'volt' ? [13, 9, 6] : key === 'light' ? [15, 16, 17] : [b.lr, b.lr - 1, b.lr - 4];
+  const sleeve = X ? X.sleeve || [b.ar, b.ar - 1, b.ar - 2.5] : key === 'light' ? [b.ar - 1, b.ar + 2, b.ar + 9] : [b.ar, b.ar - 1, b.ar - 2.5], armC = X ? X.armC(c) : key === 'light' ? c.cloth : key === 'flash' ? c.cloth : key === 'volt' ? c.glove : c.fur, armS = X ? X.armS(c) : key === 'light' ? c.csh : key === 'flash' ? c.csh : key === 'volt' ? c.gsh : c.sh, legC = X ? X.legC(c) : key === 'volt' ? c.foot : key === 'qi' ? c.fur : c.cloth;
+  const lw = X && X.lw || key === 'volt' && [13, 9, 6] || key === 'light' && [15, 16, 17] || [b.lr, b.lr - 1, b.lr - 4], hd = X && X.hand || hand, ft = X && X.foot || foot;
   const hA = (e, h) => Math.atan2(h[1] - e[1], h[0] - e[0]);
-  tube([j.sF, j.eF, key === 'light' ? [lerp(j.eF[0], p.F[0], .8), lerp(j.eF[1], p.F[1], .8)] : p.F], sleeve, far.arm); if (key === 'light') { hand(c, p.F, b.hand, p.fh, false, hA(j.eF, p.F), key); } else hand({ ...c, glove: key === 'fire' ? c.gsh : c.gsh }, p.F, b.hand, p.fh, false, hA(j.eF, p.F), key);
-  tube([j.lF, j.kF, [p.f[0], p.f[1] + 14]], lw, far.leg); foot(c, p.f, b.foot, false, key);
-  tube([j.lN, j.kN, [p.b[0], p.b[1] + 14]], lw, legC, key === 'volt' ? null : key === 'qi' ? c.sh : c.csh); foot(c, p.b, b.foot, true, key);
+  tube([j.sF, j.eF, key === 'light' ? [lerp(j.eF[0], p.F[0], .8), lerp(j.eF[1], p.F[1], .8)] : p.F], sleeve, far.arm); if (key === 'light') { hand(c, p.F, b.hand, p.fh, false, hA(j.eF, p.F), key); } else hd({ ...c, glove: key === 'fire' ? c.gsh : c.gsh }, p.F, b.hand, p.fh, false, hA(j.eF, p.F), key);
+  tube([j.lF, j.kF, [p.f[0], p.f[1] + 14]], lw, far.leg); ft(c, p.f, b.foot, false, key);
+  tube([j.lN, j.kN, [p.b[0], p.b[1] + 14]], lw, legC, X ? X.legS(c) : key === 'volt' ? null : key === 'qi' ? c.sh : c.csh); ft(c, p.b, b.foot, true, key);
   // 身體
-  C.save(); C.translate(j.hip[0], j.hip[1]); C.rotate(-p.ta); TORSO[key](c, b.tw, b.th); C.restore();
+  C.save(); C.translate(j.hip[0], j.hip[1]); C.rotate(-p.ta); TORSO[key](c, b.tw, b.th); C.restore(); if (X && X.mid) X.mid(c, j, p, T, loc);
   // 手舉過頭時，近側手畫在頭後面，才不會擋住臉
-  const armUp = p.B[1] > 150 && !o.armFront, nearArm = () => { weapon(); tube([j.sN, j.eN, key === 'light' ? [lerp(j.eN[0], p.B[0], .8), lerp(j.eN[1], p.B[1], .8)] : p.B], sleeve, armC, armS); hand(c, p.B, b.hand, p.bh, true, hA(j.eN, p.B), key); };
+  const armUp = p.B[1] > 150 && !o.armFront, nearArm = () => { weapon(); tube([j.sN, j.eN, key === 'light' ? [lerp(j.eN[0], p.B[0], .8), lerp(j.eN[1], p.B[1], .8)] : p.B], sleeve, armC, armS); hd(c, p.B, b.hand, p.bh, true, hA(j.eN, p.B), key); };
   const weapon = () => { if (key === 'flash') { C.save(); C.translate(p.B[0], p.B[1]); C.rotate(p.wa); const bl = shape(q => { q.moveTo(8, -4.5); q.quadraticCurveTo(50, -8, 88, 6); q.quadraticCurveTo(52, 5, 8, 4.5); q.closePath(); }); fillLine(bl, '#f4f2ff', 3); C.fillStyle = c.acc; C.globalAlpha = .8; const ed = shape(q => { q.moveTo(8, -4.5); q.quadraticCurveTo(50, -8, 88, 6); q.quadraticCurveTo(50, -3, 8, -1.5); }); C.fill(ed); C.globalAlpha = 1; fillLine(shape(q => q.roundRect(-16, -4, 24, 8, 3)), c.ash, 3); fillLine(ell(8, 0, 3.4, 9), '#e8c66a', 2.6); C.restore(); } };
   if (armUp) nearArm();
   // 頭
@@ -293,14 +316,16 @@ G.drawFighter = function (ctx, f, p, v, o) {
   C.save(); C.translate(j.head[0], j.head[1]); C.rotate(p.ha - (p.ta * .15)); C.scale(b.hs, b.hs); HEAD[key](c, p.face, vv); C.restore();
   if (T && key === 'light') { const q = loc(T.e1); tube(q, [8, 12, 13, 12, 6], c.fur); C.save(); C.strokeStyle = '#ffb3c4'; C.lineCap = 'round'; for (let i = 1; i < 4; i++) { C.lineWidth = [0, 9, 10, 7][i]; C.beginPath(); C.moveTo(...q[i]); C.lineTo(lerp(q[i][0], q[i + 1][0], .8), lerp(q[i][1], q[i + 1][1], .8)); C.stroke(); } C.restore(); }
   if (key === 'fire') { C.save(); C.translate(j.neck[0], j.neck[1] + 1); C.rotate(-p.ta); const s = shape(q => { q.moveTo(-27, 4); q.quadraticCurveTo(0, -12, 30, 3); q.quadraticCurveTo(33, -9, 24, -13); q.quadraticCurveTo(0, -24, -24, -11); q.quadraticCurveTo(-32, -6, -27, 4); }); fillLine(s, c.acc); shadeIn(s, c.ash, q => { q.moveTo(-34, -6); q.quadraticCurveTo(0, -20, 34, -8); q.lineTo(34, -30); q.lineTo(-34, -30); }); C.restore(); }
+  if (X && X.front) X.front(c, j, p, T, loc);
   if (!armUp) nearArm();
-  ctx.restore();
+  ctx.restore(); if (p.flip) ctx.restore();
 };
 // 飄動鏈每格更新
 G.stepChains = function (f, p, v, wind) {
-  const key = f.key, j = joints(key, p), W = q => G.toWorld(f, p, q), fd = f.face; if (!v.chains || v.key !== key) { v.key = key; const s = -fd; v.chains = { fire: () => ({ tail: new Chain(5, 15, { g: .1, stiff: .2, curl: -1.6, drag: .8 }), s1: new Chain(6, 13, { g: -.55, drag: .9, stiff: .03 }), s2: new Chain(5, 12, { g: -.4, drag: .9, stiff: .03 }) }), light: () => ({ e1: new Chain(4, 17, { g: -.12, stiff: .3, drag: .8, floor: false }), e2: new Chain(4, 16, { g: -.35, stiff: .24, drag: .8, floor: false }), rib: new Chain(5, 13, { g: -.4, drag: .9, stiff: .03 }) }), qi: () => ({ rib: new Chain(4, 13, { g: -.5, drag: .88, stiff: .04 }) }), flash: () => ({ tail: new Chain(5, 19, { g: .1, stiff: .16, curl: -1.1, drag: .82 }), rib: new Chain(6, 13, { g: -.35, drag: .91, stiff: .03 }) }), volt: () => ({ t1: new Chain(4, 18, { g: -.1, stiff: .22, curl: 1.4, drag: .8 }), t2: new Chain(4, 20, { g: -.05, stiff: .22, curl: 1.2, drag: .8 }), t3: new Chain(4, 17, { g: -.1, stiff: .2, curl: 1.7, drag: .8 }) }) }[key](); }
+  const key = f.key, j = joints(key, p), W = q => G.toWorld(f, p, q), fd = f.face; if (!v.chains || v.key !== key) { v.key = key; const s = -fd; v.chains = RX[key] ? RX[key].chains(Chain) : { fire: () => ({ tail: new Chain(5, 15, { g: .1, stiff: .2, curl: -1.6, drag: .8 }), s1: new Chain(6, 13, { g: -.55, drag: .9, stiff: .03 }), s2: new Chain(5, 12, { g: -.4, drag: .9, stiff: .03 }) }), light: () => ({ e1: new Chain(4, 17, { g: -.12, stiff: .3, drag: .8, floor: false }), e2: new Chain(4, 16, { g: -.35, stiff: .24, drag: .8, floor: false }), rib: new Chain(5, 13, { g: -.4, drag: .9, stiff: .03 }) }), qi: () => ({ rib: new Chain(4, 13, { g: -.5, drag: .88, stiff: .04 }) }), flash: () => ({ tail: new Chain(5, 19, { g: .1, stiff: .16, curl: -1.1, drag: .82 }), rib: new Chain(6, 13, { g: -.35, drag: .91, stiff: .03 }) }), volt: () => ({ t1: new Chain(4, 18, { g: -.1, stiff: .22, curl: 1.4, drag: .8 }), t2: new Chain(4, 20, { g: -.05, stiff: .22, curl: 1.2, drag: .8 }), t3: new Chain(4, 17, { g: -.1, stiff: .2, curl: 1.7, drag: .8 }) }) }[key](); }
   const T = v.chains, r = p.rot || 0, dir = (a) => { const q = a + r; return [Math.cos(q) * fd, Math.sin(q)]; }; const go = (ch, at, a, side) => { ch.o.side = fd * (side || 1); const w = W(at), d = dir(a); ch.step(w[0], w[1], d[0], d[1], wind); };
   const bk = [j.hip[0] - j.b.tw * .8, j.hip[1] + 2], nk = [j.neck[0] - 20, j.neck[1] - 2], hd = j.head;
+  if (RX[key]) RX[key].go(T, go, bk, nk, hd, j, p, f);
   if (key === 'fire') { go(T.tail, bk, PI * .92); go(T.s1, nk, PI * .96); go(T.s2, [nk[0], nk[1] - 5], PI * 1.05); }
   if (key === 'light') { go(T.e1, [hd[0] - 14, hd[1] + 32], PI * .6); go(T.e2, [hd[0] + 16, hd[1] + 34], PI * .46); go(T.rib, [bk[0], bk[1] + 12], PI * 1.05); }
   if (key === 'qi') go(T.rib, [hd[0] - 44, hd[1] + 14], PI * 1.02);
@@ -317,4 +342,7 @@ G.drawBones = function (ctx, f, p) {
   ctx.translate(...j.head); ctx.beginPath(); ctx.ellipse(2, 4, 30, 27, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.roundRect(2, -30, 28, 16, 5); ctx.fill(); ctx.fillStyle = '#0a1030'; ctx.fill(ell(6, 4, 8, 9)); ctx.fill(ell(24, 4, 6.5, 8.5)); ctx.beginPath(); ctx.moveTo(15, -8); ctx.lineTo(20, -8); ctx.lineTo(17.5, -2); ctx.fill(); ctx.fillRect(9, -28, 2.6, 11); ctx.fillRect(16, -28, 2.6, 11); ctx.fillRect(23, -28, 2.6, 11);
   ctx.restore();
 };
+G.RK = { get C() { return C; }, LINE, PI, lerp, clamp, eo, eio, mix, P, M, NORM, LOWN, AIRN, SPEC, SUPP, INTRO, WINP, RX, STANCE, BODY, PAL, ALT, HEAD, TORSO, AIR, CR, BALL, Chain, fillLine, shape, shadeIn, ell, tube, star, eyes, mouth, hand, foot,
+  // 關鍵格：keys([[格, 姿勢, 緩動], ...], t)
+  keys(K, t) { let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; if (i === K.length - 1) return Object.assign({}, K[i][1]); const a = K[i], b = K[i + 1], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1); return mix(a[1], b[1], (b[2] || eio)(u)); } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

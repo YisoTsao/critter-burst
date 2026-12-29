@@ -2,7 +2,7 @@
 // 平常用 Cloudflare 版；環境變數 SPARE=1 改測備用的 Render 版
 // node test/net.js [單程延遲ms 抖動ms 塞車機率 場數 加速]
 const path = require('path'), { spawn } = require('child_process'); const WS = require(path.join(__dirname, '../server/node_modules/ws'));
-const G = require('../js/sim.js'); require('../js/ai.js'); require('../js/roll.js'); require('../js/net.js');
+const G = require('../js/sim.js'); require('../js/roster.js'); require('../js/ai.js'); require('../js/roll.js'); require('../js/net.js');
 const [D, J, L, N] = [2, 3, 4, 5].map((i, k) => process.argv[i] == null ? [40, 10, .01, 4][k] : +process.argv[i]), port = 9000 + (process.pid % 900);
 class OWS extends WS { constructor(u) { super(u, { origin: 'http://localhost' }); } }
 // 塞車：TCP 掉一個封包，後面的都要等它重送，所以是「整串晚到」
@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await C[0].net.create(); while (!C[0].code) await sleep(20); await C[1].net.join(C[0].code); while (!C[0].net.peer || !C[0].net.peer.on) await sleep(20); await sleep(2500);
   const A = { same: 0, roll: 0, frames: 0, stall: 0, max: 0, hist: new Array(11).fill(0), bad: 0 }, t0 = Date.now(); let ms = [], delays = [];
   for (let g = 0; g < N; g++) {
-    C[0].net.pick(G.ORDER[g % 5]); C[1].net.pick(G.ORDER[(g * 2 + 1) % 5]); while (!C.every(c => c.net.roll && !c.net.roll.fin && c.ai)) await sleep(5);
+    C[0].net.pick(G.ORDER[(g * 3 + 5) % 10]); C[1].net.pick(G.ORDER[(g * 7 + 8) % 10]); while (!C.every(c => c.net.roll && !c.net.roll.fin && c.ai)) await sleep(5);
     delays.push(C[0].net.roll.delay);
     await new Promise(ok => { const h = setInterval(() => { for (const c of C) { const r = c.net.roll, t = performance.now(); c.acc += Math.min(100, t - c.t) * r.rate(); c.t = t; while (c.acc >= 1000 / 60) { c.acc -= 1000 / 60; if (!r.ready()) { r.wait(); continue; } r.tick(c.ai.next()); if (r.bad) { console.log('對不上', r.bad); A.bad++; process.exit(1); } if (r.over && !c.fin) { c.fin = 1; c.net.end(r.sim.matchWinner); } } } if (C.every(c => c.net.roll.over && c.net.roll.sim.pt > 60)) { clearInterval(h); ok(); } }, 4); });
     const [x, y] = C.map(c => c.net.roll); if (x.sim.matchWinner !== y.sim.matchWinner) { console.log('輸贏不同'); process.exit(1); } A.same += x.same; ms.push(x.rtt);
