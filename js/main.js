@@ -77,7 +77,7 @@ function coachShow() {
 }
 function coachGo(i) { coach.i = i; coach.n = 0; au.ui('ok'); if (i === 4) { sim.f[1].hp = Math.max(sim.f[1].hp, 520); ais[1] = new G.AI(sim, 1, 0); store.set('met', 1); } coachShow(); }
 function coachTick() { // 每一格看玩家做到了沒
-  const c = coach, f = sim.f[0], o = sim.f[1]; if (sim.phase !== 'fight') return; if (c.i < 4) { sim.time = G.RULES.ROUND_SEC * 60; if (o.hp < 600 && !sim.superOn) o.hp = Math.min(o.c.hp, o.hp + 4); }
+  const c = coach, f = sim.f[0], o = sim.f[1]; $('#coach').style.opacity = sim.superOn ? 0 : 1; if (sim.phase !== 'fight') return; if (c.i < 4) { sim.time = G.RULES.ROUND_SEC * 60; if (o.hp < 600 && !sim.superOn) o.hp = Math.min(o.c.hp, o.hp + 4); }
   if (c.i === 0) { c.n += Math.abs(f.x - c.x); c.x = f.x; if (c.n > 170) coachGo(1); } else if (c.i === 1) { for (const e of sim.events) if (e.type === 'swing' && e.i === 0) c.n++; if (c.n >= 3) coachGo(2); } else if (c.i === 2) { for (const e of sim.events) if (e.type === 'cast' && e.i === 0) c.go = 50; if (c.go && --c.go === 1) coachGo(3); } else if (c.i === 3) { if (!sim.superOn && !f.sup) f.meter = 100; if (sim.events.some(e => e.type === 'supergo' && e.i === 0)) c.done = 1; if (c.done && !sim.superOn && !f.sup && ['idle', 'walkF', 'walkB', 'crouch'].includes(f.st)) coachGo(4); } else if (++c.n > 420) { coach = null; coachShow(); }
 }
 function hint() { coachShow(); const h = $('#hint'), me = mode === 'net' ? net.me : 0; const k = s => `<kbd>${s}</kbd>`; h.hidden = !(!coach && scr === 'fight' && hintT > 0 && !paused && mode !== 'demo' && mode !== 'watch' && !(touch && mode === 'train')); if (h.hidden) return;
