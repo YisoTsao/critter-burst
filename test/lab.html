@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset="utf-8"><title>連線測試</title><meta name="robots" content="noindex">
 <body style="background:#111;color:#8f8;font:14px/1.6 monospace;padding:12px"><p>兩個電腦玩家經過真的對戰伺服器互打。網址參數：d 單程多加幾毫秒、j 抖動、l 塞車（直連時是掉封包）機率、p2p 直連、n 場數、t 一回合秒數、host 用哪台（cf 或 render）、at 房間開在哪一區、lane 開快車道、far 只讓房間伺服器那條路來回多慢幾毫秒。</p><pre id="o" style="white-space:pre-wrap"></pre>
-<script src="js/sim.js"></script><script src="js/ai.js"></script><script src="js/roll.js"></script><script src="js/net.js"></script>
+<script src="js/sim.js"></script><script src="js/roster.js"></script><script src="js/ai.js"></script><script src="js/roll.js"></script><script src="js/net.js"></script>
 <script>
 const Q = new URLSearchParams(location.search), num = (k, v) => Q.has(k) ? +Q.get(k) : v, D = num('d', 0), J = num('j', 0), L = num('l', 0), N = num('n', 1), T = num('t', 0), out = s => { o.textContent += s + '\n'; }, sleep = ms => new Promise(r => setTimeout(r, ms));
 // 塞車：掉一個封包，後面整串都要等重送
@@ -13,7 +13,7 @@ const FAR = num('far', 0), W0 = performance.now(), T0 = () => ((performance.now(
   let via = -1; setInterval(() => { const v = C.map(c => c.net.via).join(); if (v !== via) { via = v; out(T0() + ' 秒：走 ' + C.map(c => ['房間伺服器', '直連', '快車道'][c.net.via]).join('、') + '，來回 ' + (C[0].net.rtt | 0) + 'ms，停等 ' + (C[0].net.roll ? C[0].net.roll.stat.stall : 0)); } }, 100);
   const line = () => `加 單程${D}±${J} 塞車${L * 100}%｜來回 ${(A.rtt / A.n) | 0}ms 按鍵晚 ${A.delay} 格｜${A.n} 場 ${A.frames / 2 | 0} 格 核對 ${A.same} 次 不同 0｜倒回 ${(A.roll / A.frames * 100).toFixed(1)}% 的格 平均退 ${(A.sum / (A.roll || 1)).toFixed(1)} 最多 ${A.max}｜停等 ${(A.stall / A.frames * 100).toFixed(2)}%`;
   for (let g = 0; g < N; g++) {
-    C[0].net.pick(G.ORDER[g % 5]); C[1].net.pick(G.ORDER[(g * 2 + 1) % 5]); while (!C.every(c => c.ai)) await sleep(5);
+    C[0].net.pick(G.ORDER[(num('a', 5) + g) % 10]); C[1].net.pick(G.ORDER[(num('b', 8) + g * 3) % 10]); while (!C.every(c => c.ai)) await sleep(5);
     await new Promise(ok => { const h = setInterval(() => { for (const c of C) { const r = c.net.roll, t = performance.now(); c.acc += Math.min(100, t - c.t) * r.rate(); c.t = t; while (c.acc >= 1000 / 60) { c.acc -= 1000 / 60; if (!r.ready()) { r.wait(); c.acc = 0; break; } r.tick(c.ai.next()); if (r.bad) { out('對不上 ' + JSON.stringify(r.bad)); clearInterval(h); return; } if (r.over && !c.fin) { c.fin = 1; c.net.end(r.sim.matchWinner); } } } if (C.every(c => c.net.roll.over && c.net.roll.sim.pt > 60)) { clearInterval(h); ok(); } }, 4); });
     const [x, y] = C.map(c => c.net.roll); if (x.sim.matchWinner !== y.sim.matchWinner) out('輸贏不同'); for (const r of [x, y]) { A.same += r.same / 2; A.roll += r.stat.roll; A.frames += r.stat.frames; A.stall += r.stat.stall; A.max = Math.max(A.max, r.stat.max); A.sum += r.stat.hist.reduce((s, v, i) => s + v * i, 0); } A.rtt += x.rtt; A.n++; A.delay = x.delay; for (const c of C) c.ai = null; out('第 ' + (g + 1) + ' 場完，' + line() + '｜最後走' + ['房間伺服器', '直連', '快車道'][C[0].net.via]);
   }
