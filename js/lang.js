@@ -114,8 +114,8 @@ G.setLang = l => {
   for (const q of G.LEVELS || []) swap(q, ['name']); for (const q of G.COMMON || []) swap(q, [0, 1, 2]);
   if (G.fonts) G.FONT = G.fonts[cur]; if (typeof document !== 'undefined') { document.documentElement.lang = cur === 'zh' ? 'zh-Hant' : 'en'; document.title = G.TITLE[cur]; for (const e of document.querySelectorAll('[data-t]')) e.textContent = T(e.dataset.t); for (const e of document.querySelectorAll('[data-al]')) e.setAttribute('aria-label', T(e.dataset.al, G.TITLE[cur])); }
 };
-// 玩家自己選過就用那個；不然看平台或瀏覽器的語言，中文以外都用英文
-G.guessLang = (saved, loc) => saved === 'zh' || saved === 'en' ? saved : /^zh\b/i.test(loc || (typeof navigator !== 'undefined' && navigator.language) || '') ? 'zh' : 'en';
+// 玩家自己選過就用那個；不然看平台的語言；自己的網站看瀏覽器會的語言裡有沒有中文，沒有就用英文
+G.guessLang = (saved, loc) => saved === 'zh' || saved === 'en' ? saved : (loc ? [loc] : typeof navigator === 'undefined' ? [] : navigator.languages || [navigator.language]).some(l => /^zh\b/i.test(l || '')) ? 'zh' : 'en';
 // 元素的圖示：英文版的燈籠、血條和選角用它代替漢字。畫在 -12 到 12 的格子裡，y 往下
 G.ICON = {
   fire: 'M1-11C2-6 8-4 8 3A8 8 0 0 1-8 4C-8 0-6-2-4-5C-4-2-2-1-1-2C1-4-1-8 1-11Z',

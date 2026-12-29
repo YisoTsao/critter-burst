@@ -20,7 +20,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column}
 /* 首頁 */
 .title{justify-content:space-between;padding:3% 5% 2.6%;background:linear-gradient(90deg,rgba(12,5,24,.93) 0,rgba(12,5,24,.72) 34%,rgba(12,5,24,0) 62%)}
-h1{margin:0;font-weight:900;font-size:7.4cqw;line-height:1.02;letter-spacing:.02em;transform:skewX(-7deg);transform-origin:0 100%;color:#fff3cf;text-shadow:.32cqw .32cqw 0 #e4451c,.62cqw .62cqw 0 #3a0a1c}
+h1{margin:0;font-weight:900;font-size:7cqw;line-height:1.02;letter-spacing:.02em;transform:skewX(-7deg);transform-origin:0 100%;color:#fff3cf;text-shadow:.32cqw .32cqw 0 #e4451c,.62cqw .62cqw 0 #3a0a1c}
 .sub{margin:.6em 0 0;font-size:1.5cqw;max-width:24em;color:#ffe3b8}
 .menu{display:grid;gap:.55em;width:25em;max-width:50%}
 .menu button,.go{position:relative;text-align:left;padding:.55em 1em .55em 1.1em;font-weight:900;font-size:1.3em;background:linear-gradient(90deg,#43215a,#2c1840);clip-path:polygon(0 0,100% 0,calc(100% - .9em) 100%,0 100%)}
