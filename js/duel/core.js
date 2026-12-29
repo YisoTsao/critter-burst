@@ -68,15 +68,18 @@ const stat = R.stat = { q: 0, t: 0 };
 function part(x, n, st) {
   const P = PT[n], I = R.img, [ax, ay] = P.a, [ox, oy] = P.o, m = st.m; if (!P.j.length) { x.save(); x.transform(...m); x.drawImage(I, ax, ay, P.a[2], P.a[3], ox, oy, P.a[2], P.a[3]); x.restore(); return; }
   const A = st.a, js = P.j.map(k => J[k]), N = js.length, K1 = st.k, tf = (px, py, w) => { for (let i = N - 1; i >= 0; i--) { if (K1 && i === 1 && w[1]) { const q = ((px - js[1][0]) * K1[0] + (py - js[1][1]) * K1[1]) * (K1[2] - 1) * w[1]; px += K1[0] * q; py += K1[1] * q; } const th = A[i] * w[i]; if (th) { const c = Math.cos(th), s = Math.sin(th), dx = px - js[i][0], dy = py - js[i][1]; px = js[i][0] + c * dx - s * dy; py = js[i][1] + s * dx + c * dy; } } return [m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5]]; };
+  const T0 = x.getTransform(); BM = [T0.a, T0.b, T0.c, T0.d, T0.e, T0.f];
   for (const c of P.c) {
     const [x0, y0, x1, y1] = c, w = x1 - x0, h = y1 - y0, a = tf(x0 + ox, y0 + oy, c[4]), b = tf(x1 + ox, y0 + oy, c[5]), d = tf(x1 + ox, y1 + oy, c[6]), e = tf(x0 + ox, y1 + oy, c[7]);
     const ex = a[0] + d[0] - b[0] - e[0], ey = a[1] + d[1] - b[1] - e[1];
-    if (ex * ex + ey * ey < 2.6) { quad(x, I, ax + x0, ay + y0, w, h, a, b, e, P); stat.q++; }
-    else { tri(x, I, ax + x0, ay + y0, w, h, a, b, e, a, b, e, P, 0); tri(x, I, ax + x0, ay + y0, w, h, [a[0] + ex * 0 + (b[0] + e[0] - d[0]) - a[0], b[1] + e[1] - d[1]], b, e, b, d, e, P, 1); stat.t += 2; }
+    if (ex * ex + ey * ey < 5) { quad(x, I, ax + x0, ay + y0, w, h, a, b, e, P); stat.q++; }
+    else { x.setTransform(T0); tri(x, I, ax + x0, ay + y0, w, h, a, b, e, a, b, e, P, 0); tri(x, I, ax + x0, ay + y0, w, h, [a[0] + ex * 0 + (b[0] + e[0] - d[0]) - a[0], b[1] + e[1] - d[1]], b, e, b, d, e, P, 1); stat.t += 2; }
   }
+  x.setTransform(T0);
 }
 // 相鄰的格子多畫 0.6 像素，接縫才不會透光
-function quad(x, I, sx, sy, w, h, a, b, e, P) { const g = 1, l = Math.min(g, sx - P.a[0]), t = Math.min(g, sy - P.a[1]), r = Math.min(g, P.a[0] + P.a[2] - sx - w), u = Math.min(g, P.a[1] + P.a[3] - sy - h); x.save(); x.transform((b[0] - a[0]) / w, (b[1] - a[1]) / w, (e[0] - a[0]) / h, (e[1] - a[1]) / h, a[0], a[1]); x.drawImage(I, sx - l, sy - t, w + l + r, h + t + u, -l, -t, w + l + r, h + t + u); x.restore(); }
+function quad(x, I, sx, sy, w, h, a, b, e, P) { const g = 1, l = Math.min(g, sx - P.a[0]), t = Math.min(g, sy - P.a[1]), r = Math.min(g, P.a[0] + P.a[2] - sx - w), u = Math.min(g, P.a[1] + P.a[3] - sy - h); setT(x, (b[0] - a[0]) / w, (b[1] - a[1]) / w, (e[0] - a[0]) / h, (e[1] - a[1]) / h, a[0], a[1]); x.drawImage(I, sx - l, sy - t, w + l + r, h + t + u, -l, -t, w + l + r, h + t + u); }
+let BM = [1, 0, 0, 1, 0, 0]; const setT = (x, a, b, c, d, e, f) => { const M = BM; x.setTransform(M[0] * a + M[2] * b, M[1] * a + M[3] * b, M[0] * c + M[2] * d, M[1] * c + M[3] * d, M[0] * e + M[2] * f + M[4], M[1] * e + M[3] * f + M[5]); }; // 直接設好整個變換，比一格一格 save、restore 快很多
 // o,b,e：這一格的原點、右上、左下對應到哪裡；p,q,r：要畫的三角形
 function tri(x, I, sx, sy, w, h, o, b, e, p, q, r, P) { const cx = (p[0] + q[0] + r[0]) / 3, cy = (p[1] + q[1] + r[1]) / 3, G1 = v => { const dx = v[0] - cx, dy = v[1] - cy, l = Math.hypot(dx, dy) || 1, k = 1 + 1.3 / l; return [cx + dx * k, cy + dy * k]; }; const A = G1(p), B = G1(q), C = G1(r); x.save(); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.lineTo(C[0], C[1]); x.closePath(); x.clip();
   const g = 1.5, l = Math.min(g, sx - P.a[0]), t = Math.min(g, sy - P.a[1]), R = Math.min(g, P.a[0] + P.a[2] - sx - w), u = Math.min(g, P.a[1] + P.a[3] - sy - h); x.transform((b[0] - o[0]) / w, (b[1] - o[1]) / w, (e[0] - o[0]) / h, (e[1] - o[1]) / h, o[0], o[1]); x.drawImage(I, sx - l, sy - t, w + l + R, h + t + u, -l, -t, w + l + R, h + t + u); x.restore(); }
@@ -107,7 +110,8 @@ G.getPose = (f, sim, tt) => FT[f.key] ? fighterPose(FT[f.key], f, sim, tt) : ori
 G.stepChains = (f, p, v, w) => { if (FT[f.key]) { v.chains = v.chains || {}; v.key = f.key; return; } return orig.stepChains(f, p, v, w); };
 G.drawFighter = (x, f, p, v, o) => FT[f.key] ? FT[f.key].rig.draw(x, p, o && o.alt) : orig.drawFighter(x, f, p, v, o);
 G.drawBones = (x, f, p) => FT[f.key] ? FT[f.key].rig.draw(x, p) : orig.drawBones(x, f, p);
-G.drawHead = (x, key, face, alt) => { const F = FT[key]; if (!F) return orig.drawHead(x, key, face, alt); const R = F.rig; if (!R.img) return; const I = R.img; if (alt && R.alt) R.img = R.alt; x.save(); F.head(x, face, R); x.restore(); R.img = I; };
+const HEAD = {}; // 頭像畫一次存起來，不用每格重畫
+G.drawHead = (x, key, face, alt) => { const F = FT[key]; if (!F) return orig.drawHead(x, key, face, alt); const R = F.rig; if (!R.img) return; const id = key + face + (alt ? 1 : 0); let c = HEAD[id]; if (!c || c.im !== R.img) { c = HEAD[id] = G.mk(400, 400); c.im = R.img; const y = c.getContext('2d'); y.translate(200, 200); y.scale(2, 2); const I = R.img; if (alt && R.alt) R.img = R.alt; F.head(y, face, R); R.img = I; } x.drawImage(c, -100, -100, 200, 200); };
 G.toWorld = function (f, p, q) { if (!FT[f.key]) return orig.toWorld(f, p, q); let x = q[0] * p.sx, y = q[1] * p.sy; if (p.rot) { const c = Math.cos(-p.rot), s = Math.sin(-p.rot), Y = y - 100, X = x * c - Y * s; y = x * s + Y * c + 100; x = X; } return [f.x + f.face * x, f.y + y + (p.dy || 0)]; };
 // 角色之間共用的小算式
 G.gap = (f, sim) => sim && sim.f ? Math.abs(sim.f[0].x - sim.f[1].x) : 200;

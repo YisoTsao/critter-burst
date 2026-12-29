@@ -14,7 +14,7 @@ G.special = (id, su, ac, re, hits, on, o) => Object.assign({ id, kind: 'S', su, 
 // ---------- 對戰 ----------
 class Duel extends G.Sim {
   startRound() { super.startRound(); if (this.o.show) this.show(); }
-  show() { this.phase = 'intro'; this.pt = 0; for (const f of this.f) { if (f.c.intro) this.set(f, 'intro'); f.i && f.c.introWait !== 0 && (f.t = -(f.c.introWait || 0)); } } // 開場動作
+  show() { this.phase = 'intro'; this.pt = 0; this.events = this.events.filter(e => e.type !== 'round'); for (const f of this.f) { if (f.c.intro) this.set(f, 'intro'); f.i && f.c.introWait !== 0 && (f.t = -(f.c.introWait || 0)); } } // 開場動作
   skip() { if (this.phase !== 'intro') return; for (const f of this.f) if (f.st === 'intro') this.set(f, 'idle'); this.pt = 106; }
   step(a, b) { if (this.phase === 'intro') this.pt = this.f.some(f => f.st === 'intro') ? 0 : Math.max(this.pt, 92); super.step(a, b); }
   cmd(f, limb, before) { // 轉的方向加手或腳，對到哪一招
