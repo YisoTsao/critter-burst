@@ -7,7 +7,7 @@ const G = root.G = root.G || {};
 const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const CF = { u: 'https://critter-burst-server.yisoapp.workers.dev' }, SPARE = { u: 'https://critter-burst-server.onrender.com', sleepy: true, mark: 'X' };
 // 平常走 Cloudflare（隨時待命）；它今天的免費額度用完或連不上，開房間就改走備用的 Render（要等它醒）。備用房間的代碼前面多一個 X
-G.HOSTS = LOCAL ? [{ u: 'http://localhost:8787' }] : [{ u: SPARE.u, sleepy: true }]; G.HOSTMAP = { cf: CF, render: SPARE };
+G.HOSTS = LOCAL ? [{ u: 'http://localhost:8787' }] : [CF, SPARE]; G.HOSTMAP = { cf: CF, render: SPARE };
 // claude.ai 的預覽頁不能往外連線，那裡就不顯示連線對戰
 G.netOK = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname);
 const ERR = { none: '找不到這個房間。代碼打錯了，或房間已經關了。如果代碼沒錯，請朋友重新整理網頁再開一間。', full: '這個房間已經有兩個人了。', ver: '你們兩邊的遊戲版本不一樣。兩個人都重新整理網頁，再試一次。', slow: '試太多次了，過幾分鐘再來。', busy: '現在房間滿了，晚一點再開。', old: '這個房間放太久，已經關了。再開一間就好。', restart: '伺服器剛剛重新啟動，房間不見了。再開一間就好。', gone: '房間已經關了。再開一間就好。', wake: '連不上對戰伺服器。看一下網路，再試一次。', limit: '對戰伺服器今天的免費額度用完了。再按一次開房間，會改用備用的伺服器。', moved: '這個房間在另一個分頁打開了。' };
