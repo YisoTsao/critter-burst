@@ -34,6 +34,8 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;border
 .touch #pad{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));max-width:none;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
 .touch #pad button{pointer-events:auto;opacity:.8}
 .touch .bar{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(44%,380px);gap:4px}.touch .grp{gap:4px;flex-wrap:wrap;justify-content:center}.touch .grp>span{display:none}.touch .bar button{min-height:32px;padding:0 9px;font-size:13px;opacity:.86}}
+#opt{display:none}
+@media (orientation:landscape){.touch #opt{display:block;position:fixed;bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:30px;font-size:13px;opacity:.8;z-index:2}.touch .bar{display:none;bottom:42px;background:#2a211ce8;padding:10px;border-radius:10px;width:min(60%,440px)}.touch .bar.open{display:flex}.touch .bar button{min-height:38px;opacity:1}}
 </style>
 </head>
 <body>
@@ -41,6 +43,7 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;border
 <div id="wrap"><canvas id="cv" width="1280" height="720" aria-label="機師在工坊裡對打的畫面"></canvas><img id="ref" src="img/mech-ref.webp" alt="原圖裡的橘髮角色" hidden><div id="load">載入角色圖…</div></div>
 <p id="keys"><kbd>A</kbd> <kbd>D</kbd> 走　<kbd>J</kbd> 輕拳　<kbd>K</kbd> 重拳　往後拉＝擋　<kbd>S</kbd> 蹲　<kbd>W</kbd> 跳</p>
 <div id="pad"><div><button data-k="L" aria-label="往左">◀</button><button data-k="R" aria-label="往右">▶</button><button data-k="D" aria-label="蹲">▼</button></div><div><button class="hit" data-k="A">輕</button><button class="hit" data-k="B">重</button></div></div>
+<button id="opt" aria-expanded="false">選項</button>
 <div class="bar">
   <div class="grp" id="foe"><span>對手</span><button data-v="stand" aria-pressed="true">站著</button><button data-v="punch">一直出輕拳</button><button data-v="cpu">會還手</button></div>
   <div class="grp"><button id="slow" aria-pressed="false">慢動作</button><button id="cmp" aria-pressed="false">對照原圖</button><button id="night" aria-pressed="false">換成夜晚擂台</button><button id="snd" aria-pressed="true">聲音</button></div>

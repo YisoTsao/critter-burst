@@ -16,6 +16,7 @@ const press = (b, v) => b.setAttribute('aria-pressed', v);
 for (const b of document.querySelectorAll('#foe button')) b.onclick = () => { foe = b.dataset.v; for (const o of document.querySelectorAll('#foe button')) press(o, o === b); b.blur(); reset(); };
 $('#slow').onclick = e => { slow = !slow; press(e.target, slow); e.target.blur(); }; $('#cmp').onclick = e => { const r = $('#ref'); r.hidden = !r.hidden; press(e.target, !r.hidden); e.target.blur(); };
 $('#night').onclick = e => { view.stage = view.stage === shop ? night : shop; press(e.target, view.stage === night); e.target.blur(); }; $('#snd').onclick = e => { sound = !sound; au.vol = sound ? .7 : 0; press(e.target, sound); e.target.blur(); };
+$('#opt').onclick = e => { const o = $('.bar').classList.toggle('open'); e.target.setAttribute('aria-expanded', o); };
 function size() { const w = cv.clientWidth * (devicePixelRatio || 1) / 1280, n = Math.max(.5, Math.min(1.75, Math.round(w * 8) / 8)) * qk; if (Math.abs(n - qn) > .05) { qn = n; view.setQ(n); } } addEventListener('resize', size);
 function tick() { sim.step(mask(), foeInput()); if (sound) for (const e of sim.events) au.ev(e, sim); view.tick(sim); sim.events.length = 0; }
 let fps = 0, draw = 0;
