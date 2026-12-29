@@ -76,7 +76,7 @@ function special(f, sim, tt) {
 // 連踢 → 化成花瓣，從四面八方踢 → 落地、轉身、最後一腳 → 靜止 → 花瓣炸開
 const SUP = { dash: 9, at: 14, finish: 124, wait: 94, hits: [[16, 'a', 'hi'], [20, 'b', 'lo'], [24, 'a', 'hi'], [28, 'b', 'hi'], [32, 'a', 'lo'], [37, 'u', 'air'], [47, 'k', 'air'], [54, 'k', 'air'], [61, 'd', 'air'], [68, 'v', 'air'], [75, 'k', 'air'], [82, 'd', 'air'], [89, 'v', 'air'], [124, 'F', 'air']] };
 // 分身踢：[時間, 在對手哪邊(1 前 -1 後), 離多遠, 多高, 身體斜度, 踢的姿勢]
-const RUSH = [[47, -1, 132, 108, -.1, 'k'], [54, 1, 136, 150, .1, 'k'], [61, -1, 92, 235, .85, 'd'], [68, 1, 78, 18, -.1, 'v'], [75, -1, 138, 170, 0, 'k'], [82, 1, 92, 240, .85, 'd'], [89, -1, 78, 20, -.1, 'v']]; SUP.rush = RUSH;
+const RUSH = [[47, -1, 132, 104, -.1, 'k'], [54, 1, 136, 132, .1, 'k'], [61, -1, 92, 196, .85, 'd'], [68, 1, 78, 24, -.1, 'v'], [75, -1, 138, 142, 0, 'k'], [82, 1, 92, 200, .85, 'd'], [89, -1, 78, 26, -.1, 'v']]; SUP.rush = RUSH;
 function superPose(f, sim, tt) {
   const p = f.sup, t = p ? p.t : 0, w = SIN(tt * 2.1);
   if (sim.flash || t < 4) { const u = sim.flash ? 1 - sim.flash.t / sim.flash.len : 1; return keys([[0, GUARD], [.16, CHAM({ py: 0, F: ['f', -30, 100, 70], uN: 150, aN: 120, uF: 30, aF: 60, t1: -.08, hd: .04 }), eo], [1, CHAM({ py: 0, px: -8 + 2 * w, F: ['f', -34, 98, 70], uN: 156, aN: 126, uF: 24, aF: 54, t1: -.1, hd: .06, sl: .2 + .04 * w, sr: -.2 })]], u); }
@@ -174,10 +174,10 @@ const M = {
 };
 M.s1.len = 48; M.s1H.len = 66;
 const place = (s, f, v, t) => { // 分身踢的時候人在哪裡
-  if (f.sup.hit !== 'hit' || t < 44) { f.y = 0; return; } if (t < SUP.wait) { let q = RUSH[0]; for (const e of RUSH) if (t >= e[0] - 3) q = e; f.x = clamp(v.x - f.face * q[1] * q[2], -640, 640); f.y = Math.max(0, v.y + q[3] - 130 + (t - q[0]) * (q[5] === 'd' ? -1.5 : .6)); return; } f.y = Math.max(0, f.y * .72 - 4);
+  if (f.sup.hit !== 'hit' || t < 44) { f.y = 0; return; } if (t < SUP.wait) { v.x += (clamp(v.x, -330, 330) - v.x) * .09; let q = RUSH[0]; for (const e of RUSH) if (t >= e[0] - 3) q = e; f.x = clamp(v.x - f.face * q[1] * q[2], -640, 640); f.y = Math.max(0, v.y + q[3] - 130 + (t - q[0]) * (q[5] === 'd' ? -1.5 : .6)); return; } f.y = Math.max(0, f.y * .72 - 4);
   let x = v.x - f.face * 214; if (Math.abs(x) > 580) { const e = x - Math.sign(x) * 580; x -= e; v.x -= e; } f.x = t < SUP.wait + 3 ? x : f.x + (x - f.x) * .4; if (t > SUP.finish - 2) { const D = v.x - f.face * 172; f.x += (D - f.x) * .6; } };
 const sup = { name: '千羽繚亂', at: SUP.at, dash: SUP.dash, finish: SUP.finish, freeze: 58, whiff: 40, blockEnd: 36, path: [[16, 128], [37, 96]], each: place, show: SUP.hits, box: [-30, 430, 0, 250], len: 168, lock: 164, dmg: 335, ticks: SUP.hits.map(q => q[0]), tw: SUP.hits.map((q, i) => i === SUP.hits.length - 1 ? 7 : i < 6 ? .8 : 1.1), end: 128, endHit: { kx: 18, ky: 10 },
-  cine(s, a, v, t) { const y = t < 37 ? 0 : t < SUP.wait ? 130 + 14 * Math.min(1, (t - 37) / 20) : 112 - (t - SUP.wait) * 1.5; v.y += (y - v.y) * (t < 50 ? .22 : .12); } };
+  cine(s, a, v, t) { const y = t < 37 ? 0 : t < SUP.wait ? 112 + 10 * Math.min(1, (t - 37) / 20) : 106 - (t - SUP.wait) * 1.4; v.y += (y - v.y) * (t < 50 ? .22 : .12); } };
 // 同角色對打：水手服的深藍換成深綠，粉紅換成淺紫
 const tint = img => { const w = img.width, H = img.height, c = G.mk(w, H), x = c.getContext('2d'); x.drawImage(img, 0, 0); const D = x.getImageData(0, 0, w, H), a = D.data; for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2]; if (r - g > 45 && g - b < 22 && r > 90) { a[i] = r * .62 + g * .2; a[i + 1] = g * .9; a[i + 2] = r * .94; } else if (b >= r * .9 && r < 120 && b > 24) { a[i] = r * .5; a[i + 1] = Math.min(255, g * 1.12 + 6); a[i + 2] = b * .82; } } x.putImageData(D, 0, 0); return c; };
 G.addFighter({
