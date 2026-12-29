@@ -45,7 +45,7 @@ function solveSpr(p) {
 }
 function solve(p) {
   if (p.spr) return solveSpr(p);
-  const s = p.s = {}; let py = p.py; const tL = [J.anL[0] + p.kL[0], J.anL[1] + p.kL[1]], tR = [J.anR[0] + p.kR[0], J.anR[1] + p.kR[1]]; let P;
+  p.arm = [p.aL, p.aR]; /* 下面會把 aL、aR 換成腳的位置，角度另外留著給補間用 */ const s = p.s = {}; let py = p.py; const tL = [J.anL[0] + p.kL[0], J.anL[1] + p.kL[1]], tR = [J.anR[0] + p.kR[0], J.anR[1] + p.kR[1]]; let P;
   for (let i = 0; i < 14; i++) { P = rotAt(p.pr, J.pelvis, [J.pelvis[0] + p.px, J.pelvis[1] + py]); if (!p.ground) break; const a = dist(ap(P, J.hipL), tL) - (LEN.l1 + LEN.l2) * .998, b = dist(ap(P, J.hipR), tR) - (LEN.r1 + LEN.r2) * .998, o = Math.max(a, b); if (o <= 0) break; py += o + .5; }
   s.P = P; const hL = ap(P, J.hipL), hR = ap(P, J.hipR), L = leg(hL, tL, LEN.l1, LEN.l2, 1), R = leg(hR, tR, LEN.r1, LEN.r2, 1); s.L = L; s.R = R;
   s.legL = { m: P, a: [L.th - TH.l1 - p.pr, L.sh - TH.l2 - (L.th - TH.l1)] }; s.legR = { m: P, a: [R.th - TH.r1 - p.pr, R.sh - TH.r2 - (R.th - TH.r1)] };
@@ -92,7 +92,7 @@ R.draw = function (x, p, alt) { // 遊戲座標，y 往上
 };
 R.crop = (x, n) => { const a = PT[n].a; x.drawImage(R.img, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); }; // 直接貼出一張圖，特寫用
 // 兩格之間補中間的樣子，給更新率不是 60 的螢幕和慢動作用
-R.tween = (a, b, t) => { if (a.spr !== b.spr || a.flip !== b.flip) return t < .5 ? a : b; const r = mix(a, b, t); if (r === a || r === b) return r; r.face = b.face; r.fistL = b.fistL; r.fistR = b.fistR; r.ground = b.ground; r.flip = b.flip; return solve(r); };
+R.tween = (a, b, t) => { if (a.spr !== b.spr || a.flip !== b.flip) return t < .5 ? a : b; const raw = p => p.arm ? Object.assign({}, p, { aL: p.arm[0], aR: p.arm[1] }) : p; if (t <= 0) return a; if (t >= 1) return b; const r = mix(raw(a), raw(b), t); r.face = b.face; r.fistL = b.fistL; r.fistR = b.fistR; r.ground = b.ground; r.flip = b.flip; return solve(r); };
 return Object.assign(R, { REST, RA, pose, mix, add, keys, S, walk, solve, part });
 };
 // ---------- 角色登記 ----------
