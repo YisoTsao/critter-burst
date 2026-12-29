@@ -189,7 +189,7 @@ function netLine() { // 選角和結束畫面底下那一行
   const rule = scr === 'pick' && p ? (me && me.touch || p.touch ? '有人用手機，這場招式都要用轉的。' : '兩邊都用鍵盤或手把，可以用一鍵特殊技。') : ''; e.innerHTML = `${p && p.on ? pct(q) + (q.ms ? `<small>${q.ms} 毫秒</small> ` : '') : ''}<b>${t}</b> ${rule}${p ? '' : '<button class="lnk" data-sh>再傳一次連結</button>'}`; const b = e.querySelector('[data-sh]'); if (b) b.onclick = () => { au.ui('ok'); netRoom(); };
 }
 function onNet(t, m) {
-  if (t === 'status') { if (mode === 'net' && net.roll) return; if (m === 'connect') netWait('連線中', '正在找對戰伺服器…'); else if (m === 'wake') netWait('叫醒伺服器', '一陣子沒人玩，它睡著了。大約等一分鐘，之後就很快。'); else netLine(); }
+  if (t === 'status') { if (mode === 'net' && net.roll) return; if (m === 'connect') netWait('連線中', '正在找對戰伺服器…'); else if (m === 'wake') netWait('叫醒伺服器', '一陣子沒人玩，它睡著了。通常等十幾秒，最久一分鐘，之後就很快。'); else netLine(); }
   else if (t === 'room') { store.set('net', 1); try { history.replaceState(null, '', location.pathname); } catch (e) {} nover = null; if (m.back && net.roll) return; if (scr === 'net' && !m.back && m.me === 0) netRoom(); }
   else if (t === 'state') { const rk = !net.peer + net.st.wins.join(); if (scr === 'result' && mode === 'net' && rk !== resK) netResult(); const p = net.peer; if (!net.peer && scr === 'pick' && pk && pk.m === 'net') netRoom(); else if (scr === 'net' && m.phase === 'lobby') { if (p) { au.ui('ok'); pick('net'); } else netRoom(); } else netLine(); }
   else if (t === 'go') netStart(m);
