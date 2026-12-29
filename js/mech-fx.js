@@ -55,7 +55,7 @@ V.event = function (e, sim) {
     if (p > 1) this.heavy(q[0], q[1], p, d * (id === 's2' || id === 'cB' ? 1 : -1), { imp: last || id === 'A3' && e.counter ? 5 : 0, i: at.i }); if (id === 's1' && last) { const b = limb(this, at, 'vR'); this.jet(b[0], b[1], d > 0 ? PI : 0, 150, 30, 14, true); this.steam(b[0] - d * 24, b[1], d > 0 ? PI : 0, 7, 17, 22, { back: 1 }); } return;
   }
   if (f && f.key === 'mech') switch (e.type) {
-    case 'cast': this.msg({ txt: f.c.moves[e.id].name, x: f.x, y: Math.min(330, f.y + 292), col: '#ffe9c0', life: 48, s: 34 }); this.steam(f.x - f.face * 20, f.y + 16, PI / 2, 4, 5, 15, { spread: 1.4, back: 1 }); return;
+    case 'cast': this.msg({ txt: f.c.moves[e.id].name, x: f.x - f.face * 175, y: 205, col: '#ffe9c0', life: 48, s: 34 }); this.steam(f.x - f.face * 20, f.y + 16, PI / 2, 4, 5, 15, { spread: 1.4, back: 1 }); return;
     case 'super': this.shake(9); this.punch = .05; this.steam(f.x, 20, PI / 2, 12, 12, 26, { spread: 1.5, back: 1, life: 40 }); return;
     case 'supergo': this.shake(10); this.crack(f.x, 1.3); this.steam(f.x - f.face * 10, 24, f.face > 0 ? PI : 0, 14, 22, 30, { spread: .6 }); return;
     case 'grab': fx.add({ k: 'star', x: e.x, y: e.y, r: 60, life: 10 }); this.shake(4); return;

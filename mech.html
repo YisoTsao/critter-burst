@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:100%}
 #moves{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px}#moves button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 14px;background:#7a3a18;border-color:#b8622c}#moves button:hover{background:#93471d}#moves small{font:500 13px/1 inherit;font-family:inherit;color:#f6d5b4;white-space:nowrap}#moves .x{background:#c9481a;border-color:#f08a4a}
 .bar{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;max-width:1100px}
 .grp{display:flex;gap:6px;align-items:center}.grp>span{color:#cdbba8;font-size:14px;margin-right:2px}
-button{font:700 15px/1 inherit;font-family:inherit;min-height:40px;padding:0 14px;color:#f3e9dd;background:#463830;border:1px solid #6a574a;border-radius:8px;cursor:pointer}
+button{font:700 15px/1 inherit;font-family:inherit;min-height:40px;padding:0 14px;color:#f3e9dd;background:#463830;border:1px solid #6a574a;border-radius:8px;cursor:pointer;white-space:nowrap}
 button:hover{background:#574639}button:focus-visible{outline:3px solid #ffc27a;outline-offset:2px}
 button[aria-pressed=true]{background:#f0b56c;color:var(--ink);border-color:#f0b56c}
 kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;border:1px solid #6a574a;border-radius:6px;background:#3a2e27;font:700 14px/1.5 inherit;font-family:inherit}
@@ -28,7 +28,7 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;border
 #pad div{display:flex;gap:10px}#pad button{width:62px;height:62px;padding:0;border-radius:50%;font-size:20px;touch-action:none}#pad .hit{background:var(--rust);border-color:#d97a3d}
 #pad button.dn{filter:brightness(1.4)}
 .touch #pad{display:flex}.touch #keys{display:none}
-.touch .bar{gap:8px 10px}.touch #moves small{display:none}.touch #moves button{min-height:44px;padding:0 13px}
+.touch .bar{gap:8px 10px}.touch .grp{flex-wrap:wrap;justify-content:center}.touch #moves small{display:none}.touch #moves button{min-height:44px;padding:0 13px}
 @media (orientation:landscape){.touch body,.touch{overflow:hidden}
 .touch body{padding:6px;gap:0;position:relative;height:100dvh;justify-content:center}
 .touch #wrap{width:min(100%,calc((100dvh - 12px)*16/9));min-width:0}
