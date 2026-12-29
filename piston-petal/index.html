@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- 名字還是暫時的。改名時改這裡的 title 和 og:title，再改 package.json -->
+<title>Piston Petal</title>
+<meta name="description" content="機師和小羽的 2D 格鬥遊戲。四個拳腳鍵、用轉的必殺技，還有滿畫面的大招。">
+<meta property="og:title" content="Piston Petal">
+<meta property="og:description" content="機師和小羽的 2D 格鬥遊戲。四個拳腳鍵、用轉的必殺技，還有滿畫面的大招。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b211b'/%3E%3Ccircle cx='13' cy='18' r='8' fill='%23d9772f'/%3E%3Ccircle cx='13' cy='18' r='3' fill='%232b211b'/%3E%3Cpath d='M18 12c0-5 4-8 9-8 0 6-3 10-9 8z' fill='%23ffc4d6'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{--ink:#2b211b;--paper:#d8ccc0;--line:#8f7a62;--dark:#3a2d25;--rust:#a94f1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#2a211c;color:#f3e9dd;font:500 16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#wrap{position:relative;width:min(100%,calc((100dvh - 196px)*16/9),1500px);min-width:min(100%,520px);aspect-ratio:16/9;background:#b9ab9d;border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-weight:700}
+#moves{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px}#moves button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 14px;background:#7a3a18;border-color:#b8622c}#moves button:hover{background:#93471d}#moves small{display:flex;align-items:center;font:500 13px/1 inherit;font-family:inherit;color:#f6d5b4;white-space:nowrap}#moves .x{background:#c9481a;border-color:#f08a4a}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;max-width:1100px}
+.grp{display:flex;gap:6px;align-items:center}.grp>span{color:#cdbba8;font-size:14px;margin-right:2px}
+button{font:700 15px/1 inherit;font-family:inherit;min-height:40px;padding:0 14px;color:#f3e9dd;background:#463830;border:1px solid #6a574a;border-radius:8px;cursor:pointer;white-space:nowrap}
+button:hover{background:#574639}button:focus-visible{outline:3px solid #ffc27a;outline-offset:2px}
+button[aria-pressed=true]{background:#f0b56c;color:var(--ink);border-color:#f0b56c}
+kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;border:1px solid #6a574a;border-radius:6px;background:#3a2e27;font:700 14px/1.5 inherit;font-family:inherit}
+#keys{margin:0;color:#dccdbd;font-size:15px;text-align:center}
+#pad{display:none;width:100%;max-width:760px;justify-content:space-between;gap:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+#hits{display:grid;grid-template-columns:repeat(2,64px);gap:10px 12px}#pad button{width:64px;height:64px;padding:0;border-radius:50%;font-size:17px;touch-action:none;background:var(--rust);border-color:#d97a3d}#pad .lt{background:#6b4a34;border-color:#a37a58}
+#stick{position:relative;width:138px;height:138px;border-radius:50%;background:#46383099;border:2px solid #6a574a;touch-action:none}#nub{position:absolute;inset:39px;border-radius:50%;background:#f0b56c;border:3px solid var(--ink);pointer-events:none}
+#moves .y{background:#41575a;border-color:#6f8f92}#moves small kbd{margin-left:7px;min-width:20px;padding:0 5px;font-size:12px}
+details{max-width:820px;width:100%;color:#dccdbd;font-size:15px}summary{cursor:pointer;font-weight:700;color:#f3e9dd;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px}summary::after{content:"＋"}details[open] summary::after{content:"－"}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:4px 0 10px}th,td{border-bottom:1px solid #54443a;padding:6px 10px;text-align:left;font-weight:500}th{color:#f0b56c;font-weight:700;white-space:nowrap}ul{margin:0;padding-left:20px}li b{color:#f3e9dd}
+[hidden]{display:none!important}
+#pad button.dn{filter:brightness(1.4)}
+.touch #pad{display:flex}.touch #keys{display:none}
+.touch .bar{gap:8px 10px}.touch .grp{flex-wrap:wrap;justify-content:center}.touch #moves small{display:none!important}.touch #moves button{min-height:44px;padding:0 13px}
+@media (orientation:landscape){.touch body,.touch{overflow:hidden}
+.touch body{padding:6px;gap:0;position:relative;height:100dvh;justify-content:center}
+.touch #wrap{width:min(100%,calc((100dvh - 12px)*16/9));min-width:0}
+.touch #pad{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));max-width:none;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;align-items:flex-end}
+.touch #pad button,.touch #stick{pointer-events:auto;opacity:.8}.touch details{display:none}
+.touch #moves{position:fixed;z-index:2;right:max(10px,env(safe-area-inset-right));top:58px;width:196px;gap:6px;justify-content:flex-end}.touch #moves button{min-height:38px;padding:0 9px;font-size:13px;opacity:.86}
+.touch .bar{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(44%,380px);gap:4px}.touch .grp{gap:4px;flex-wrap:wrap;justify-content:center}.touch .grp>span{display:none}.touch .bar button{min-height:32px;padding:0 9px;font-size:13px;opacity:.86}}
+#opt{display:none}
+@media (orientation:landscape){.touch #moves .y{display:none}}
+@media (orientation:landscape){.touch #opt{display:block;position:fixed;bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:30px;font-size:13px;opacity:.8;z-index:2}.touch .bar{display:none;bottom:42px;background:#2a211ce8;padding:10px;border-radius:10px;width:min(60%,440px)}.touch .bar.open{display:flex}.touch .bar button{min-height:38px;opacity:1}}
+</style>
+</head>
+<body>
+<script>if(matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]touch/.test(location.search))document.documentElement.classList.add('touch')</script>
+<div id="wrap"><canvas id="cv" width="1280" height="720" aria-label="兩個角色在工坊裡對打的畫面"></canvas><div id="load">載入角色圖…</div></div>
+<div id="moves"></div>
+<p id="keys"><kbd>J</kbd> 輕手　<kbd>K</kbd> 輕腳　<kbd>U</kbd> 重手　<kbd>I</kbd> 重腳　　<kbd>A</kbd> <kbd>D</kbd> 走　<kbd>S</kbd> 蹲　<kbd>W</kbd> 跳　往後拉＝擋　<kbd>J</kbd>＋<kbd>K</kbd> 摔</p>
+<div id="pad"><div id="stick" aria-label="搖桿"><div id="nub"></div></div><div id="hits"><button data-k="HP">重手</button><button data-k="HK">重腳</button><button class="lt" data-k="LP">輕手</button><button class="lt" data-k="LK">輕腳</button></div></div>
+<button id="opt" aria-expanded="false">選項</button>
+<div class="bar">
+  <div class="grp" id="who"><span>你用</span></div><div class="grp" id="who2"><span>對手用</span></div>
+  <div class="grp" id="foe"><span>對手</span><button data-v="cpu" aria-pressed="true">會還手</button><button data-v="stand" aria-pressed="false">站著</button><button data-v="punch" aria-pressed="false" class="lab" hidden>一直出輕拳</button></div>
+  <div class="grp"><button id="slow" class="lab" aria-pressed="false" hidden>慢動作</button><button id="calm" aria-pressed="false">少閃光</button><button id="night" class="lab" aria-pressed="false" hidden>換成夜晚擂台</button><button id="snd" aria-pressed="true">聲音</button></div>
+</div>
+<details><summary>招式表</summary><div class="scroll"><table id="tbl"></table></div><p>輕的最多連三下，接一下重的，再接必殺，最後接大招。必殺用輕的鍵出得快，用重的鍵更華麗、更痛。上面的招式鈕按第二次會換成重的版本。</p><ul id="notes"></ul></details>
+<script src="js/sim.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/duel/rules.js"></script>
+<script src="js/duel/core.js"></script>
+<script src="js/duel/shop.js"></script>
+<script src="js/duel/fx.js"></script>
+<script src="js/fighters/list.js"></script>
+<script>for(const f of FIGHTER_FILES)document.write('<script src="js/fighters/'+f+'.js"><\/script>')</script>
+<script src="js/duel/page.js"></script>
+</body>
+</html>

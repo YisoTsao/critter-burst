@@ -1,3 +1,20 @@
+# 這個 repo 放兩款遊戲
+
+| | 爆燈擂台 Critter Burst | 精緻角色版（暫名 Piston Petal） |
+|---|---|---|
+| 檔案 | 最外層：`index.html`、`style.css`、`js/`，連線用 `worker/`、`server/` | 全部在 [`piston-petal/`](piston-petal/README.md) |
+| Vercel 專案 | critter-burst | piston-petal |
+| 網址 | https://critter-burst.vercel.app | https://piston-petal.vercel.app |
+| 測試 | 最外層 `npm test` | 在 `piston-petal/` 裡 `npm test` |
+
+- 兩邊不共用任何檔案。`piston-petal/js/` 裡的 sim.js、view.js 這些是複製過去的，改哪一份就只影響哪一款；想兩邊都改，要各改一次。
+- 推到 main 會自動上線，而且只部署有改到的那一款。每次部署前 Vercel 會跑該款自己的 `ignore.sh`，檔案沒變就跳過（部署清單上會顯示 Canceled，是正常的）。新分支第一次推的時候，兩款都會各做一份預覽。
+- 以後各自上架時，各自打包：爆燈擂台在最外層跑 `sh build.sh`，精緻角色版在 `piston-petal/` 裡跑 `sh build.sh`，再把各自的 `dist/` 壓成 zip。
+
+以下是爆燈擂台的說明。
+
+---
+
 # Critter Burst（爆燈擂台）
 
 五隻動物、五種元素的 2D 格鬥遊戲。橘貓用火、月兔用光、黑熊用氣、黑狐用閃、公雞用電。純 Canvas 2D，不用任何遊戲引擎或圖檔，角色、特效和聲音都是程式畫的。
@@ -51,11 +68,11 @@
 - `js/net.js` 房間、斷線接回、三條路怎麼挑
 - `worker/` 房間伺服器（Cloudflare）：發代碼、配對、轉送。只暫存房間的座位和比數，房間關了就刪
 - `server/` 備用伺服器（Render）：做同樣的事，兼當快車道
-- `vercel.json`、`build.sh` 網站怎麼上線：只放 index.html、style.css、js/ 和一頁連線測試
+- `vercel.json`、`build.sh` 網站怎麼上線：只放 index.html、style.css、js/ 和一頁連線測試；`ignore.sh` 這些檔案沒改就不重新部署
 
 ## 連線是怎麼做的
 
-- **網站**：Vercel 專案 critter-burst，推到 main 就自動上線。
+- **網站**：Vercel 專案 critter-burst，推到 main 就自動上線（只改到另一款時會跳過）。
 - **房間伺服器**：Cloudflare Workers 免費方案，每個房間一個 Durable Object，網址 critter-burst-server.yisoapp.workers.dev。不會睡著；沒人說話時房間會休眠但不斷線。改了 worker/index.js 要自己部署：`cd worker && npx wrangler deploy`（不會跟著 push 自動更新）。
 - **備用伺服器**：Render 免費方案，新加坡，服務名稱 critter-burst-server，server/ 有改動才會重新部署。15 分鐘沒人用會睡著；每個月 750 小時和同帳號其他免費服務共用，所以只在需要時叫醒。
 - **三條路，自動挑最快的**：
