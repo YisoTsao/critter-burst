@@ -41,7 +41,7 @@ V.hud = function (sim, ui) {
   }
   // 時間：指針跟著走
   { const T = Math.ceil(sim.time / 60), hot = T <= 10, k = sim.time / 60 / sim.o.time; x.save(); x.translate(640, 58); x.fillStyle = hot ? 'rgba(224,58,36,.5)' : 'rgba(232,140,60,.36)'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 31, -PI / 2, -PI / 2 + TAU * k); x.fill(); const s = hot && sim.phase === 'fight' ? 1 + .12 * (1 - (sim.time % 60) / 60) : 1; x.scale(s, s); this.txt(String(T), 0, 2, T > 99 ? 28 : 36, hot ? '#c42a18' : INK, 'center', { sc: '#fff6df', sw: 6 }); x.restore(); }
-  for (const m of this.msgs) { const a = m.t > m.life - 12 ? (m.life - m.t) / 12 : 1, pz = 1 + .7 * Math.max(0, 1 - m.t / 6); let X, Y; if (m.hud != null) { X = m.hud ? W - 256 : 256; Y = 142; } else { [X, Y] = this.scr(m.x, m.y); Y -= m.t * .5; const w = 150; X = clamp(X, w, W - w); Y = Math.max(Y, 168); } x.globalAlpha = a; x.save(); x.translate(X, Y); x.scale(pz, pz); this.txt(m.txt, 0, 0, m.s || 36, m.col, 'center'); x.restore(); } x.globalAlpha = 1;
+  for (const m of this.msgs) { const a = m.t > m.life - 12 ? (m.life - m.t) / 12 : 1, pz = 1 + .7 * Math.max(0, 1 - m.t / 6); let X, Y; if (m.nm != null) { X = m.nm ? W - 62 : 62; Y = 164; } else if (m.hud != null) { X = m.hud ? W - 256 : 256; Y = 142; } else { [X, Y] = this.scr(m.x, m.y); Y -= m.t * .5; const w = 150; X = clamp(X, w, W - w); Y = Math.max(Y, 168); } x.globalAlpha = a; x.save(); x.translate(X, Y); x.scale(pz, pz); this.txt(m.txt, 0, 0, m.s || 36, m.col, m.nm == null ? 'center' : m.nm ? 'right' : 'left'); x.restore(); } x.globalAlpha = 1;
   if (this.banner && this.banner.t >= 0) this.big(this.banner);
 };
 // 大字：第幾回合、開打、K.O.

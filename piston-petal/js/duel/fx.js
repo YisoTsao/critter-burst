@@ -50,7 +50,7 @@ V.event = function (e, sim) {
     if (p > 1) this.heavy(q[0], q[1], p, d * (h.up ? 1 : -1), { imp: h.last || p > 1 && e.counter ? 5 : 0, i: at.i }); if (Y.hit) Y.hit(this, at, { id, h, q, d, p, e, sim }); return;
   }
   if (X) switch (e.type) {
-    case 'cast': this.msg({ txt: G.tr(f.c.moves[e.id].name) + (e.hv ? G.tr('・重') : ''), x: f.x - f.face * 175, y: 205, col: pal(f).text, life: 48, s: 34 }); if (X.cast) X.cast(this, f, e); return;
+    case 'cast': this.msg({ txt: G.tr(f.c.moves[e.id].name) + (e.hv ? G.tr('・重') : ''), nm: f.i, col: pal(f).text, life: 48, s: 31 }); if (X.cast) X.cast(this, f, e); return;
     case 'super': this.shake(9); this.punch = .05; if (X.super) X.super(this, f); return;
     case 'supergo': this.shake(10); this.crack(f.x, 1.3); if (X.supergo) X.supergo(this, f); return;
     case 'grab': fx.add({ k: 'star', x: e.x, y: e.y, r: 60, life: 10 }); this.shake(4); return;
