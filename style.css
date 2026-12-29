@@ -135,7 +135,7 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 .touch .title{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(90deg,rgba(12,5,24,.8),rgba(12,5,24,.42) 46%,rgba(12,5,24,.88))}
 .touch h1{font-size:min(9.4cqw,calc(var(--h)*.23))}
 .touch .sub{font-size:14px;max-width:19em}
-.touch .menu{max-width:none;width:23em;gap:7px}
+.touch .menu{max-width:none;width:min(23em,51cqw);gap:7px}
 .touch .menu button,.touch .go{min-height:42px;font-size:17px}
 .touch .menu button small{font-size:12px}
 .touch .lnk{min-height:34px;padding:0 1em;display:inline-flex;align-items:center}

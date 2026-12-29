@@ -17,7 +17,8 @@ class Preview {
     }
     s.step(this.i ? 0 : inp, this.i ? inp : 0); if (s.phase === 'intro') s.pt = 1; v.tick(s); s.events.length = 0; v.cam.gy = GY; const c = v.cam; if (!s.superOn) { c.z = Math.min(c.z, 1.2); }
   }
-  draw() { if (this.sim && this.view.pose) this.view.draw(this.sim, { hud: false, scene: this.el, gy: GY }); }
+  // 介紹牌在旁邊，畫的時候把兩個人往另一邊移一點
+  draw() { const c = this.view.cam, x = c.x; if (!this.sim || !this.view.pose) return; c.x += this.i ? 170 : -70; this.view.draw(this.sim, { hud: false, scene: this.el, gy: GY }); c.x = x; }
 }
 G.Preview = Preview;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

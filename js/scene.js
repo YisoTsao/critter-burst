@@ -69,8 +69,14 @@ const SC = {
         lay(102, x => { x.fillStyle = '#04181c'; for (let i = 0; i < 40; i++) { const X = rr(0, WW), Y = rr(-20, 60); x.beginPath(); x.ellipse(X, Y, rr(50, 120), rr(24, 52), 0, 0, 7); x.fill(); } x.strokeStyle = '#0a2c28'; for (let i = 0; i < 22; i++) { const X = rr(0, WW), l = rr(90, 300); x.lineWidth = rr(3, 7); x.beginPath(); x.moveTo(X, 0); x.quadraticCurveTo(X + rr(-30, 30), l * .6, X + rr(-16, 16), l); x.stroke(); disc(x, X, l, rr(4, 7), '#b8ff5a'); } mu(x, 250, 660, 1.35, '#ff7ad8', '#8e2a94', '#ff5ad0'); mu(x, 1370, 670, 1.55, '#c8ff4a', '#3f8e2a', '#b8ff3a'); mu(x, 90, 650, .8, '#5affd8', '#1c7a8e', '#3affd0'); mu(x, 1180, 650, .7, '#ffb24a', '#a8501c', '#ff9a3a'); x.fillStyle = '#041a18'; x.beginPath(); x.moveTo(0, H); for (let X = 0; X <= WW; X += 20) x.lineTo(X, 640 + Math.sin(X * .02) * 9 + rr(-9, 7)); x.lineTo(WW, H); x.fill(); })]; },
     draw(x, a, t, L, cam) { L(0, .06); x.globalAlpha = a; for (let i = 0; i < 5; i++) { x.fillStyle = `rgba(120,255,190,${.05 + .02 * i})`; x.beginPath(); x.ellipse(((i * 330 + t * (.5 + i * .15)) % 1700) - 200, 560 + i * 18, 330, 34, 0, 0, 7); x.fill(); } L(1, .24); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 46; i++) { const X = (i * 131 + Math.sin(t * .017 + i * 1.7) * 60) % 1300, Y = 660 - ((t * (.4 + i % 5 * .14) + i * 47) % 660), b = .5 + .5 * Math.sin(t * .08 + i * 2); G.blob(x, X, Y, 9 + i % 4 * 5, ['#b8ff5a', '#5affd8', '#ff8ae0'][i % 3], a * b); } x.globalCompositeOperation = 'source-over'; } }
 };
-const cache = {};
-const get = el => cache[el] || (cache[el] = SC[el].make());
+// 一個背景大約 10MB，手機裝不下十個，所以只留最近用過的四個
+const cache = new Map(), KEEP = 4;
+const get = el => {
+  let m = cache.get(el); if (m) { if (cache.size > 1) { cache.delete(el); cache.set(el, m); } return m; }
+  cache.set(el, m = SC[el].make());
+  if (cache.size > KEEP) { const [k, old] = cache.entries().next().value; cache.delete(k); for (const c of old) if (c && 'width' in c) c.width = c.height = 1; }
+  return m;
+};
 G.sceneWarm = el => { get(el); };
 // x：主畫面（座標 1280x720）。a 濃度、t 時間、cam 鏡頭左右、s 大招狀態（可省）
 G.scene = (x, el, a, t, cam, s) => {
