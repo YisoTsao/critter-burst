@@ -39,6 +39,6 @@ function loop(now) {
 }
 addEventListener('visibilitychange', () => { last = 0; ft = []; });
 if (window.MECH_REF) $('#ref').src = window.MECH_REF;
-const im = new Image(); im.onload = () => { G.mechImg = im; try { G.mechAlt = G.mechTint(im); } catch (e) {} size(); reset(); ready = true; $('#load').remove(); window.mechTest = { sim: () => sim, view, stat: () => ({ fps, draw, qn }) }; }; im.onerror = () => { $('#load').textContent = '角色圖載入失敗，請重新整理'; }; im.src = window.MECH_IMG || 'img/mech.webp';
+const im = new Image(); im.onload = () => { G.mechImg = im; try { G.mechAlt = G.mechTint(im); } catch (e) {} size(); reset(); try { view.warm(); } catch (e) {} ready = true; $('#load').remove(); window.mechTest = { sim: () => sim, view, stat: () => ({ fps, draw, qn }) }; }; im.onerror = () => { $('#load').textContent = '角色圖載入失敗，請重新整理'; }; im.src = window.MECH_IMG || 'img/mech.webp';
 requestAnimationFrame(loop);
 })();
