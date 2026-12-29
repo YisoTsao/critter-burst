@@ -4,12 +4,12 @@ const G = window.G, B = G.B4, FT = G.FT, $ = s => document.querySelector(s), $$ 
 const view = new G.View(cv, { q: 1, flash: .6, zmax: 1.75 }), night = view.stage, shop = new G.Shop(); view.stage = shop; const au = new G.Audio(); au.vol = .7; au.mvol = 0; let sound = true;
 const have = k => FT[k], pick = [have(q.get('p1')) ? q.get('p1') : G.FTLIST[0], have(q.get('p2')) ? q.get('p2') : G.FTLIST[1] || G.FTLIST[0]];
 let sim, ai = null, foe = 'stand', slow = false, acc = 0, last = 0, qk = 1, qn = 0, ft = [], cd = 0, ready = false, demo = null, autoShow = 0;
-function reset(show) { sim = new G.Duel(pick[0], pick[1], { training: true, infMeter: true, meter: 100, show: !!show, seed: Date.now() & 0xffffff }); sim.f[0].loose = touch; demo = null; const gap = show ? 150 : 90; sim.f[0].x = -gap; sim.f[1].x = gap; view.reset(); ai = foe === 'cpu' ? new G.DuelAI(sim, 1, 1) : null; cd = 40; }
+function reset(show) { sim = new G.Duel(pick[0], pick[1], { training: true, infMeter: true, meter: 100, show: !!show, seed: Date.now() & 0xffffff }); sim.f[0].loose = touch; demo = null; const gap = show ? 165 : 118; sim.f[0].x = -gap; sim.f[1].x = gap; view.reset(); ai = foe === 'cpu' ? new G.DuelAI(sim, 1, 1) : null; cd = 40; }
 const wake = () => { if (sound) au.resume(); };
 // ---------- 招式表和按鈕 ----------
 const AR = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→' }, seq = m => [...m].map(c => AR[c]).join('');
 function buildMoves() { const F = FT[pick[0]], box = $('#moves'); box.textContent = ''; F.list.concat([{ id: 'T', name: F.throwName || '過肩摔', want: 140 }, { id: 'show', name: '開場動作' }]).forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; if (m.sup) b.className = 'x'; if (m.id === 'show') b.className = 'y'; const s = document.createElement('small'), k = document.createElement('kbd'); k.textContent = i + 1; b.append(m.name); s.textContent = m.id === 'T' ? '貼近按 輕手＋輕腳' : m.id === 'show' ? '出場擺架勢' : (m.air ? '跳起來 ' : '') + seq(m.m) + '＋' + m.b; s.append(k); b.append(s); if (m.note) b.title = m.note; b.onclick = e => { wake(); play(m, e.shiftKey); b.blur(); }; box.append(b); });
-  const T = $('#tbl'); T.textContent = ''; const rows = F.normals || [['站著', '輕拳', '前踢', '直拳', '側踢'], ['蹲著', '蹲拳', '踢腳尖', '上勾拳，能把人打上天', '大掃腿，會倒地'], ['跳起來', '輕拳', '飛膝', '雙拳下砸', '斜踢']], head = ['', '輕手', '輕腳', '重手', '重腳']; for (const [i, r] of [head, ...rows].entries()) { const tr = T.insertRow(); r.forEach((c, j) => { const e = document.createElement(i && j ? 'td' : 'th'); e.textContent = c; tr.append(e); }); }
+  const T = $('#tbl'); T.textContent = ''; const rows = F.normals || [['站著', '輕拳', '低踢', '直拳', '側踢'], ['蹲著', '蹲拳', '踢腳尖', '上勾拳，能把人打上天', '大掃腿，會倒地'], ['跳起來', '輕拳', '飛膝', '雙拳下砸', '斜踢']], head = ['', '輕手', '輕腳', '重手', '重腳']; for (const [i, r] of [head, ...rows].entries()) { const tr = T.insertRow(); r.forEach((c, j) => { const e = document.createElement(i && j ? 'td' : 'th'); e.textContent = c; tr.append(e); }); }
   const N = $('#notes'); N.textContent = ''; for (const m of F.list) if (m.note) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = m.name; li.append(b, ' ' + (m.air ? '跳起來 ' : '') + seq(m.m) + '＋' + m.b + '。' + m.note); N.append(li); } }
 function play(m, hv) { if (m.id === 'show') { reset(true); return; } if (sim.phase === 'intro') sim.skip(); m.n = (m.n || 0) + 1; demo = { m, hv: hv || m.n % 2 === 0, t: 0 }; } // 同一個按鈕按第二次出重的版本
 // 按招式鈕：自己走到適合的距離再出招
@@ -39,11 +39,11 @@ $('#opt').onclick = e => { const o = $('.bar').classList.toggle('open'); e.targe
 function size() { const w = cv.clientWidth * (devicePixelRatio || 1) / 1280, n = Math.max(.5, Math.min(1.75, Math.round(w * 8) / 8)) * qk; if (Math.abs(n - qn) > .05) { qn = n; view.setQ(n); } } addEventListener('resize', size);
 // ---------- 迴圈 ----------
 function tick() { const m = mask(); if (m) { demo = null; if (sim.phase === 'intro' && m & (B.LP | B.LK | B.HP | B.HK)) sim.skip(); } const a = demo ? runDemo() : m; sim.step(a, foeInput()); if (sound) for (const e of sim.events) au.ev(e, sim); view.tick(sim); sim.events.length = 0; }
-let fps = 0, draw = 0;
+let fps = 0, draw = 0, slowN = 0;
 function loop(now) {
   requestAnimationFrame(loop); if (!ready) return; const dt = last ? Math.min(100, now - last) : 16; last = now; acc += dt * (slow ? .22 : 1) * (view.slow > 0 ? .34 : 1); let n = 0; while (acc >= 1000 / 60 && n < 5) { acc -= 1000 / 60; tick(); n++; } if (n === 5) acc = 0;
   const t0 = performance.now(); if (view.pose) view.draw(sim, { nolamp: 1, tag: ['你', '對手'] }); draw = draw * .95 + (performance.now() - t0) * .05; fps = fps * .95 + 1000 / dt * .05; if (debug) { const x = view.x; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.font = '24px monospace'; x.fillText(`${fps.toFixed(0)}fps draw ${draw.toFixed(1)}ms q${qn}`, 20, cv.height - 20); }
-  ft.push(dt); if (ft.length >= 90) { const m = ft.slice().sort((a, b) => a - b)[60]; ft = []; if (m > 21 && qk > .55 && !document.hidden) { qk *= .8; size(); } }
+  if (now > 4000) ft.push(dt); if (ft.length >= 90) { const m = ft.slice().sort((a, b) => a - b)[60]; ft = []; slowN = m > 23 && !document.hidden ? slowN + 1 : 0; if (slowN >= 2 && qk > (m > 32 ? .5 : .75)) { qk *= .86; slowN = 0; size(); } /* 連續慢了三秒才降畫質 */ }
 }
 addEventListener('visibilitychange', () => { last = 0; ft = []; });
 const load = (pack, src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = (window.ART || {})[pack] || src; });

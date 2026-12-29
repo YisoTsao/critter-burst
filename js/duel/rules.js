@@ -14,7 +14,7 @@ G.special = (id, su, ac, re, hits, on, o) => Object.assign({ id, kind: 'S', su, 
 // ---------- 對戰 ----------
 class Duel extends G.Sim {
   startRound() { super.startRound(); if (this.o.show) this.show(); }
-  show() { this.phase = 'intro'; this.pt = 0; for (const f of this.f) { if (f.c.intro) this.set(f, 'intro'); f.i && f.c.introWait !== 0 && (f.t = -(f.c.introWait || 0)); } } // 開場動作
+  show() { this.phase = 'intro'; this.pt = 0; this.events = this.events.filter(e => e.type !== 'round'); for (const f of this.f) { if (f.c.intro) this.set(f, 'intro'); f.i && f.c.introWait !== 0 && (f.t = -(f.c.introWait || 0)); } } // 開場動作
   skip() { if (this.phase !== 'intro') return; for (const f of this.f) if (f.st === 'intro') this.set(f, 'idle'); this.pt = 106; }
   step(a, b) { if (this.phase === 'intro') this.pt = this.f.some(f => f.st === 'intro') ? 0 : Math.max(this.pt, 92); super.step(a, b); }
   cmd(f, limb, before) { // 轉的方向加手或腳，對到哪一招
@@ -66,7 +66,7 @@ class Duel extends G.Sim {
     if (N && b && b.mo && (t <= 3 && this.frame - b.t < 2 || b.late && t <= 10 && !f.contact)) { if (b.c === 'X') { if (!f.air && !this.superOn && f.meter >= METER) { f.buf = null; this.startSuper(f); return; } } else if (this.trySpecial(f)) return; }
     super.atk(f, v);
   }
-  update(f) { if (f.st === 'intro' && !f.sup) { f.t++; f.vx = 0; if (this.phase !== 'intro' || f.t >= f.c.intro) this.set(f, 'idle'); return; } super.update(f); }
+  update(f) { if (f.st === 'intro' && !f.sup) { f.t++; f.vx = 0; const k = f.c.beats && f.c.beats[f.t]; if (k) this.ev('beat', { i: f.i, k }); if (this.phase !== 'intro' || f.t >= f.c.intro) this.set(f, 'idle'); return; } super.update(f); }
   // 大招：角色自己的站位和最後一下的長停格，寫在 sup 裡。at 撞到、path 每段要離對手多遠、finish 最後一下、freeze 停幾格
   superStep(f) {
     super.superStep(f); const p = f.sup, d = f.c.sup; if (!p || !d.path) return; const t = p.t, v = this.f[1 - f.i], D0 = d.path[0][1];
