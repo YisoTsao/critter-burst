@@ -239,7 +239,7 @@ class View {
   draw(sim, ui) {
     G.theView = this;
     const x = this.x, g = this.gx, q = this.q, fx = this.fx, cam = this.cam, S = { m: x, g }; const [a, b] = sim.f;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, 640, 360); g.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.setTransform(q, 0, 0, q, 0, 0); if (ui && ui.scene) { x.fillStyle = '#12071e'; x.fillRect(0, 0, W, H); x.setTransform(q, 0, 0, q, 0, (ui.gy - 612) * q); G.scene(x, ui.scene, 1, this.t, cam.x); } else { this.stage.draw(x, cam, this.t, this.lit, 0); this.stage.petals(x, cam, this.t); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, 640, 360); g.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.setTransform(q, 0, 0, q, 0, 0); if (ui && ui.scene) { x.fillStyle = '#12071e'; x.fillRect(0, 0, W, H); x.setTransform(q, 0, 0, q, 0, (ui.gy - 612) * q); G.scene(x, ui.scene, 1, this.t, cam.x); } else if (!(this.sup && this.sup.a >= 1)) { this.stage.draw(x, cam, this.t, this.lit, 0); this.stage.petals(x, cam, this.t); } // 大招背景全蓋住時不畫後面的塔，省一半以上的時間
     if (this.sup && !(ui && ui.scene)) { this.backdrop(S, this.sup); }
     this.world(x, q); this.world(g, .5);
     if (fx.flB.length) { G.drawFlames(S, fx.flB, true); }
