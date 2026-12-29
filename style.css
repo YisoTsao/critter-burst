@@ -196,7 +196,8 @@ body:not(.touch) .title .menu{gap:.45em}body:not(.touch) .title .menu button{pad
 /* 英文版：標題字用 Lilita One，內文用 Nunito */
 :lang(en) body,html:lang(en) body{font-family:Nunito,"Noto Sans TC",sans-serif;font-weight:700}
 html:lang(en) :is(h1,h2,.menu button,.go,.tile span,.who b,.who .sp strong,.mv>b,#coach b,#netmsg,.code){font-family:"Lilita One","Noto Sans TC",sans-serif;font-weight:400}
-html:lang(en) h1{font-size:9.4cqw;letter-spacing:.01em;line-height:.9;font-weight:400}
+html:lang(en) h1{letter-spacing:.01em;line-height:.9;font-weight:400}
+html:lang(en) body:not(.touch) h1{font-size:7.7cqw}html:lang(en) .sub{max-width:30em}
 html:lang(en) .menu button small{font-family:Nunito,sans-serif;font-weight:700}
 html:lang(en) #btns b{font-size:clamp(11px,calc(var(--u)*3.3),15px);line-height:1.02;text-align:center;font-family:"Lilita One",sans-serif;font-weight:400}
 html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
@@ -206,7 +207,7 @@ html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
 .menu button small,.mv>b small,.mv .in small,.mv .in i,.netbox .dim,.mvs footer,.mv em,.goal em,.who dl,.tile s,#netline small{font-size:max(.62em,11px)}
 .mvs footer,.who dl{font-size:max(.88em,11px)}
 /* 塔上點亮的燈 */
-.lamps{display:flex;align-items:center;gap:.3em;margin:1em 0 0;font-size:1.05em}
+.lamps{display:flex;align-items:center;gap:.3em;margin:.7em 0 0;font-size:1.05em}
 .lamps i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;font-style:normal;font-weight:900;font-size:.95em;color:#7d6590;background:#2a1838;border:2px solid #4b2f60}
 .lamps i.on{color:#2a0f1c;background:radial-gradient(circle,#fffbe6 20%,var(--c));border-color:#fff3cf;box-shadow:0 0 .8em var(--c)}
 .lamps i .el{filter:none}
