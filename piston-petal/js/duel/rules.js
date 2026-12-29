@@ -2,7 +2,7 @@
 // 疊在 js/sim.js 上面，sim.js 一個字都沒改，五隻動物照舊用原本的 Sim。
 (function (root) {
 const G = root.G, { L, R, U, D, S, T, X } = G.BTN, LP = 16, LK = 32, HP = 512, HK = 1024, ANY = LP | LK | HP | HK, LATE = 7, METER = G.RULES.METER, WALL = G.RULES.WALL, MIR = [0, 3, 2, 1, 6, 5, 4, 9, 8, 7], NUM = { s1: '236', s2: '623', s3: '214' };
-G.B4 = { L, R, U, D, LP, LK, HP, HK, S, T, X };
+G.B4 = { L, R, U, D, LP, LK, HP, HK, S, T, X, SH: 2048 }; const SH = 2048; // S、SH：一鍵出必殺的輕、重
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // ---------- 做招式資料的小工具 ----------
 // G.hit(從第幾格, 到第幾格, [前緣起, 前緣迄, 下, 上], 傷害, 其他)
@@ -13,15 +13,18 @@ G.normal = (id, su, ac, re, box, dmg, o, h) => { const hv = /H[PK]\d?$/.test(id)
 G.special = (id, su, ac, re, hits, on, o) => Object.assign({ id, kind: 'S', su, ac, re, len: su + ac + re, hits: hits.map(h => Object.assign({ chip: 1 }, h)), on }, o);
 // ---------- 對戰 ----------
 class Duel extends G.Sim {
-  startRound() { super.startRound(); if (this.o.show) this.show(); }
+  startRound() { super.startRound(); if (!this.o.training) for (const f of this.f) f.x = f.i ? 165 : -165; if (this.o.show && this.round === 1) this.show(); }
   show() { this.phase = 'intro'; this.pt = 0; this.events = this.events.filter(e => e.type !== 'round'); for (const f of this.f) { if (f.c.intro) this.set(f, 'intro'); f.i && f.c.introWait !== 0 && (f.t = -(f.c.introWait || 0)); } } // 開場動作
-  skip() { if (this.phase !== 'intro') return; for (const f of this.f) if (f.st === 'intro') this.set(f, 'idle'); this.pt = 106; }
-  step(a, b) { if (this.phase === 'intro') this.pt = this.f.some(f => f.st === 'intro') ? 0 : Math.max(this.pt, 92); super.step(a, b); }
+  skip() { if (this.phase !== 'intro') return; for (const f of this.f) if (f.st === 'intro') this.set(f, 'idle'); this.pt = this.o.training ? 106 : 50; if (!this.o.training) this.ev('round', { n: this.round }); this.sd = 1; }
+  step(a, b) { // 開場動作做完才報回合
+    if (this.phase === 'intro') { if (this.f.some(f => f.st === 'intro')) this.pt = 0; else if (this.o.training) this.pt = Math.max(this.pt, 92); else if (this.o.show && this.round === 1 && !this.sd) { this.sd = 1; this.pt = 40; this.ev('round', { n: 1 }); } }
+    const s0 = this.stop; super.step(a, b); if (this.stop > s0 && this.stop > 13 && !this.superOn) this.stop = 13; // 打中的停頓最多 13 格，再長就像當掉
+  }
   cmd(f, limb, before) { // 轉的方向加手或腳，對到哪一招
     const m = this.motion(f, before), c = f.c.cmd; if (!m) return null; const j = f.air ? 'j' : ''; if (m === 'X') return c[j + '236236' + limb] || c[j + '236' + limb] || null; return c[j + NUM[m] + limb] || null;
   }
   read(f, raw) {
-    if ((raw & L) && (raw & R)) raw &= ~(L | R); if (this.o.motion) raw &= ~(S | X);
+    if ((raw & L) && (raw & R)) raw &= ~(L | R); if (this.o.motion) raw &= ~(S | X | SH);
     const pr = raw & ~f.inp; f.prev = f.inp; f.inp = raw; const fwd = f.face > 0 ? R : L, bk = f.face > 0 ? L : R;
     const h = raw & fwd ? 1 : raw & bk ? -1 : 0, v = raw & D ? -1 : raw & U ? 1 : 0, dir = 5 + h + v * 3, dx = this.f[1 - f.i].x - f.x; if (Math.abs(dx) > 3) f.side = dx > 0 ? 1 : -1;
     const ds = f.dirs, ad = f.face > 0 ? dir : MIR[dir]; let turned = false; if (!ds.length || ds[ds.length - 1].d !== ad) { ds.push({ d: ad, t: this.frame, s: f.side || f.face }); turned = true; if (ds.length > 18) ds.shift(); }
@@ -29,7 +32,7 @@ class Duel extends G.Sim {
     let c = null; const near = k => (raw & k) && this.frame - (f.press[k] == null ? -99 : f.press[k]) <= 4, mk = (id, hv, o) => Object.assign(id === 'X' ? { c: 'X', mo: 1 } : { c: 'S', id, hv, mo: 1 }, o);
     if (pr & X) c = { c: 'X' };
     else if (pr & T || (pr & (LP | LK) && near(LP) && near(LK))) { c = { c: 'T' }; f.pp = null; }
-    else if (pr & S) { const B = f.air ? f.c.botAir : f.c.bot; c = { c: 'S', id: B[h > 0 ? 2 : v < 0 ? 1 : 0] || B[0], hv: !!(this.frame >> 4 & 1) }; }
+    else if (pr & (S | SH)) { const B = f.air ? f.c.botAir : f.c.bot; c = { c: 'S', id: B[h > 0 ? 2 : v < 0 ? 1 : h < 0 ? 3 : 0] || B[0], hv: f.man ? !!(pr & SH) : !!(this.frame >> 4 & 1) }; }
     else if (pr & ANY) { const b = pr & HK ? 'HK' : pr & HP ? 'HP' : pr & LK ? 'LK' : 'LP', hv = b[0] === 'H', id = this.cmd(f, b[1]); if (id) { c = mk(id, hv); f.mt = this.frame; f.pp = null; } else { c = { c: 'N', b, d: v < 0 }; f.pp = { b, t: this.frame }; } }
     else if (f.pp && turned) { if (this.frame - f.pp.t > LATE) f.pp = null; else { const id = this.cmd(f, f.pp.b[1], f.pp.t); if (id) { c = mk(id, f.pp.b[0] === 'H', { late: 1 }); f.mt = this.frame; f.pp = null; } } }
     if (!c && (pr & (L | R))) { const n = ds.length; if (n >= 3 && (dir === 6 || dir === 4)) { const q = ds[n - 3], m = ds[n - 2]; if (q.d === ad && m.d === 5 && this.frame - q.t <= 16) c = { c: dir === 6 ? 'df' : 'db' }; } }

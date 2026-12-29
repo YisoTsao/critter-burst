@@ -66,7 +66,7 @@ function solve(p) {
 // ---------- 畫 ----------
 const stat = R.stat = { q: 0, t: 0 };
 function part(x, n, st) {
-  const P = PT[n], I = R.img, [ax, ay] = P.a, [ox, oy] = P.o, m = st.m; if (!P.j.length) { x.save(); x.transform(...m); x.drawImage(I, ax, ay, P.a[2], P.a[3], ox, oy, P.a[2], P.a[3]); x.restore(); return; }
+  const P = PT[n], I = R.img, [ax, ay] = P.a, [ox, oy] = P.o, m = st.m; if (x.isRec) { const js = P.J || (P.J = P.j.map(k => J[k])), k = st.k; x.mesh(I, P, 1, m, js, st.a, k ? { S: [1, k[0], k[1], k[2] - 1, js[1][0], js[1][1], -1e5, 1e5] } : null); return; } if (!P.j.length) { x.save(); x.transform(...m); x.drawImage(I, ax, ay, P.a[2], P.a[3], ox, oy, P.a[2], P.a[3]); x.restore(); return; }
   const A = st.a, js = P.j.map(k => J[k]), N = js.length, K1 = st.k, tf = (px, py, w) => { for (let i = N - 1; i >= 0; i--) { if (K1 && i === 1 && w[1]) { const q = ((px - js[1][0]) * K1[0] + (py - js[1][1]) * K1[1]) * (K1[2] - 1) * w[1]; px += K1[0] * q; py += K1[1] * q; } const th = A[i] * w[i]; if (th) { const c = Math.cos(th), s = Math.sin(th), dx = px - js[i][0], dy = py - js[i][1]; px = js[i][0] + c * dx - s * dy; py = js[i][1] + s * dx + c * dy; } } return [m[0] * px + m[2] * py + m[4], m[1] * px + m[3] * py + m[5]]; };
   const T0 = x.getTransform(); BM = [T0.a, T0.b, T0.c, T0.d, T0.e, T0.f];
   for (const c of P.c) {
@@ -91,12 +91,14 @@ R.draw = function (x, p, alt) { // 遊戲座標，y 往上
   if (!R.img) return; const I = R.img; if (alt && R.alt) R.img = R.alt; x.save(); if (p.flip) x.scale(-1, 1); if (p.dy) x.translate(0, p.dy); if (p.rot) { x.translate(0, 100); x.rotate(-p.rot); x.translate(0, -100); } x.scale(K * p.sx, -K * p.sy); x.translate(-X0, -Y0); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; if (p.spr) part(x, p.spr, p.s.spr); else figure(x, p, part); x.restore(); R.img = I;
 };
 R.crop = (x, n) => { const a = PT[n].a; x.drawImage(R.img, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); }; // 直接貼出一張圖，特寫用
+// 兩格之間補中間的樣子，給更新率不是 60 的螢幕和慢動作用
+R.tween = (a, b, t) => { if (a.spr !== b.spr || a.flip !== b.flip) return t < .5 ? a : b; const r = mix(a, b, t); if (r === a || r === b) return r; r.face = b.face; r.fistL = b.fistL; r.fistR = b.fistR; r.ground = b.ground; r.flip = b.flip; return solve(r); };
 return Object.assign(R, { REST, RA, pose, mix, add, keys, S, walk, solve, part });
 };
 // ---------- 角色登記 ----------
 const FT = G.FT = {}, mem = new WeakMap(); G.FTLIST = [];
 // 登記一個角色。欄位說明在「接角色說明.md」
-G.addFighter = function (F) { FT[F.key] = F; G.FTLIST.push(F.key); G.CH[F.key] = Object.assign({ key: F.key, name: F.name, animal: '人', el: F.key, elName: F.el.name, airDash: false, bot: ['s1', 's2', 's3'], botAir: ['as'] }, F.rules); G.EL[F.key] = F.el; if (G.LIKE && F.ai) { G.LIKE[F.key] = F.ai.like; G.ENDER[F.key] = F.ai.ender; } for (const id in F.rules.moves) F.rules.moves[id].id = id.replace(/H$/, '') === id || !F.rules.moves[id.slice(0, -1)] ? id : id.slice(0, -1); const s = F.rules.sup; s.id = s.kind = 'X'; F.fx = F.fx || {}; F.setImage = im => { F.rig.img = im; try { F.rig.alt = F.tint ? F.tint(im) : null; } catch (e) { F.rig.alt = null; } }; return F; };
+G.addFighter = function (F) { FT[F.key] = F; G.FTLIST.push(F.key); G.CH[F.key] = Object.assign({ key: F.key, name: F.name, animal: '人', el: F.key, elName: F.el.name, airDash: false, bot: ['s1', 's2', 's3'], botAir: ['as'] }, F.rules); G.EL[F.key] = F.el; if (G.LIKE && F.ai) { G.LIKE[F.key] = F.ai.like; G.ENDER[F.key] = F.ai.ender; } for (const id in F.rules.moves) F.rules.moves[id].id = id.replace(/H$/, '') === id || !F.rules.moves[id.slice(0, -1)] ? id : id.slice(0, -1); const s = F.rules.sup; s.id = s.kind = 'X'; F.fx = F.fx || {}; F.setImage = im => { F.rig.img = im; F.rig.alt = null; }; F.needAlt = () => { if (F.rig.alt || !F.tint || !F.rig.img) return; try { F.rig.alt = F.tint(F.rig.img); if (F.rig.img2) F.rig.alt2 = F.tint(F.rig.img2); } catch (e) { F.rig.alt = null; } }; return F; };
 // 換動作時用幾格接過去，不要跳格
 const FAST = { hit: 0, atk: 2, launch: 1, down: 4, block: 3, walkF: 6, walkB: 6, idle: 7, crouch: 5, air: 3, land: 2, dash: 3, bdash: 3, jsq: 2, intro: 0, win: 6 };
 function fighterPose(F, f, sim, tt) {

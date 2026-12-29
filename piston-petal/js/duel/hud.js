@@ -1,0 +1,54 @@
+// 血條、氣條、計時、回合字。黃銅鐘錶配花瓣：左右兩邊的頭像框是齒輪或櫻花，中間的時間是一只鐘。
+(function (root) {
+const G = root.G, V = G.View.prototype, PI = Math.PI, TAU = PI * 2, W = 1280, FONT = G.FONT, UI = G.UIFONT = '"PP UI","Barlow Condensed","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', INK = '#2a1c14', CREAM = '#fff3dc', clamp = (v, a, b) => v < a ? a : v > b ? b : v, eo = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+G.ANG = { 6: 0, 3: 45, 2: 90, 1: 135, 4: 180, 7: 225, 8: 270, 9: 315 }; G.ARROW = 'M-9 -3H1V-9.5L10.5 0L1 9.5V3H-9Z'; // 方向箭頭，招式表也用
+V.txt = function (s, X, Y, size, col, al, o) { const x = this.x; o = o || {}; x.font = `${o.wt || 900} ${size}px ${o.ui ? UI : FONT}`; x.textAlign = al || 'left'; x.textBaseline = 'middle'; x.lineJoin = 'round'; if (o.sw !== 0) { x.lineWidth = o.sw || size * .24; x.strokeStyle = o.sc || INK; x.strokeText(s, X, Y); } x.fillStyle = col; x.fillText(s, X, Y); };
+// 頭像框和贏一回合的記號：機師是齒輪，小羽是五瓣櫻花
+G.badge = (x, kind, r) => { x.beginPath(); if (kind === 'petal') for (let i = 0; i < 5; i++) { const a = -PI / 2 + i * TAU / 5, p = (q, k) => [Math.cos(q) * r * k, Math.sin(q) * r * k]; const A = p(a - TAU / 10, .74), B = p(a - .17, 1.13), C = p(a, 1.02), D = p(a + .17, 1.13), E = p(a + TAU / 10, .74); if (!i) x.moveTo(...A); x.quadraticCurveTo(...p(a - .46, 1.1), ...B); x.lineTo(...C); x.lineTo(...D); x.quadraticCurveTo(...p(a + .46, 1.1), ...E); } else for (let i = 0; i < 12; i++) { const s = TAU / 12, q = i * s; x.arc(0, 0, r * 1.1, q, q + s * .46); x.arc(0, 0, r * .95, q + s * .58, q + s * .9); } x.closePath(); };
+const kind = f => G.FT[f.key] && G.FT[f.key].badge || 'gear', brass = (x, y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff0c4'); g.addColorStop(.38, '#e0a452'); g.addColorStop(.7, '#a8692c'); g.addColorStop(1, '#e8bd74'); return g; };
+const X0 = 112, BW = 452, Y0 = 28, BH = 26, MX = 122, MW = 268, MY = 102, MH = 12;
+const slab = (x, a, b, y, h, k) => { x.beginPath(); x.moveTo(a + h * k, y); x.lineTo(b + h * k, y); x.lineTo(b, y + h); x.lineTo(a, y + h); x.closePath(); };
+// 不會動的部分畫一次存起來
+function plate(v, sim, ui) {
+  const id = [v.q, G.langN, sim.f[0].key, sim.f[1].key, ui.tag, sim.o.rounds].join('|'); if (v.plate && v.plate.id === id) return v.plate.c; const c = v.plate && v.plate.c.width === Math.ceil(W * v.q) ? v.plate.c : G.mk(Math.ceil(W * v.q), Math.ceil(134 * v.q)), x = c.getContext('2d'), X1 = v.x; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); v.x = x;
+  for (const f of sim.f) { const el = G.EL[f.c.el]; x.setTransform(f.i ? -v.q : v.q, 0, 0, v.q, f.i ? W * v.q : 0, 0); x.lineJoin = 'round';
+    slab(x, X0 - 8, X0 + BW + 10, Y0 - 9, BH + 18, .4); x.fillStyle = INK; x.fill(); slab(x, X0 - 5, X0 + BW + 6, Y0 - 6, BH + 12, .4); x.fillStyle = brass(x, Y0 - 6, Y0 + BH + 6); x.fill(); slab(x, X0 - 2, X0 + BW + 1, Y0 - 2, BH + 4, .4); x.fillStyle = INK; x.fill(); slab(x, X0, X0 + BW, Y0, BH, .4); x.fillStyle = '#4a2f2a'; x.fill();
+    slab(x, MX - 6, MX + MW + 7, MY - 6, MH + 12, .4); x.fillStyle = INK; x.fill(); slab(x, MX - 3, MX + MW + 3, MY - 3, MH + 6, .4); x.fillStyle = brass(x, MY - 3, MY + MH + 3); x.fill(); slab(x, MX, MX + MW, MY, MH, .4); x.fillStyle = '#3b2b33'; x.fill();
+    x.save(); x.translate(58, 60); for (const [r, s] of [[47, INK], [43, brass(x, -46, 46)], [37, INK]]) { G.badge(x, kind(f), r); x.fillStyle = s; x.fill(); } x.restore();
+    x.setTransform(v.q, 0, 0, v.q, 0, 0); const al = f.i ? 'right' : 'left', d = f.i ? -1 : 1, nx = f.i ? W - 118 : 118, nm = G.tr(f.c.name); v.txt(nm, nx, 77, 27, CREAM, al, { sw: 6, ui: 1, wt: 800 }); const nw = x.measureText(nm).width; if (ui.tag && ui.tag[f.i]) v.txt(ui.tag[f.i], nx + d * (nw + 14), 78, 22, el.c, al, { wt: 700, sw: 5, ui: 1 });
+  }
+  { x.save(); x.translate(640, 58); for (const [r, s] of [[52, INK], [48, brass(x, -48, 48)], [41, INK], [38.5, '#fff1d2']]) { x.fillStyle = s; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); } x.strokeStyle = '#8d5a2c'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; x.lineWidth = i % 3 ? 2 : 4; x.beginPath(); x.moveTo(Math.cos(a) * 37, Math.sin(a) * 37); x.lineTo(Math.cos(a) * (i % 3 ? 33 : 31), Math.sin(a) * (i % 3 ? 33 : 31)); x.stroke(); } x.restore(); }
+  v.x = X1; v.plate = { id, c }; return c;
+}
+V.meters = () => {};
+V.hud = function (sim, ui) {
+  const x = this.x, q = this.q, P = plate(this, sim, ui); this.dv = this.dv || [0, 0]; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(P, 0, 0);
+  for (const f of sim.f) { const el = G.EL[f.c.el], i = f.i, mir = () => x.setTransform(i ? -q : q, 0, 0, q, i ? W * q : 0, 0); mir();
+    // 血：往中間那一頭先扣
+    const hp = clamp(f.hp / f.c.hp, 0, 1), lg = clamp(f.lag / f.c.hp, 0, 1), low = hp < .28; if (lg > hp) { slab(x, X0 + BW * hp, X0 + BW * lg, Y0, BH, .4); x.fillStyle = '#d5402c'; x.fill(); }
+    if (hp > 0) { const g = x.createLinearGradient(0, Y0, 0, Y0 + BH), k = low ? .5 + .5 * Math.sin(this.t * .22) : 0; for (const [s, c] of low ? [[0, '#ffc0a0'], [.45, k > .5 ? '#ff6a45' : '#f0492c'], [1, '#a81f1c']] : [[0, '#fff8c9'], [.4, '#ffd24f'], [1, '#e9861c']]) g.addColorStop(s, c); slab(x, X0, X0 + BW * hp, Y0, BH, .4); x.fillStyle = g; x.fill(); }
+    // 贏了幾回合
+    for (let k = 0; k < sim.o.rounds; k++) { const on = sim.wins[i] > k; x.save(); x.translate(X0 + BW - 14 - k * 34, 79); G.badge(x, kind(f), 14); x.fillStyle = INK; x.fill(); G.badge(x, kind(f), 10); x.fillStyle = on ? el.c : '#6a4d43'; x.fill(); if (on) { x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 3.6, 0, 7); x.fill(); } x.restore(); }
+    // 氣
+    const k = f.meter / 100; this.dv[i] += (k - this.dv[i]) * .15; const full = k >= 1 && this.dv[i] > .97; { const g = x.createLinearGradient(MX, 0, MX + MW, 0); g.addColorStop(0, el.deep); g.addColorStop(1, el.c); if (this.dv[i] > .01) { slab(x, MX, MX + MW * Math.min(1, this.dv[i]), MY, MH, .4); x.fillStyle = g; x.fill(); } }
+    if (full) { const s = (this.t * 7) % (MW + 180) - 80; x.save(); slab(x, MX, MX + MW, MY, MH, .4); x.clip(); slab(x, MX + s, MX + s + 34, MY, MH, 1); x.fillStyle = 'rgba(255,255,255,.8)'; x.fill(); x.restore(); }
+    // 頭像
+    x.save(); x.translate(58, 60); G.badge(x, kind(f), 35); x.fillStyle = el.c; x.fill(); x.save(); G.badge(x, kind(f), 35); x.clip(); x.translate(-2, 6); x.scale(.72, -.72); const fc = ['hit', 'launch', 'cine', 'thrown'].includes(f.st) ? 'h' : f.hp <= 0 ? 'k' : f.st === 'win' ? 'w' : f.st === 'atk' || f.st === 'super' ? 'a' : 'n'; G.drawHead(x, f.key, fc, G.isAlt(f, sim)); x.restore(); x.restore();
+    x.setTransform(q, 0, 0, q, 0, 0); const X = v => i ? W - v : v, al = i ? 'right' : 'left', d = i ? -1 : 1;
+    if (full) { const p = 1 + .05 * Math.sin(this.t * .2), key = ui.keys && ui.keys[i]; x.save(); x.translate(X(MX + MW + 18), MY + 7); x.scale(p, p); this.txt(G.tr('大招'), 0, 0, 22, el.hot, al); let w = d * (x.measureText(G.tr('大招')).width + 12); if (key && key[0] === 'm') { const n = key.length - 1, w0 = n * 21 + 12; if (i) w -= w0; x.fillStyle = INK; x.beginPath(); x.roundRect(w, -15, w0, 30, 8); x.fill(); [...key.slice(1)].forEach((c, j) => G.arrow(x, c, w + 16 + j * 21, 0, 18, el.hot)); } else if (key) { const w0 = Math.max(32, key.length * 15 + 14); if (i) w -= w0; x.fillStyle = INK; x.beginPath(); x.roundRect(w, -16, w0, 32, 8); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(w + 3, -13, w0 - 6, 24, 5); x.fill(); this.txt(key, w + w0 / 2, 0, 19, INK, 'center', { sw: 0 }); } x.restore(); }
+    // 連擊
+    const c = this.combo[i]; if (c && c.n > 1 && c.t < (c.end ? 50 : 120)) { const pz = 1 + .5 * Math.max(0, 1 - c.t / 7), a = c.end && c.t > 34 ? 1 - (c.t - 34) / 16 : 1; x.globalAlpha = Math.max(0, a); x.save(); x.translate(X(64), 236); x.transform(1, 0, -.12, 1, 0, 0); x.scale(pz, pz); const s = String(c.n); this.txt(s, 0, 0, 88, G.EL[c.el].hot, al, { sc: INK, sw: 22 }); x.lineWidth = 8; x.strokeStyle = G.EL[c.el].deep; x.strokeText(s, 0, 0); x.fillStyle = G.EL[c.el].hot; x.fillText(s, 0, 0); const w = x.measureText(s).width + 12; this.txt(G.tr('連擊'), d * w, 20, 32, '#fff', al); x.restore(); this.txt(G.tr('傷害') + ' ' + Math.round(c.dmg), X(68), 300, 25, '#ffe9c8', al, { ui: 1, wt: 800, sw: 6 }); x.globalAlpha = 1; }
+  }
+  // 時間：指針跟著走
+  { const T = Math.ceil(sim.time / 60), hot = T <= 10, k = sim.time / 60 / sim.o.time; x.save(); x.translate(640, 58); x.fillStyle = hot ? 'rgba(224,58,36,.5)' : 'rgba(232,140,60,.36)'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 31, -PI / 2, -PI / 2 + TAU * k); x.fill(); const s = hot && sim.phase === 'fight' ? 1 + .12 * (1 - (sim.time % 60) / 60) : 1; x.scale(s, s); this.txt(String(T), 0, 2, T > 99 ? 28 : 36, hot ? '#c42a18' : INK, 'center', { sc: '#fff6df', sw: 6 }); x.restore(); }
+  for (const m of this.msgs) { const a = m.t > m.life - 12 ? (m.life - m.t) / 12 : 1, pz = 1 + .7 * Math.max(0, 1 - m.t / 6); let X, Y; if (m.hud != null) { X = m.hud ? W - 256 : 256; Y = 142; } else { [X, Y] = this.scr(m.x, m.y); Y -= m.t * .5; const w = 150; X = clamp(X, w, W - w); Y = Math.max(Y, 168); } x.globalAlpha = a; x.save(); x.translate(X, Y); x.scale(pz, pz); this.txt(m.txt, 0, 0, m.s || 36, m.col, 'center'); x.restore(); } x.globalAlpha = 1;
+  if (this.banner && this.banner.t >= 0) this.big(this.banner);
+};
+// 大字：第幾回合、開打、K.O.
+V.big = function (B) {
+  const x = this.x, q = this.q, u = B.t / B.life, inn = eo(B.t / 9), a = u > .84 ? (1 - u) / .16 : Math.min(1, B.t / 4), pz = 1 + 1.3 * Math.pow(Math.max(0, 1 - B.t / 9), 2), ko = B.txt === 'K.O.', cy = 318; x.save(); x.setTransform(q, 0, 0, q, 0, 0); x.globalAlpha = a;
+  { const h = (ko ? 66 : 48) * inn, s = 40; x.globalAlpha = a * .82; x.fillStyle = INK; x.beginPath(); x.moveTo(0, cy - h + s * .5); x.lineTo(W, cy - h - s * .5); x.lineTo(W, cy + h - s * .5); x.lineTo(0, cy + h + s * .5); x.fill(); x.globalAlpha = a; x.lineWidth = 4; x.strokeStyle = ko ? '#ff8a5a' : '#e0a452'; x.beginPath(); for (const k of [-1, 1]) { const y = cy + k * (h + 9), l = W * inn; x.moveTo(k > 0 ? 0 : W, y + k * s * .5); x.lineTo(k > 0 ? l : W - l, y + k * s * .5 - s * (k > 0 ? inn : inn * -1)); } x.stroke(); }
+  x.translate(640, cy); x.transform(1, -.03, -.1, 1, 0, 0); x.scale(pz, pz); x.font = `900 ${B.s}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; let w = x.measureText(B.txt).width; const f = Math.min(1, 1100 / w); x.scale(f, f); const [c1, c2] = ko ? ['#e2371f', '#ff9a4a'] : B.pink ? ['#e8588f', '#ffd0e1'] : ['#f0842c', '#ffe3a8']; x.lineWidth = B.s * .26; x.strokeStyle = CREAM; x.strokeText(B.txt, 0, 0); x.lineWidth = B.s * .15; x.strokeStyle = INK; x.strokeText(B.txt, 0, 0); x.fillStyle = c1; x.fillText(B.txt, 0, 0); x.save(); x.beginPath(); x.rect(-w, -B.s, w * 2, B.s * .98); x.clip(); x.fillStyle = c2; x.fillText(B.txt, 0, 0); x.restore(); x.restore(); x.globalAlpha = 1;
+};
+if (typeof module !== 'undefined') module.exports = G;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
