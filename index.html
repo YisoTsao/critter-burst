@@ -6,6 +6,10 @@
 <meta name="claude:search" content="爆燈擂台 is a playable 2D fighting game in Traditional Chinese. Five animal fighters (cat, rabbit, bear, fox, rooster) each command one element: fire, light, qi, blink slashes or lightning. Play against the computer at four levels, two players on one keyboard, a five-fight ladder or a training room. Works with a keyboard, a gamepad, or a phone held sideways with an on-screen stick, where specials need classic motions such as quarter circles. Night festival look with lanterns, big glowing special moves and close-up supers.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23150a22'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='9' fill='%23ff8a2a'/%3E%3Cpath d='M11 5h10v3H11zM11 24h10v3H11z' fill='%23ffd45e'/%3E%3C/svg%3E">
+<meta name="description" content="五隻動物、五種元素的格鬥遊戲。傳個連結，就能和朋友連線對打。">
+<meta property="og:title" content="爆燈擂台">
+<meta property="og:description" content="五隻動物、五種元素。點開就能和朋友連線對打。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,6 +19,7 @@
     <div id="ui"></div>
     <div id="hint" hidden></div>
     <div id="train" hidden></div>
+    <div id="netmsg" role="status" hidden></div>
     <button id="pauseBtn" aria-label="暫停" hidden>暫停</button>
   </div>
   <div id="pad" hidden>
@@ -33,6 +38,8 @@
 <script src="js/sim.js"></script>
 <script src="js/moves.js"></script>
 <script src="js/pad.js"></script>
+<script src="js/roll.js"></script>
+<script src="js/net.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/rig.js"></script>
 <script src="js/fx.js"></script>
