@@ -5,7 +5,8 @@ import { DurableObject } from 'cloudflare:workers';
 const LIM = { msg: 400, sig: 4096, rate: 150, burst: 400, idle: 10 * 60e3, life: 4 * 3600e3, away: 30e3, awayAll: 90e3, quiet: 20e3, quietLobby: 150e3, socks: 10 };
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CHARS = ['fire', 'light', 'qi', 'flash', 'volt'];
 const ORIGIN = /^https:\/\/critter-burst([a-z0-9-]*-yisotsaos-projects)?\.vercel\.app$/, LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-const NEAR = { TW: 'apac-ne', JP: 'apac-ne', KR: 'apac-ne', HK: 'apac-ne', MO: 'apac-ne' }, SPOTS = ['apac', 'apac-ne', 'apac-se'];
+// 房間不指定地區，就會開在離開房間那個人最近的機房。at 只給連線測試頁比較用
+const SPOTS = ['apac', 'apac-ne', 'apac-se', 'wnam'];
 const rnd = n => crypto.getRandomValues(new Uint8Array(n)), hex = n => [...rnd(n)].map(b => b.toString(16).padStart(2, '0')).join('');
 const newCode = () => [...rnd(4)].map(b => ABC[b % ABC.length]).join('');
 
@@ -20,7 +21,7 @@ export default {
     if (!make && !/^[A-Z2-9]{4}$/.test(code)) return say('none');
     // 同一個位址一分鐘內開房間、連線的次數有上限
     if (!(await env.CONNS.limit({ key: ip })).success || (make && !(await env.MAKES.limit({ key: ip })).success)) return say('slow');
-    const at = u.searchParams.get('at'), hint = SPOTS.includes(at) ? at : NEAR[q.cf && q.cf.country], opt = hint ? { locationHint: hint } : undefined;
+    const at = u.searchParams.get('at'), opt = SPOTS.includes(at) ? { locationHint: at } : undefined;
     try {
       for (let k = 0; k < 5; k++) {
         const c = make ? newCode() : code, r = new Request('https://room/?c=' + c + (make ? '&new=1' : ''), { headers: { Upgrade: 'websocket' } });
@@ -105,7 +106,7 @@ export class Room extends DurableObject {
       case 'end': if (s && r.phase === 'fight' && m.id === r.id && !s.ended) { s.ended = true; const v = [-1, 0, 1].includes(m.w) ? m.w : -1; if (!r.scored && v >= 0) { r.wins[v]++; r.scored = true; } if (r.seats.every(q => !q || q.ended)) r.phase = 'lobby'; this.save(); this.tell(); this.ready(); } break;
       case 'desync': if (s && r.phase === 'fight' && m.id === r.id) { if (r.re === r.id || !r.seats[0] || !r.seats[1]) this.finish('desync', -1); else { r.seats[0].pick = r.play[0]; r.seats[1].pick = r.play[1]; this.begin(true); r.re = r.id; } this.save(); this.tell(); } break;
       // 兩台要直接連線時互相交換的資料，原樣轉給對方，不看也不記
-      case 'sig': if (s && ['offer', 'answer', 'ice'].includes(m.k) && typeof m.s === 'string' && ++s.sigs < 400) this.send(this.ws[1 - i], { t: 'sig', k: m.k, s: m.s }); break;
+      case 'sig': if (s && ['offer', 'answer', 'ice', 'lane'].includes(m.k) && typeof m.s === 'string' && ++s.sigs < 400) this.send(this.ws[1 - i], { t: 'sig', k: m.k, s: m.s }); break;
       case 'leave': if (s) await this.leave(i); break;
     }
   }

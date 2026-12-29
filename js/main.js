@@ -166,7 +166,7 @@ let padPrev = 0; function padMenu() { const m = padNow[0] | padNow[1], p = m & ~
 // ---------- 連線對戰 ----------
 let net = null, nover = null, holdT = 0, lostT = 0, noteT = 0, note = '', barT = 0, barS = '', msgS = '';
 const superKey = () => touch || net.go && net.go.motion ? 'm236236' : 'I', roomLink = () => location.origin + location.pathname + '?r=' + net.code;
-function netOpen() { if (!net) { let mem = null; try { mem = sessionStorage; } catch (e) {} net = new G.Net(onNet, { mem, rtc: !/[?&]relay/.test(location.search) && undefined, host: G.HOSTMAP[new URLSearchParams(location.search).get('host')] }); net.isAway = () => document.hidden || !$('#turn').hidden; } net.touch = touch; return net; }
+function netOpen() { if (!net) { let mem = null; try { mem = sessionStorage; } catch (e) {} net = new G.Net(onNet, { mem, rtc: !/[?&]relay/.test(location.search) && undefined, lane: /[?&]nolane/.test(location.search) ? null : undefined, host: G.HOSTMAP[new URLSearchParams(location.search).get('host')] }); net.isAway = () => document.hidden || !$('#turn').hidden; } net.touch = touch; return net; }
 function netAway() { if (net && net.code) net.away(net.isAway()); }
 function netHome(err) {
   if (net && net.code) net.leave(); if (mode === 'net') demo();
@@ -213,7 +213,7 @@ function netTick(r) {
 }
 function netHud() { // 右上角的連線狀況，和卡住時的說明
   const now = performance.now(), e = $('#netmsg'), b = $('#pauseBtn'), live = scr === 'fight' || scr === 'pause', p = net.peer, r = net.roll; let t = '';
-  if (live && r && !r.over) { const left = s => Math.max(0, Math.ceil(30 - (now - s) / 1000)); const off = net.direct ? (p && p.away ? 'away' : '') : !net.up ? 'me' : !p || !p.on ? 'off' : p.away ? 'away' : ''; if (off !== netHud.off) { netHud.off = off; netHud.t = now; }
+  if (live && r && !r.over) { const left = s => Math.max(0, Math.ceil(30 - (now - s) / 1000)); const off = net.via ? (p && p.away ? 'away' : '') : !net.up ? 'me' : !p || !p.on ? 'off' : p.away ? 'away' : ''; if (off !== netHud.off) { netHud.off = off; netHud.t = now; }
     if (off === 'me') t = `你的連線斷了，正在接回去（${left(netHud.t)} 秒）`; else if (off === 'off') t = `朋友斷線了，再等 ${left(netHud.t)} 秒`; else if (off === 'away') t = `朋友切出去了，再等 ${left(netHud.t)} 秒`; else if (now < holdT) t = '準備，繼續打！'; else if (lostT && now - lostT > 350) t = '網路卡住了，等一下…'; else if (now < noteT) t = note; }
   if (t !== msgS) { msgS = t; e.textContent = t; e.hidden = !t; } if (live && now - barT > 500) { barT = now; const q = net.quality(), s = `選單　${pct(q)}${['斷線', '不穩', '普通', '順'][q.q]}${q.ms ? ' ' + q.ms : ''}`; if (s !== barS) { barS = s; b.innerHTML = s; } }
 }
@@ -232,7 +232,7 @@ if (G.netOK) { const c = new URLSearchParams(location.search).get('r'); if (c &&
 if (/[?&]debug/.test(location.search)) { // 網址加 ?debug：左下角顯示幀數、每格畫多久、錯誤
   const d = document.createElement('pre'); d.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99;margin:0;padding:4px 8px;background:#000c;color:#8f8;font:12px/1.4 monospace;white-space:pre-wrap;max-width:60vw;pointer-events:none'; document.body.append(d); const er = []; let n = 0, t0 = performance.now(), cost = 0, worst = 0, lp = t0;
   addEventListener('error', e => er.push(e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno)); addEventListener('unhandledrejection', e => er.push('' + e.reason)); const ce = console.error; console.error = (...a) => { er.push(a.join(' ')); ce(...a); };
-  const D = view.draw.bind(view); view.draw = (...a) => { const t = performance.now(); D(...a); cost += performance.now() - t; }; const f = () => { requestAnimationFrame(f); const t = performance.now(); n++; worst = Math.max(worst, t - lp); lp = t; if (t - t0 > 1000) { const r = net && net.roll; d.textContent = `${Math.round(n * 1000 / (t - t0))} 幀 每格畫 ${(cost / n).toFixed(1)}ms 最久 ${worst | 0}ms 畫質 ${cv.width}x${cv.height} 視窗 ${innerWidth}x${innerHeight}@${devicePixelRatio}${r ? `\n第 ${r.n} 格 ${net.direct ? '直連' : '經伺服器'} 來回 ${r.rtt | 0} 抖 ${r.jit | 0} 晚 ${r.delay} 格 倒回 ${r.stat.roll} 次 最多 ${r.stat.max} 停等 ${r.stat.stall} 核對 ${r.same} ${r.bad ? '對不上' : ''}` : ''}${er.length ? '\n' + er.slice(-4).join('\n') : ''}`; n = 0; cost = worst = 0; t0 = t; } }; f();
+  const D = view.draw.bind(view); view.draw = (...a) => { const t = performance.now(); D(...a); cost += performance.now() - t; }; const f = () => { requestAnimationFrame(f); const t = performance.now(); n++; worst = Math.max(worst, t - lp); lp = t; if (t - t0 > 1000) { const r = net && net.roll; d.textContent = `${Math.round(n * 1000 / (t - t0))} 幀 每格畫 ${(cost / n).toFixed(1)}ms 最久 ${worst | 0}ms 畫質 ${cv.width}x${cv.height} 視窗 ${innerWidth}x${innerHeight}@${devicePixelRatio}${r ? `\n第 ${r.n} 格 ${['經房間伺服器', '直連', '快車道'][net.via]} 來回 ${r.rtt | 0} 抖 ${r.jit | 0} 晚 ${r.delay} 格 倒回 ${r.stat.roll} 次 最多 ${r.stat.max} 停等 ${r.stat.stall} 核對 ${r.same} ${r.bad ? '對不上' : ''}` : ''}${er.length ? '\n' + er.slice(-4).join('\n') : ''}`; n = 0; cost = worst = 0; t0 = t; } }; f();
 }
 window.__game = { get sim() { return sim; }, view, start, get scr() { return scr; }, stick, get touch() { return touch; }, get paused() { return paused; }, get net() { return net; }, get mode() { return mode; }, get q() { return [qNow, qk, view.fx.low]; } };
 })();
