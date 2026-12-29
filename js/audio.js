@@ -4,12 +4,14 @@ const G = root.G; const R = (a, b) => a + Math.random() * (b - a);
 class Audio {
   constructor(ctx) { this.vol = .8; this.mvol = .5; this.on = true; if (ctx) this.init(ctx); }
   init(ctx) {
-    if (this.c) return; const C = root.AudioContext || root.webkitAudioContext; if (!ctx && !C) return; const c = this.c = ctx || new C(); const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 5; cmp.attack.value = .003; cmp.release.value = .18; this.out = c.createGain(); this.out.gain.value = .85; cmp.connect(this.out); this.out.connect(c.destination); this.sfx = c.createGain(); this.sfx.gain.value = this.vol; this.sfx.connect(cmp); this.mus = c.createGain(); this.mus.gain.value = this.mvol * .55; this.mus.connect(cmp);
+    if (this.c) return; const C = root.AudioContext || root.webkitAudioContext; if (!ctx && !C) return; const c = this.c = ctx || new C(); const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 5; cmp.attack.value = .003; cmp.release.value = .18; this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : .85; cmp.connect(this.out); this.out.connect(c.destination); this.sfx = c.createGain(); this.sfx.gain.value = this.vol; this.sfx.connect(cmp); this.mus = c.createGain(); this.mus.gain.value = this.mvol * .55; this.mus.connect(cmp);
     const n = c.sampleRate * 1.5 | 0, b = this.nb = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     // 殘響：短的石坪回音
     const rv = c.createConvolver(), m = c.sampleRate * 1.3 | 0, rb = c.createBuffer(2, m, c.sampleRate); for (let k = 0; k < 2; k++) { const q = rb.getChannelData(k); for (let i = 0; i < m; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / m, 3.2); } rv.buffer = rb; this.rv = c.createGain(); this.rv.gain.value = .22; rv.connect(this.rv); this.rv.connect(cmp); this.rin = rv;
   }
   resume() { this.init(); if (this.c && this.c.state === 'suspended') this.c.resume(); }
+  // 整個靜音：平台要求的靜音、播廣告的時候。和玩家自己調的音量分開算
+  mute(v) { this.muted = v; if (this.out) this.out.gain.value = v ? 0 : .85; }
   setVol(v, m) { this.vol = v; this.mvol = m; if (this.c) { this.sfx.gain.value = v; this.mus.gain.value = m * .55; } }
   // 噪音：f0→f1 濾波掃頻
   n(o) { if (!this.c || !this.vol) return; const c = this.c, t = (o.at || 0) + c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; s.loop = true; f.type = o.type || 'bandpass'; f.Q.value = o.q || 1; f.frequency.setValueAtTime(o.f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, o.f1 || o.f0), t + o.d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(o.g, t + (o.a || .003)); g.gain.exponentialRampToValueAtTime(.0008, t + o.d); s.connect(f); f.connect(g); g.connect(o.bus || this.sfx); if (o.rv) g.connect(this.rin); s.start(t, Math.random()); s.stop(t + o.d + .03); }

@@ -3,7 +3,7 @@
 const http = require('http'), crypto = require('crypto'), { WebSocketServer } = require('ws');
 const LIM = { rooms: 300, conns: 700, perIp: 16, msg: 400, rate: 150, burst: 400, makes: 30, joins: 60, win: 10 * 60e3, idle: 10 * 60e3, life: 4 * 3600e3, away: +process.env.AWAY_MS || 30e3, awayAll: 90e3, ping: +process.env.PING_MS || 5e3 };
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CHARS = ['fire', 'light', 'qi', 'flash', 'volt', 'ice', 'bloom', 'stone', 'star', 'venom'];
-const ORIGIN = /^https:\/\/critter-burst([a-z0-9-]*-yisotsaos-projects)?\.vercel\.app$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const ORIGIN = /^https:\/\/critter-burst([a-z0-9-]*-yisotsaos-projects)?\.vercel\.app$|^(https|capacitor):\/\/([a-z0-9-]+\.)*crazygames\.com$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const rooms = new Map(), ips = new Map(), now = () => Date.now(), t0 = now();
 
 const server = http.createServer((q, r) => {
@@ -61,7 +61,7 @@ function open(ws, I) {
       case 'end': if (s && r.phase === 'fight' && m.id === r.id && !s.ended) { s.ended = true; const w = [-1, 0, 1].includes(m.w) ? m.w : -1; if (!r.scored && w >= 0) { r.wins[w]++; r.scored = true; } if (r.seats.every(q => !q || q.ended)) r.phase = 'lobby'; tell(r); tryBegin(r); } break;
       case 'desync': if (s && r.phase === 'fight' && m.id === r.id) { console.log('desync', JSON.stringify(r.play), m.n | 0); if (r.re === r.id) { finish(r, 'desync', -1); tell(r); } else { r.seats[0] && r.seats[1] && (r.seats[0].pick = r.play[0], r.seats[1].pick = r.play[1], begin(r, true), r.re = r.id); } } break;
       // 兩台要直接連線時互相交換的資料，原樣轉給對方，不看也不記
-      case 'sig': if (s && ['offer', 'answer', 'ice'].includes(m.k) && typeof m.s === 'string' && (s.sigs = (s.sigs || 0) + 1) < 400) { const p = r.seats.find(q => q && q !== s); if (p) send(p.ws, { t: 'sig', k: m.k, s: m.s }); } break;
+      case 'sig': if (s && ['offer', 'answer', 'ice', 'name'].includes(m.k) && typeof m.s === 'string' && (s.sigs = (s.sigs || 0) + 1) < 400) { const p = r.seats.find(q => q && q !== s); if (p) send(p.ws, { t: 'sig', k: m.k, s: m.s }); } break;
       case 'leave': leave(ws); break;
     }
   });

@@ -7,7 +7,7 @@ let fail = 0; const sz = process.argv[3] ? [+process.argv[3]] : NETS.map((_, i) 
 for (const ni of sz) { const [name, D, J, L, U] = NETS[ni]; /* U 直連：不照順序、掉了不補 */ const A = { roll: 0, frames: 0, stall: 0, max: 0, sum: 0, same: 0, dup: 0, ev: 0, miss: 0, gap: 0 };
   for (let g = 0; g < N; g++) {
     let t = 1000; const skew = [0, 31337.5], q = [], last = [0, 0], id = g % 250 + 1, cfg = { a: G.ORDER[g % 10], b: G.ORDER[(g * 3 + 1) % 10], seed: g * 7919 + 3, id, motion: g % 2, loose: [g % 2, 0] };
-    const mk = i => new G.Roll({ ...cfg, me: i, delay: G.netDelay(D * 2 + J), now: () => t + skew[i], lossy: () => !!U, send: b => { if (U) { if (R() >= L) q.push([t + D + R() * J, 1 - i, b]); return true; } let at = t + D + (R() * 2 - 1) * J + (R() < L ? 200 + D : 0); at = Math.max(at, last[i]); last[i] = at; q.push([at, 1 - i, b]); } });
+    const mk = i => new G.Roll({ ...cfg, me: i, delay: G.netDelay(D * 2 + J), now: () => t + skew[i], lossy: () => !!U, every: () => +process.env.EVERY || 3, send: b => { A.sent = (A.sent || 0) + 1; if (U) { if (R() >= L) q.push([t + D + R() * J, 1 - i, b]); return true; } let at = t + D + (R() * 2 - 1) * J + (R() < L ? 200 + D : 0); at = Math.max(at, last[i]); last[i] = at; q.push([at, 1 - i, b]); } });
     const P = [mk(0), mk(1)], ai = P.map((p, i) => new G.AI(p.sim, i, 2 + (g + i) % 2)), acc = [0, 0], ev = [[], []], fps = [1000 / 60, g % 3 === 0 ? 1000 / 31 : 1000 / 60 + .01], nx = [t, t + 400]; let end = 0, hold = 0, pr = [t, t + 400];
     while (t < 1000 + 900e3) {
       t += 2; for (let k = 0; k < q.length;) if (q[k][0] <= t) { const [, to, b] = q.splice(k, 1)[0]; P[to].recv(b); } else k++;
@@ -21,6 +21,6 @@ for (const ni of sz) { const [name, D, J, L, U] = NETS[ni]; /* U 直連：不照
     const cnt = (a, y) => a.filter(e => e.type === y).length; for (const e of ev) { for (const k of ['ko', 'match', 'round', 'timeup']) if (cnt(e, k) !== cnt(tr, k)) { fail++; console.log('大事件次數不對', name, g, k, cnt(e, k), cnt(tr, k)); } A.ev += cnt(tr, 'hit'); A.dup += Math.max(0, cnt(e, 'hit') - cnt(tr, 'hit')); A.miss += Math.max(0, cnt(tr, 'hit') - cnt(e, 'hit')); }
     for (const p of P) { A.roll += p.stat.roll; A.frames += p.stat.frames; A.stall += p.stat.stall; A.max = Math.max(A.max, p.stat.max); A.sum += p.stat.hist.reduce((s, v, i) => s + v * i, 0); A.same += p.same; }
   }
-  console.log(`${name}±${J} 塞${L * 100}%：${N}場 ${A.frames}格 核對${A.same}次｜倒回${(A.roll / A.frames * 100).toFixed(1)}%的格 平均${(A.sum / (A.roll || 1)).toFixed(1)} 最多${A.max}｜停等${(A.stall / A.frames * 100).toFixed(2)}%｜打擊特效多演${(A.dup / A.ev * 100).toFixed(1)}% 少演${(A.miss / A.ev * 100).toFixed(1)}%`);
+  console.log(`${name}±${J} 塞${L * 100}%：${N}場 ${A.frames}格 核對${A.same}次｜倒回${(A.roll / A.frames * 100).toFixed(1)}%的格 平均${(A.sum / (A.roll || 1)).toFixed(1)} 最多${A.max}｜停等${(A.stall / A.frames * 100).toFixed(2)}%｜每秒送${(A.sent / A.frames * 60).toFixed(0)}包｜打擊特效多演${(A.dup / A.ev * 100).toFixed(1)}% 少演${(A.miss / A.ev * 100).toFixed(1)}%`);
 }
 console.log(fail ? '有問題 ' + fail : '全部對得上'); process.exit(fail ? 1 : 0);
