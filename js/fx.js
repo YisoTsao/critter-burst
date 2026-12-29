@@ -9,7 +9,12 @@ const EL = G.EL = {
   light: { c: '#ffe9a0', hot: '#ffffff', deep: '#f0b429', rgb: [255, 232, 160], name: '光' },
   qi: { c: '#4fe0ae', hot: '#e6fff4', deep: '#12715e', rgb: [79, 224, 174], name: '氣' },
   flash: { c: '#ff2d78', hot: '#ffffff', deep: '#5a0a3a', rgb: [255, 45, 120], name: '閃' },
-  volt: { c: '#4db4ff', hot: '#eafcff', deep: '#3a35d8', rgb: [77, 150, 255], name: '電' }
+  volt: { c: '#4db4ff', hot: '#eafcff', deep: '#3a35d8', rgb: [77, 150, 255], name: '電' },
+  ice: { c: '#74dcff', hot: '#f2fdff', deep: '#17418f', rgb: [116, 220, 255], name: '冰' },
+  bloom: { c: '#ff7fb5', hot: '#fff0f7', deep: '#8e1f5e', rgb: [255, 127, 181], name: '花' },
+  stone: { c: '#ffab2e', hot: '#fff0c0', deep: '#6b3418', rgb: [255, 171, 46], name: '岩' },
+  star: { c: '#a277ff', hot: '#fff3c4', deep: '#2b1466', rgb: [162, 119, 255], name: '星' },
+  venom: { c: '#a6ef2e', hot: '#f4ffcf', deep: '#3c1566', rgb: [166, 239, 46], name: '毒' }
 };
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`; G.rgba = rgba;
 // 軟光點貼圖
@@ -79,11 +84,11 @@ const DRAW = {
   dust(S, m, g, q, u) { nor(m); m.globalAlpha = .32 * (1 - u); m.fillStyle = '#cfc4e6'; m.beginPath(); m.ellipse(q.x, q.y, q.r * (1 + u * 1.2), q.r * (.55 + u * .5), 0, 0, 7); m.fill(); },
   smoke(S, m, g, q, u) { nor(m); m.globalAlpha = .5 * (1 - u) * (q.o || 1); m.fillStyle = q.col || '#1c1220'; m.beginPath(); m.arc(q.x, q.y, q.r * (1 + u * 1.6), 0, 7); m.fill(); },
   // 打擊閃光（所有元素共用的白星，下面墊深色讓輪廓看得清楚）
-  pow(S, m, g, q, u) { const r = q.r * (.7 + .5 * Math.sqrt(u)), a = 1 - u; nor(m); m.globalAlpha = a * .5; m.fillStyle = q.deep; burst(m, q.x, q.y, r * .34, r * 1.12, q.n, q.s, .2); add(m); m.globalAlpha = a; m.fillStyle = q.col; burst(m, q.x, q.y, r * .3, r, q.n, q.s, .15); m.fillStyle = '#fff'; burst(m, q.x, q.y, r * .24, r * .72, q.n, q.s, .11); if (u < .5) { m.beginPath(); m.arc(q.x, q.y, r * .32 * (1 - u), 0, 7); m.fill(); } blob(g, q.x, q.y, r * 1.5, q.col, a); blob(m, q.x, q.y, r * .8, q.col, a * .32); },
+  pow(S, m, g, q, u) { const r = q.r * (.7 + .5 * Math.sqrt(u)), a = 1 - u; nor(m); m.globalAlpha = a * .5; m.fillStyle = q.deep; burst(m, q.x, q.y, r * .34, r * 1.12, q.n, q.s, .2); add(m); m.globalAlpha = a; m.fillStyle = q.col; burst(m, q.x, q.y, r * .3, r, q.n, q.s, .15); m.fillStyle = '#fff'; burst(m, q.x, q.y, r * .24, r * .72, q.n, q.s, .11); if (u < .5) { m.beginPath(); m.arc(q.x, q.y, r * .32 * (1 - u), 0, 7); m.fill(); } blob(g, q.x, q.y, r * 1.5, q.col, q.dim ? a * .4 : a); blob(m, q.x, q.y, r * .8, q.col, a * (q.dim ? .15 : .32)); },
   ring(S, m, g, q, u) { const e = 1 - Math.pow(1 - u, 3), r = lerp(q.r0, q.r1, e); add(m); m.globalAlpha = g.globalAlpha = (1 - u) * (q.o || 1); m.strokeStyle = g.strokeStyle = q.col; m.lineWidth = q.w * (1 - u) + .5; g.lineWidth = m.lineWidth * 2.4; for (const c of [m, g]) { c.beginPath(); c.ellipse(q.x, q.y, r, r * (q.fy || 1), 0, 0, 7); c.stroke(); } },
   // 光：筆直的稜線、四角星、六角光斑
   ray(S, m, g, q, u) { add(m); const l = q.l * (.4 + .6 * Math.sqrt(u)), a = 1 - u * u; for (const [d, col] of [[-3, '#ff5a6e'], [0, '#fff6cf'], [3, '#5ac8ff']]) { m.globalAlpha = a * (d ? .55 : 1); m.fillStyle = col; const nx = -Math.sin(q.a) * d, ny = Math.cos(q.a) * d; lens(m, q.x + Math.cos(q.a) * q.i + nx, q.y + Math.sin(q.a) * q.i + ny, q.x + Math.cos(q.a) * l + nx, q.y + Math.sin(q.a) * l + ny, q.w * (1 - u), 0); } g.globalAlpha = a * .7; g.fillStyle = '#ffe28a'; lens(g, q.x, q.y, q.x + Math.cos(q.a) * l, q.y + Math.sin(q.a) * l, q.w * 3 * (1 - u), 0); },
-  star(S, m, g, q, u) { add(m); const s = Math.sin(PI * Math.min(1, u * 1.15)), r = q.r * s; m.globalAlpha = 1; m.fillStyle = q.col || '#fff4c4'; star4(m, q.x, q.y, r, q.a || 0); m.fillStyle = '#fff'; star4(m, q.x, q.y, r * .6, q.a || 0, .14); blob(g, q.x, q.y, r * .8, q.gc || '#ffd86b', .8 * s); },
+  star(S, m, g, q, u) { add(m); const s = Math.sin(PI * Math.min(1, u * 1.15)), r = q.r * s; m.globalAlpha = 1; m.fillStyle = q.col || '#fff4c4'; star4(m, q.x, q.y, r, q.a || 0); m.fillStyle = '#fff'; star4(m, q.x, q.y, r * .6, q.a || 0, .14); blob(g, q.x, q.y, r * .8, q.gc || '#ffd86b', .8 * s * Math.min(1, 120 / (r + 1))); },
   hex(S, m, g, q, u) { add(m); const r = q.r * (.8 + u * .5); m.globalAlpha = (1 - u) * .75; m.strokeStyle = q.col; m.lineWidth = 2.4; const p = c => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + q.a; c[i ? 'lineTo' : 'moveTo'](q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); } c.closePath(); }; p(m); m.stroke(); m.globalAlpha = (1 - u) * .2; m.fillStyle = q.col; m.fill(); },
   // 氣：毛筆渦、落葉
   brush(S, m, g, q, u) { const e = 1 - Math.pow(1 - u, 2.4), r = lerp(q.r0, q.r1, e), sw = q.sw * e; nor(m); brush(m, q.x, q.y, r * 1.03, r * (q.fy || 1) * 1.03, q.a0 + sw, q.a0 + sw + q.len, q.w * (1 - u * .8) * 1.5, '#0b3b36', (1 - u) * .7, q.rot); brush(m, q.x, q.y, r, r * (q.fy || 1), q.a0 + sw, q.a0 + sw + q.len, q.w * (1 - u * .8), q.col || '#b9ffe4', (1 - u * u), q.rot); add(g); brush(g, q.x, q.y, r, r * (q.fy || 1), q.a0 + sw, q.a0 + sw + q.len, q.w * 1.4 * (1 - u), '#2fbf92', (1 - u) * .22, q.rot); },
@@ -100,10 +105,12 @@ const DRAW = {
   gl(S, m, g, q, u) { add(m); const a = (1 - u) * q.o; blob(m, q.x, q.y, q.r * (1 + u * .4), q.col, a); blob(g, q.x, q.y, q.r * 1.3, q.col, a); },
   text(S, m, g, q, u) { }
 };
+G.DRAW = DRAW; G.HITS = {}; // fx2.js 會加新的粒子和打擊效果
+Object.assign(G, { h1, blobTex: glow });
 // ---------- 打中時依元素噴不同東西 ----------
 FX.prototype.hit = function (e, dir) {
   const { x, y, el, pow } = e, c = EL[el], s = R(0, 99), P = pow;
-  this.add({ k: 'pow', x, y, r: [0, 58, 98, 140][P], n: 7 + P * 2, s, life: 9 + P * 3, col: c.c, deep: c.deep });
+  this.add({ k: 'pow', x, y, r: [0, 58, 98, 140][P], n: 7 + P * 2, s, life: 9 + P * 3, col: c.c, deep: c.deep, dim: e.dim });
   this.light(x, y, 260 + P * 120, el, 1);
   if (P > 1) this.distort(x, y, 20, 90 + P * 70, 12 + P * 3, .06 + P * .03);
   switch (el) {
@@ -111,6 +118,7 @@ FX.prototype.hit = function (e, dir) {
     case 'light': for (let i = 0; i < 4 + P * 2; i++) this.add({ k: 'ray', x, y, a: R(0, TAU), i: 12, l: R(90, 120 + P * 60), w: R(3, 7), life: R(12, 20) }); this.add({ k: 'star', x, y, r: 70 + P * 34, life: 18, a: 0 }); for (let i = 0; i < P * 2; i++) this.add({ k: 'hex', x: x + R(-60, 60), y: y + R(-50, 50), r: R(10, 26), a: R(0, 1), col: pick(['#ffe9a0', '#8fd8ff', '#ff9fc0']), life: R(16, 30) }); break;
     case 'qi': for (let i = 0; i < 2 + P; i++) this.add({ k: 'brush', x, y, r0: 14, r1: R(50, 60 + P * 40), a0: R(0, TAU), len: R(2, 3.6), sw: R(.6, 1.6), w: 9 + P * 6, life: R(16, 26), rot: R(-.4, .4), fy: R(.6, 1) }); this.distort(x, y, 10, 110 + P * 60, 18, .1 + P * .04, .5); for (let i = 0; i < P * 4; i++) { const a = R(0, TAU), v = R(3, 9); this.add({ k: 'leaf', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1, r: R(5, 10), r0: R(0, 6), w: R(-.3, .3), life: R(30, 60), col: pick(['#7df0c4', '#2fae88', '#d8fff0']) }); } break;
     case 'flash': { const a = R(-.7, .7), l = 90 + P * 70; this.add({ k: 'slash', x0: x - Math.cos(a) * l * dir, y0: y - Math.sin(a) * l, x1: x + Math.cos(a) * l * dir, y1: y + Math.sin(a) * l, w: 4 + P * 3, life: 13 + P * 3 }); for (let i = 0; i < 3 + P * 4; i++) this.add({ k: 'shard', x, y, vx: dir * R(1, 9) + R(-3, 3), vy: R(-4, 8), g: .3, r: R(5, 13), r0: R(0, 6), w: R(-.4, .4), life: R(16, 32), col: pick(['#fff', '#ff2d78', '#1b0a26', '#ff8fb8']) }); break; }
+    default: if (G.HITS[el]) G.HITS[el](this, e, dir, P); break;
     case 'volt': this.add({ k: 'zap', x, y, r: 70 + P * 46, n: 3 + P * 2, w: 2 + P * 1.2, s, life: 14 + P * 3 }); this.spark(x, y, 6 + P * 6, '#9fe8ff', 9 + P * 3, { g: .5 }); this.spark(x, y, 2 + P * 2, '#ffe14d', 8 + P * 3, { g: .5 }); break;
   }
   if (el !== 'volt') this.spark(x, y, 3 + P * 3, c.hot, 8 + P * 3, { a: dir < 0 ? PI : 0, sp: 1 });

@@ -2,7 +2,7 @@
 // 遊戲規則在兩邊的瀏覽器裡跑，這裡不算勝負、不存檔、不記名字或位址。
 const http = require('http'), crypto = require('crypto'), { WebSocketServer } = require('ws');
 const LIM = { rooms: 300, conns: 700, perIp: 16, msg: 400, rate: 150, burst: 400, makes: 30, joins: 60, win: 10 * 60e3, idle: 10 * 60e3, life: 4 * 3600e3, away: +process.env.AWAY_MS || 30e3, awayAll: 90e3, ping: +process.env.PING_MS || 5e3 };
-const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CHARS = ['fire', 'light', 'qi', 'flash', 'volt'];
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CHARS = ['fire', 'light', 'qi', 'flash', 'volt', 'ice', 'bloom', 'stone', 'star', 'venom'];
 const ORIGIN = /^https:\/\/critter-burst([a-z0-9-]*-yisotsaos-projects)?\.vercel\.app$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const rooms = new Map(), ips = new Map(), now = () => Date.now(), t0 = now();
 

@@ -30,8 +30,8 @@ class Stage {
     const z = cam.z, GY = cam.gy, px = (k) => -cam.x * k, hor = GY - 70 * z + cam.y * z * .85; // hor：地面後緣
     const layer = (img, k, bot, zz) => { const w = img.width * zz, h = img.height * zz; x.drawImage(img, 640 - w / 2 + px(k) * zz + cam.sx * k, bot - h, w, h); };
     x.fillStyle = '#0b0b2a'; x.fillRect(0, 0, W, H); const zf = 1 + (z - 1) * .15; layer(this.sky, .06, 612 + cam.y * .1, zf); layer(this.mt, .18, hor + 10 + (cam.y * .1), 1 + (z - 1) * .3); layer(this.mid, .42, hor + 26, .9 + (z - 1) * .6);
-    // 五盞大燈籠：掛在塔前，代表五種元素
-    const zz = .9 + (z - 1) * .6; G.ORDER.forEach((k, i) => { const X = 640 + ((i - 2) * 178 - cam.x * .42 * 1) * zz + cam.sx * .42, Y = hor - (300 + (i % 2 ? 26 : 0) + (i === 2 ? 40 : 0)) * zz; lantern(x, X, Y, 34 * zz, G.EL[k].c, G.EL[k].name, lit[k] || .0, Math.sin(t * .02 + i) * .05); });
+    // 十盞燈籠：掛在塔前，代表十種元素
+    const zz = .9 + (z - 1) * .6; G.ORDER.forEach((k, i) => { const c = i % 5 - 2, up = i < 5, X = 640 + (c * 186 + (up ? 0 : c < 0 ? 60 : c > 0 ? -60 : 0) - cam.x * .42) * zz + cam.sx * .42, Y = hor - (up ? 318 + (c ? 0 : 34) - Math.abs(c) * 12 : 214 - Math.abs(c) * 10) * zz; if (!up && !c) return lantern(x, 640 + (0 - cam.x * .42) * zz, hor - 226 * zz, 25 * zz, G.EL[k].c, G.EL[k].name, lit[k] || .0, Math.sin(t * .02 + i) * .05); lantern(x, X, Y, (up ? 32 : 25) * zz, G.EL[k].c, G.EL[k].name, lit[k] || .0, Math.sin(t * .02 + i) * .05); });
     layer(this.rail, .82, hor + 34 * z, .92 * z);
     // 石板地
     x.drawImage(this.floor, 0, 0, 64, 256, 0, hor, W, H - hor); x.strokeStyle = 'rgba(18,10,34,.55)'; x.lineWidth = 2.2; const top = hor, bot = H + 20; x.beginPath(); for (let i = -14; i <= 14; i++) { const wx = i * 130; const a = 640 + (wx - cam.x) * z * .84 + cam.sx, b = 640 + (wx - cam.x) * z * 1.5 + cam.sx; x.moveTo(a, top); x.lineTo(b, bot); } for (const k of [0, .1, .26, .5, .82]) { const y = lerp(top, bot, k); x.moveTo(0, y); x.lineTo(W, y); } x.stroke(); x.strokeStyle = 'rgba(190,150,220,.13)'; x.lineWidth = 1.6; x.beginPath(); for (const k of [0.006, .11, .27, .51, .83]) { const y = lerp(top, bot, k) + 1; x.moveTo(0, y); x.lineTo(W, y); } x.stroke();

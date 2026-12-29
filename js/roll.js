@@ -2,7 +2,7 @@
 // 不碰網路也不碰畫面：send 由外面給，收到的封包丟進 recv。瀏覽器和 Node 測試共用。
 (function (root) {
 const G = root.G = root.G || {};
-const MAX = 10, KEEP = MAX + 3, EVERY = 30, HEAD = 28, MASK = 0x1ff, FMS = 1000 / 60;
+const MAX = 10, KEEP = MAX + 3, EVERY = 30, HEAD = 28, MASK = 0x7ff, FMS = 1000 / 60;
 const HOLD = { ko: 1, timeup: 1, match: 1 }; // 這幾件大事等確定了才演出
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // 依照兩人之間的來回時間（毫秒）決定自己的按鍵晚幾格生效

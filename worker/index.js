@@ -3,7 +3,7 @@
 // 沒人說話十幾秒，房間會休眠（不算時間），連線不會斷；所以要記得的事都存起來，計時用鬧鐘。
 import { DurableObject } from 'cloudflare:workers';
 const LIM = { msg: 400, sig: 4096, rate: 150, burst: 400, idle: 10 * 60e3, life: 4 * 3600e3, away: 30e3, awayAll: 90e3, quiet: 20e3, quietLobby: 150e3, socks: 10 };
-const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CHARS = ['fire', 'light', 'qi', 'flash', 'volt'];
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CHARS = ['fire', 'light', 'qi', 'flash', 'volt', 'ice', 'bloom', 'stone', 'star', 'venom'];
 const ORIGIN = /^https:\/\/critter-burst([a-z0-9-]*-yisotsaos-projects)?\.vercel\.app$/, LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 // 房間不指定地區，就會開在離開房間那個人最近的機房。at 只給連線測試頁比較用
 const SPOTS = ['apac', 'apac-ne', 'apac-se', 'wnam'];
