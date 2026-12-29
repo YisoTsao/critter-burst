@@ -39,9 +39,10 @@ details{max-width:820px;width:100%;color:#dccdbd;font-size:15px}summary{cursor:p
 .touch #wrap{width:min(100%,calc((100dvh - 12px)*16/9));min-width:0}
 .touch #pad{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));max-width:none;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;align-items:flex-end}
 .touch #pad button,.touch #stick{pointer-events:auto;opacity:.8}.touch details{display:none}
-.touch #moves{position:fixed;z-index:2;right:max(10px,env(safe-area-inset-right));top:86px;width:196px;gap:6px;justify-content:flex-end}.touch #moves button{min-height:38px;padding:0 9px;font-size:13px;opacity:.86}
+.touch #moves{position:fixed;z-index:2;right:max(10px,env(safe-area-inset-right));top:58px;width:196px;gap:6px;justify-content:flex-end}.touch #moves button{min-height:38px;padding:0 9px;font-size:13px;opacity:.86}
 .touch .bar{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(44%,380px);gap:4px}.touch .grp{gap:4px;flex-wrap:wrap;justify-content:center}.touch .grp>span{display:none}.touch .bar button{min-height:32px;padding:0 9px;font-size:13px;opacity:.86}}
 #opt{display:none}
+@media (orientation:landscape){.touch #moves .y{display:none}}
 @media (orientation:landscape){.touch #opt{display:block;position:fixed;bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:30px;font-size:13px;opacity:.8;z-index:2}.touch .bar{display:none;bottom:42px;background:#2a211ce8;padding:10px;border-radius:10px;width:min(60%,440px)}.touch .bar.open{display:flex}.touch .bar button{min-height:38px;opacity:1}}
 </style>
 </head>
