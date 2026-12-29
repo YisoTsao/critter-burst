@@ -25,11 +25,18 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;border
 #pad{display:none;width:100%;max-width:760px;justify-content:space-between;gap:12px;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad div{display:flex;gap:10px}#pad button{width:62px;height:62px;padding:0;border-radius:50%;font-size:20px;touch-action:none}#pad .hit{background:var(--rust);border-color:#d97a3d}
 #pad button.dn{filter:brightness(1.4)}
-@media (hover:none) and (pointer:coarse){#pad{display:flex}#keys{display:none}
- @media (orientation:landscape){body{padding-top:6px;gap:6px}#wrap{width:min(100%,calc((100dvh - 64px)*16/9))}#pad{position:fixed;left:0;right:0;bottom:60px;max-width:none;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}#pad button{pointer-events:auto;opacity:.82}.bar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start}.grp>span{display:none}.grp button{white-space:nowrap}}}
+.touch #pad{display:flex}.touch #keys{display:none}
+.touch .bar{gap:8px 10px}
+@media (orientation:landscape){.touch body,.touch{overflow:hidden}
+.touch body{padding:6px;gap:0;position:relative;height:100dvh;justify-content:center}
+.touch #wrap{width:min(100%,calc((100dvh - 12px)*16/9));min-width:0}
+.touch #pad{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));max-width:none;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
+.touch #pad button{pointer-events:auto;opacity:.8}
+.touch .bar{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(44%,380px);gap:4px}.touch .grp{gap:4px;flex-wrap:wrap;justify-content:center}.touch .grp>span{display:none}.touch .bar button{min-height:32px;padding:0 9px;font-size:13px;opacity:.86}}
 </style>
 </head>
 <body>
+<script>if(matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]touch/.test(location.search))document.documentElement.classList.add('touch')</script>
 <div id="wrap"><canvas id="cv" width="1280" height="720" aria-label="機師在工坊裡對打的畫面"></canvas><img id="ref" src="img/mech-ref.webp" alt="原圖裡的橘髮角色" hidden><div id="load">載入角色圖…</div></div>
 <p id="keys"><kbd>A</kbd> <kbd>D</kbd> 走　<kbd>J</kbd> 輕拳　<kbd>K</kbd> 重拳　往後拉＝擋　<kbd>S</kbd> 蹲　<kbd>W</kbd> 跳</p>
 <div id="pad"><div><button data-k="L" aria-label="往左">◀</button><button data-k="R" aria-label="往右">▶</button><button data-k="D" aria-label="蹲">▼</button></div><div><button class="hit" data-k="A">輕</button><button class="hit" data-k="B">重</button></div></div>

@@ -120,12 +120,12 @@ function part(x, n, st) {
   for (const c of P.c) {
     const [x0, y0, x1, y1] = c, w = x1 - x0, h = y1 - y0, a = tf(x0 + ox, y0 + oy, c[4]), b = tf(x1 + ox, y0 + oy, c[5]), d = tf(x1 + ox, y1 + oy, c[6]), e = tf(x0 + ox, y1 + oy, c[7]);
     const ex = a[0] + d[0] - b[0] - e[0], ey = a[1] + d[1] - b[1] - e[1];
-    if (ex * ex + ey * ey < .5) { quad(x, I, ax + x0, ay + y0, w, h, a, b, e, P); stat.q++; }
+    if (ex * ex + ey * ey < 2.6) { quad(x, I, ax + x0, ay + y0, w, h, a, b, e, P); stat.q++; }
     else { tri(x, I, ax + x0, ay + y0, w, h, a, b, e, a, b, e, P, 0); tri(x, I, ax + x0, ay + y0, w, h, [a[0] + ex * 0 + (b[0] + e[0] - d[0]) - a[0], b[1] + e[1] - d[1]], b, e, b, d, e, P, 1); stat.t += 2; }
   }
 }
 // 相鄰的格子多畫 0.6 像素，接縫才不會透光
-function quad(x, I, sx, sy, w, h, a, b, e, P) { const g = .6, l = Math.min(g, sx - P.a[0]), t = Math.min(g, sy - P.a[1]), r = Math.min(g, P.a[0] + P.a[2] - sx - w), u = Math.min(g, P.a[1] + P.a[3] - sy - h); x.save(); x.transform((b[0] - a[0]) / w, (b[1] - a[1]) / w, (e[0] - a[0]) / h, (e[1] - a[1]) / h, a[0], a[1]); x.drawImage(I, sx - l, sy - t, w + l + r, h + t + u, -l, -t, w + l + r, h + t + u); x.restore(); }
+function quad(x, I, sx, sy, w, h, a, b, e, P) { const g = 1, l = Math.min(g, sx - P.a[0]), t = Math.min(g, sy - P.a[1]), r = Math.min(g, P.a[0] + P.a[2] - sx - w), u = Math.min(g, P.a[1] + P.a[3] - sy - h); x.save(); x.transform((b[0] - a[0]) / w, (b[1] - a[1]) / w, (e[0] - a[0]) / h, (e[1] - a[1]) / h, a[0], a[1]); x.drawImage(I, sx - l, sy - t, w + l + r, h + t + u, -l, -t, w + l + r, h + t + u); x.restore(); }
 // o,b,e：這一格的原點、右上、左下對應到哪裡；p,q,r：要畫的三角形
 function tri(x, I, sx, sy, w, h, o, b, e, p, q, r, P) { const cx = (p[0] + q[0] + r[0]) / 3, cy = (p[1] + q[1] + r[1]) / 3, G1 = v => { const dx = v[0] - cx, dy = v[1] - cy, l = Math.hypot(dx, dy) || 1, k = 1 + 1.3 / l; return [cx + dx * k, cy + dy * k]; }; const A = G1(p), B = G1(q), C = G1(r); x.save(); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.lineTo(C[0], C[1]); x.closePath(); x.clip();
   const g = 1.5, l = Math.min(g, sx - P.a[0]), t = Math.min(g, sy - P.a[1]), R = Math.min(g, P.a[0] + P.a[2] - sx - w), u = Math.min(g, P.a[1] + P.a[3] - sy - h); x.transform((b[0] - o[0]) / w, (b[1] - o[1]) / w, (e[0] - o[0]) / h, (e[1] - o[1]) / h, o[0], o[1]); x.drawImage(I, sx - l, sy - t, w + l + R, h + t + u, -l, -t, w + l + R, h + t + u); x.restore(); }
@@ -159,14 +159,14 @@ V.event = function (e, sim) {
   const at = e.i != null && sim.f[1 - e.i];
   if (e.type === 'hit' && at && at.key === 'mech') { // 金屬火花，蓋不住拳頭
     const p = this.pose && this.pose[at.i], id = at.move && at.move.id, q = p ? G.toWorld(at, p, id === 'A1' || id === 'cA' || id === 'jA' ? p.F : p.B) : [e.x, e.y], x = q[0], y = q[1], d = at.face, b = e.pow > 1, fx = this.fx;
-    fx.add({ k: 'star', x: x + d * 12, y, r: b ? 70 : 46, life: b ? 9 : 7, a: R(-.2, .5), col: '#ffe9c4', gc: '#8a4a16' }); fx.add({ k: 'ring', x: x + d * 12, y, r0: 14, r1: b ? 84 : 52, w: b ? 5 : 3.4, col: '#ffcf8a', life: 11 }); for (let i = 0; i < (b ? 16 : 9); i++) { const a = (d > 0 ? 0 : PI) + R(-1.2, 1.2), v = R(4, b ? 14 : 10); fx.add({ k: 'spark', x: x + d * 12 + Math.cos(a) * 16, y: y + Math.sin(a) * 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 2, g: .5, life: R(12, 24), col: '#ffa93a', w: R(1.4, 2.8) }); } fx.dust(e.x, b ? 5 : 2, 4);
+    fx.add({ k: 'star', x: x + d * 24, y, r: b ? 66 : 42, life: b ? 9 : 7, a: R(-.2, .5), col: '#ffe9c4', gc: '#8a4a16' }); fx.add({ k: 'ring', x: x + d * 24, y, r0: 22, r1: b ? 84 : 54, w: b ? 4 : 2.6, col: '#ffcf8a', life: 11 }); for (let i = 0; i < (b ? 16 : 9); i++) { const a = (d > 0 ? 0 : PI) + R(-1.2, 1.2), v = R(4, b ? 14 : 10); fx.add({ k: 'spark', x: x + d * 24 + Math.cos(a) * 16, y: y + Math.sin(a) * 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 2, g: .5, life: R(12, 24), col: '#ffa93a', w: R(1.4, 2.8) }); } fx.dust(e.x, b ? 5 : 2, 4);
     this.fl[e.i] = b ? 3 : 2; this.shake(b ? 11 : 5); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: 'gear' }; return;
   }
   return ev.call(this, e, sim);
 };
 V.emit = function (sim, f, p) { // 揮拳只留一道淡淡的殘影
   if (f.key !== 'mech') return em.call(this, sim, f, p); const tr = this.trail[f.i], id = f.st === 'atk' && f.move ? f.move.id : null, m = id && f.move.d;
-  if (m && f.t >= m.su - 1 && f.t <= m.su + 2) { const q = G.toWorld(f, p, id === 'A1' || id === 'cA' || id === 'jA' ? p.F : p.B); tr.push({ x: q[0] - f.face * 10, y: q[1], t: 0, w: m.kind === 'A' ? 6 : 9, el: 'gear' }); } for (const q of tr) q.t++; while (tr.length && tr[0].t > 7) tr.shift();
+  if (m && m.kind !== 'A' && f.t >= m.su - 1 && f.t <= m.su + 2) { const q = G.toWorld(f, p, id === 'A1' || id === 'cA' || id === 'jA' ? p.F : p.B); tr.push({ x: q[0] - f.face * 10, y: q[1], t: 0, w: m.kind === 'A' ? 6 : 9, el: 'gear' }); } for (const q of tr) q.t++; while (tr.length && tr[0].t > 7) tr.shift();
 };
 // 橘色換成藍綠色，膚色和圍裙不動
 G.mechTint = function (img) { const w = img.width, h = img.height, c = G.mk(w, h), x = c.getContext('2d'); x.drawImage(img, 0, 0); const D = x.getImageData(0, 0, w, h), a = D.data; for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx < 40 || r < g || g < b) continue; const s = (mx - mn) / mx, k = Math.max(0, Math.min(1, (s - .54) / .12)); if (!k) continue; const hue = (g - b) / (mx - mn + 1e-6); if (hue > .82) continue; a[i] += (mn * .9 - r) * k; a[i + 1] += (mn + (mx - mn) * .62 - g) * k; a[i + 2] += (mn + (mx - mn) * .72 - b) * k; } x.putImageData(D, 0, 0); return c; };
