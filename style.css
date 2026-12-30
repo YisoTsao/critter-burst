@@ -225,7 +225,7 @@ html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
 .el{width:1em;height:1em;fill:currentColor;vertical-align:-.12em;filter:drop-shadow(0 0 .12em #150a22)}
 .who .g .el{width:.8em;height:.8em;margin:.1em}
 /* 最小也有 11px：CrazyGames 的小視窗只有 800 寬 */
-.mv>b small,.mv .in small,.mv .in i,.netbox .dim,.mvs footer,.mv em,.goal em,.who dl,.tile s,#netline small{font-size:max(.62em,11px)}
+.mv>b small,.mv .in small,.mv .in i,.netbox .dim,.mvs footer,.mv em,.goal em,.who dl,.tile s,#netline small{font-size:max(.78em,11px)}
 .mvs footer,.who dl{font-size:max(.88em,11px)}
 .mv .in small kbd{font-size:1em}.mv .in small{margin-top:.15em}
 .tile .lit{position:absolute;right:9%;bottom:27%;width:.7em;height:.7em;border-radius:50%;background:radial-gradient(circle,#fff,var(--c));box-shadow:0 0 .5em .1em var(--c)}
@@ -261,4 +261,5 @@ html:lang(en) .title .menu button{font-size:1.36em}html:lang(en) .touch .title .
 @media (max-width:860px){body:not(.touch) .title{padding:1.6% 4%}body:not(.touch) .title .menu button{padding-top:.3em;padding-bottom:.34em}body:not(.touch) .who{padding-top:.6em;padding-bottom:.6em;margin-top:.5%}body:not(.touch) .who p{line-height:1.3;margin:.15em 0 0}body:not(.touch) .who .lore+p{display:none}body:not(.touch) .pick .go{padding-top:.35em;padding-bottom:.35em}}
 @media (prefers-reduced-motion:reduce){.hero.in{animation:none}}
 .menu button small,.cnt{font-size:max(.6em,11px)}
+#ui .res p{text-wrap:balance}
 html:lang(en) .tile span{font-size:1.08em;letter-spacing:-.01em}html:lang(en) body:not(.touch) .who{font-size:.92em}html:lang(en) .touch .tile span{font-size:10.5px}
