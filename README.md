@@ -1,6 +1,6 @@
 # 這個 repo 放兩款遊戲
 
-| | 爆燈擂台 Critter Burst | 精緻角色版（暫名 Piston Petal） |
+| | 爆燈擂台 Critter Burst | 拳花繚亂 Brawl in Bloom（精緻角色版） |
 |---|---|---|
 | 檔案 | 最外層：`index.html`、`style.css`、`js/`，連線用 `worker/`、`server/` | 全部在 [`piston-petal/`](piston-petal/README.md) |
 | Vercel 專案 | critter-burst | piston-petal |

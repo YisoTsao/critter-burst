@@ -24,10 +24,10 @@ class Poster {
   }
 }
 G.Poster = Poster;
-// 遊戲名字的字樣。畫在中心 (0, 0)、寬約 w；名字有兩個字就分兩行，第一行配齒輪，第二行配櫻花。封面和開始畫面共用
+// 遊戲名字的字樣。畫在中心 (0, 0)、寬約 w；分兩行：英文第一個字一行、其餘一行，中文對半分。第一行配齒輪，第二行配櫻花。封面和開始畫面共用
 G.logo = (x, w, t) => {
-  const N = root.GAME_NAME.toUpperCase().split(' '), F = G.FONT, L = N.length > 1 ? [N[0], N.slice(1).join(' ')] : N, INK = '#2a1c14'; x.save(); x.letterSpacing = '2.5px'; x.scale(w / 520, w / 520); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.transform(1, -.05, -.1, 1, 0, 0);
-  const P = L.map((s, i) => { x.font = `900 100px ${F}`; const z = Math.min(150, 470 / x.measureText(s).width * 100); return { s, z, X: L.length > 1 ? (i ? 12 : -10) : 0, Y: 0 }; }); if (P[1]) { const h = (P[0].z + P[1].z) * .8; P[0].Y = -h / 2 + P[0].z * .4; P[1].Y = h / 2 - P[1].z * .4; }
+  const S = root.gameName(), zh = /[\u3000-\u9fff]/.test(S), N = S.toUpperCase().split(' '), F = G.FONT, L = zh ? [S.slice(0, S.length / 2), S.slice(S.length / 2)] : N.length > 1 ? [N[0], N.slice(1).join(' ')] : N, INK = '#2a1c14'; x.save(); x.letterSpacing = '2.5px'; x.scale(w / 520, w / 520); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.transform(1, -.05, -.1, 1, 0, 0);
+  const P = L.map((s, i) => { x.font = `900 100px ${F}`; const z = Math.min(zh ? 180 : 150, 470 / x.measureText(s).width * 100); return { s, z, X: L.length > 1 ? (i ? 12 : -10) : 0, Y: 0 }; }); if (P[1]) { const h = (P[0].z + P[1].z) * .8; P[0].Y = -h / 2 + P[0].z * .4; P[1].Y = h / 2 - P[1].z * .4; }
   const put = (kind, X, Y, r, a, c) => { x.save(); x.translate(X, Y); x.rotate(a); for (const [k, s] of [[1.12, '#fff3dc'], [1, INK], [.86, c[0]], [.5, INK], [.42, c[1]]]) { if (k > .6) { G.badge(x, kind, r * k); } else { x.beginPath(); x.arc(0, 0, r * k * (kind === 'petal' ? .5 : 1), 0, 7); } x.fillStyle = s; x.fill(); } x.restore(); }; const e = P[0], f = P[P.length - 1]; put('gear', -236, e.Y - e.z * .34, 54, t * .02, ['#e0a452', '#fff0c4']); put('petal', 236, f.Y + f.z * .26, 56, -.2 + Math.sin(t * .03) * .16, ['#ff9ec0', '#fff0f6']);
   for (const [w0, c] of [[34, '#fff3dc'], [20, INK]]) for (const q of P) { x.font = `900 ${q.z}px ${F}`; x.lineWidth = w0; x.strokeStyle = c; x.strokeText(q.s, q.X, q.Y); }
   P.forEach((q, i) => { x.font = `900 ${q.z}px ${F}`; const g = x.createLinearGradient(0, q.Y - q.z * .4, 0, q.Y + q.z * .4), C = i ? ['#fff4f8', '#ffb3cf', '#e8588f'] : ['#fff6d6', '#ffc062', '#e2701f']; g.addColorStop(0, C[0]); g.addColorStop(.52, C[1]); g.addColorStop(.54, C[2]); g.addColorStop(1, C[1]); x.fillStyle = g; x.fillText(q.s, q.X, q.Y); }); x.restore();

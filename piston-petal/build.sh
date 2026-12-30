@@ -7,5 +7,5 @@ rm -rf dist
 mkdir dist
 cp -R index.html style.css js img fonts dist/
 NAME=$(sed -n "s/.*GAME_NAME = '\([^']*\)'.*/\1/p" js/name.js)
-sed "s/Piston Petal/$NAME/g" index.html > dist/index.html
+sed -e "s/<title>[^<]*/<title>$NAME/" -e "s/\(og:title\" content=\"\)[^\"]*/\1$NAME/" index.html > dist/index.html
 if [ "$1" = zip ]; then sed -i '/name="robots"/d' dist/index.html; rm -f dist.zip; (cd dist && zip -qr -X ../dist.zip .); ls -l dist.zip; fi

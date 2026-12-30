@@ -7,7 +7,7 @@ let set = Object.assign({ sfx: .8, mus: .5, calm: CALM, lang: '' }, cg.get('set'
 const fixSel = () => { for (const k of ['a', 'b']) if (!K.includes(sel[k])) sel[k] = K[k === 'a' ? 0 : 1] || K[0]; if (!G.LEVELS[sel.lv]) sel.lv = 0; }; fixSel();
 const auto = () => { const l = cg.locale || (/crazygames/.test(document.referrer + location.hostname) ? 'en' : navigator.language || 'en'); return /^zh/i.test(l) ? 'zh' : 'en'; }; G.setLang(set.lang || auto()); if (q0.has('lang')) G.setLang(q0.get('lang'));
 const save = () => { cg.set('set', set); cg.set('sel', sel); cg.set('seen', seen); };
-document.title = window.GAME_NAME;
+const pageName = () => { document.title = window.gameName(); }; pageName();
 // ---------- 畫面和聲音 ----------
 const view = new G.View(cv, { q: 1, zmax: 1.75 }); view.stage = new G.Shop(); const poster = new G.Poster(view), au = new G.Audio(); let glOff = q0.has('nogl');
 if (!glOff) try { const O = window.OffscreenCanvas && !q0.has('dom') ? new OffscreenCanvas(2, 2) : document.createElement('canvas'); G.useBody(new G.Body(O)); if (!G.body() && window.OffscreenCanvas) G.useBody(new G.Body(document.createElement('canvas'))); if (G.body()) view.setQ(1); else console.warn('WebGL', 'off'); } catch (e) { console.warn('WebGL', e); }
@@ -115,10 +115,10 @@ const on = (sl, fn) => { for (const b of $$(sl, ui)) b.addEventListener('click',
 const drawLogo = (c, t) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.translate(c.width / 2, c.height / 2); G.logo(x, c.width * .86, t || 0); };
 function title() {
   run = null; sim = null; au.music('menu'); poster.set([sel.a, sel.b], sel.a === K[0] ? ['intro', 'idle'] : ['idle', 'idle']);
-  show('title', `<canvas class="logo" width="820" height="${window.GAME_NAME.includes(' ') ? 520 : 320}"></canvas><div class="col"><button class="b go" data-m="cpu" data-first>${T('開打')}</button><button class="b" data-m="pick">${T('選角色')}<small>${T('自己挑兩邊的角色和難度')}</small></button><button class="b" data-m="run">${T('五連戰')}<small>${T('越後面的對手越強')}</small></button>${touch || COARSE ? '' : `<button class="b" data-m="two">${T('雙人對打')}<small>${T('同一個鍵盤或兩支手把')}</small></button>`}</div><div class="row"><button class="sm" data-m="moves">${T('招式表')}</button><button class="sm" data-m="set">${T('設定')}</button><button class="sm" data-m="lang">${G.lang === 'zh' ? 'English' : '中文'}</button></div>`, 'title'); drawLogo($('.logo'));
+  show('title', `<canvas class="logo" width="820" height="520"></canvas><div class="col"><button class="b go" data-m="cpu" data-first>${T('開打')}</button><button class="b" data-m="pick">${T('選角色')}<small>${T('自己挑兩邊的角色和難度')}</small></button><button class="b" data-m="run">${T('五連戰')}<small>${T('越後面的對手越強')}</small></button>${touch || COARSE ? '' : `<button class="b" data-m="two">${T('雙人對打')}<small>${T('同一個鍵盤或兩支手把')}</small></button>`}</div><div class="row"><button class="sm" data-m="moves">${T('招式表')}</button><button class="sm" data-m="set">${T('設定')}</button><button class="sm" data-m="lang">${G.lang === 'zh' ? 'English' : '中文'}</button></div>`, 'title'); drawLogo($('.logo'));
   on('[data-m]', b => ({ cpu: () => wipe(() => start('cpu', sel.a, sel.b)), pick: () => pick('cpu'), run: () => pick('run'), two: () => pick('two'), moves: () => moves(sel.a, title, 'title'), set: () => settings(title, 'title'), lang: () => { lang(G.lang === 'zh' ? 'en' : 'zh'); title(); } })[b.dataset.m]());
 }
-function lang(l) { set.lang = l; G.setLang(l); save(); labels(); turnText(); view.plate = null; }
+function lang(l) { set.lang = l; G.setLang(l); pageName(); save(); labels(); turnText(); view.plate = null; }
 // 選角：兩邊一起選，後面就是兩位角色
 let pk = null; const EL = k => G.EL[k];
 function pick(m) {

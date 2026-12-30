@@ -1,6 +1,6 @@
-# Piston Petal（暫名）
+# 拳花繚亂（Brawl in Bloom）
 
-機師和 KOHANE・小羽的 2D 格鬥遊戲。四個拳腳鍵、用轉的必殺技、滿畫面的大招。正式版：和電腦打、五連戰、同一台鍵盤或兩支手把雙人對打。沒有練習場和線上對戰。
+九位角色的 2D 格鬥遊戲。中文介面顯示「拳花繚亂」，其他語言顯示 Brawl in Bloom。四個拳腳鍵、用轉的必殺技、滿畫面的大招。正式版：和電腦打、五連戰、同一台鍵盤或兩支手把雙人對打。沒有練習場和線上對戰。
 
 網址：https://piston-petal.vercel.app （不用登入）
 
@@ -8,11 +8,11 @@
 
 ## 改名字
 
-名字只寫在 `js/name.js` 一個地方。改完：
+名字只寫在 `js/name.js` 一個地方，英文和中文各一個。資料夾、Vercel 專案和網址還是 piston-petal，沒有跟著改。改完：
 
 1. `sh build.sh zip` 重新打包，標題會跟著換
 2. `node test/cover.js 資料夾`、`sh test/pack.sh 資料夾` 重做封面和短片
-3. 定名後刪掉 `index.html` 的 `noindex`（請搜尋引擎先不要收錄的那行），順手改這份說明和 `package.json`。Vercel 專案的名稱和網址另外改
+3. 想讓搜尋引擎找得到時，刪掉 `index.html` 的 `noindex`（請搜尋引擎先不要收錄的那行）。順手改這份說明和 `package.json`。Vercel 專案的名稱和網址另外改
 
 ## 操作
 
