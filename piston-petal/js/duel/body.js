@@ -13,8 +13,10 @@ V.solo = function (f, o, slot) { if (!B || !B.ok) return null; const N = this.ce
 V.solo2 = function (f, alt) { const N = this.cell(), k = this.kOf(), c = this.sc && this.sc.width === N ? this.sc : this.sc = G.mk(N, N), x = c.getContext('2d', { willReadFrequently: true }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, N, N); x.setTransform(k * f.face, 0, 0, -k, N / 2, N * .7); G.drawFighter(x, f, this.pose[f.i], this.v[f.i], { alt }); x.setTransform(1, 0, 0, 1, 0, 0); return c; };
 const isAlt = (f, sim) => sim.f[0].key === sim.f[1].key && f.i === 1; G.isAlt = isAlt;
 const f0 = V.fighter, sh0 = V.shape;
+// 顯示卡中途斷線（手機切出去、記憶體不夠）時改用 2D 畫：那條路要用的離屏畫布平常只留 8 像素，這時補成夠大的
+V.flat = function () { const N = this.cell(); if (this.A.width === N) return; this.A = G.mk(N, N); this.B = G.mk(N, N); this.ax = this.A.getContext('2d'); this.bx = this.B.getContext('2d'); };
 V.fighter = function (f, sim, want) {
-  if (!B || !B.ok || !FT[f.key]) return f0.call(this, f, sim, want); const x = this.x, q = this.q, N = this.cell(), k = this.kOf();
+  if (!B || !B.ok || !FT[f.key]) { this.flat(); return f0.call(this, f, sim, want); } const x = this.x, q = this.q, N = this.cell(), k = this.kOf();
   if (this.glf !== this.dn) { // 這一次畫面的第一個人：兩個一起畫好，主畫面只要取一次
     this.glf = this.dn; B.size(N); this.at = []; for (const e of sim.f) { const jx = sim.stop > 0 && ['hit', 'launch', 'cine'].includes(e.st) ? (Math.floor(this.t) % 2 ? 4 : -4) : 0, [sx, sy] = this.scr(e.x, e.y), X = (sx + jx) * q - N / 2, Y = sy * q - N * .7, ix = Math.floor(X), iy = Math.floor(Y), S = this.skin(e, sim), o = 4.6 * k / N, c = rgb(S.rl.col); const r = B.begin(k, e.face, N / 2 + X - ix, N * .7 + Y - iy); G.drawFighter(r, e, this.pose[e.i], this.v[e.i], { alt: isAlt(e, sim) }); B.end(e.i, { ov: S.O, ro: [S.rl.bx * o, S.rl.by * o], rc: [c[0], c[1], c[2], S.i] }); this.at[e.i] = [ix, iy]; }
     this.pic = B.pic();
@@ -25,7 +27,7 @@ V.fighter = function (f, sim, want) {
   if (want) for (const w of want) if (w.i === f.i) { const L = this.v[f.i].gh, M = N >> 1, P = this.pool = this.pool || []; let c = P.pop(); if (!c || c.width !== M) c = G.mk(M, M); const y = c.getContext('2d'); y.globalCompositeOperation = 'copy'; y.drawImage(C, f.i * N, 0, N, N, 0, 0, M, M); y.globalCompositeOperation = 'source-in'; const g = y.createLinearGradient(0, (N * .7 - 190 * k) / 2, 0, N * .35); g.addColorStop(0, EL[f.c.el].c); g.addColorStop(1, EL[f.c.el].deep); y.fillStyle = g; y.fillRect(0, 0, M, M); L.push({ c, s: 2, x: f.x, y: f.y, z: this.cam.z, t0: this.t, life: w.life, a: w.a }); if (L.length > 7) P.push(L.shift().c); }
 };
 // 剪影
-V.shape = function (f, sim, col, ox, oy) { if (!B || !B.ok) return sh0.call(this, f, sim, col, ox, oy); const q = this.q, N = this.cell(), [sx, sy] = this.scr(f.x, f.y), s = this.solo(f, { flat: [...rgb(col[0][0]), 1] }), x = this.x; x.setTransform(1, 0, 0, 1, 0, 0); col.forEach(([c, a, b], i) => { if (i) { B.end(f.i, { flat: [...rgb(c), 1] }); s[0] = B.pic(); } x.drawImage(s[0], s[1], 0, N, N, sx * q - N / 2 + a * q, sy * q - N * .7 + b * q, N, N); }); this.glf = -1; };
+V.shape = function (f, sim, col, ox, oy) { if (!B || !B.ok) { this.flat(); return sh0.call(this, f, sim, col, ox, oy); } const q = this.q, N = this.cell(), [sx, sy] = this.scr(f.x, f.y), s = this.solo(f, { flat: [...rgb(col[0][0]), 1] }), x = this.x; x.setTransform(1, 0, 0, 1, 0, 0); col.forEach(([c, a, b], i) => { if (i) { B.end(f.i, { flat: [...rgb(c), 1] }); s[0] = B.pic(); } x.drawImage(s[0], s[1], 0, N, N, sx * q - N / 2 + a * q, sy * q - N * .7 + b * q, N, N); }); this.glf = -1; };
 // ---------- 補間 ----------
 const tk = V.tick, dw = V.draw, rs = V.reset;
 const lists = v => [v.fx.p, v.fx.back, v.fx.fl, v.m0, v.m1, v.over && v.over.P];

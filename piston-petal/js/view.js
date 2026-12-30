@@ -225,7 +225,7 @@ class View {
   scr(x, y) { const m = this.cam; return [640 + (x - m.x) * m.z + m.sx, m.gy - (y - m.y) * m.z + m.sy]; }
   draw(sim, ui) {
     const x = this.x, g = this.gx, q = this.q, fx = this.fx, cam = this.cam, S = { m: x, g }; const [a, b] = sim.f;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, 640, 360); g.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.setTransform(q, 0, 0, q, 0, 0); this.stage.draw(x, cam, this.t, this.lit, 0); this.stage.petals(x, cam, this.t);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, 640, 360); g.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.imageSmoothingQuality = 'low'; /* 一定要每次設回來：設成 high 的話，每貼一張圖顯示卡都要先做一整串縮圖，大招會從 75 格掉到 15 格 */ x.setTransform(q, 0, 0, q, 0, 0); this.stage.draw(x, cam, this.t, this.lit, 0); this.stage.petals(x, cam, this.t);
     if (this.sup) { this.backdrop(S, this.sup); }
     this.world(x, q); this.world(g, .5);
     if (fx.flB.length) { G.drawFlames(S, fx.flB, true); }

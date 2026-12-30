@@ -9,7 +9,7 @@ class Poster {
   back(x, i, a) { const F = FT[this.k[i]], v = this.vw; v.t = this.t; v.calm = this.view && this.view.calm; F.fx.backdrop(v, x, { a: 1, t: 96, T: this.t + (a || 0) + 300, f: this.s.f[i] }, W, H); if (this.same && i && this.one == null) { x.globalCompositeOperation = 'color'; x.fillStyle = 'rgba(70,120,170,.5)'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; } }
   // q：畫布倍率；a：兩格之間的位置
   draw(x, q, a, o) {
-    if (!this.p) this.tick(); o = o || {}; const set = () => x.setTransform(q, 0, 0, q, 0, 0), B = G.body(); set(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.imageSmoothingQuality = 'high';
+    if (!this.p) this.tick(); o = o || {}; const set = () => x.setTransform(q, 0, 0, q, 0, 0), B = G.body(); set(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.imageSmoothingQuality = 'low';
     const one = this.one, cut = o.cut || [[700, 0], [580, 720]];
     if (one != null) this.back(x, one, 0); else { x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(cut[0][0], 0); x.lineTo(cut[1][0], H); x.lineTo(0, H); x.clip(); x.translate(-150, 0); this.back(x, 0, 0); x.restore(); x.save(); x.beginPath(); x.moveTo(W, 0); x.lineTo(cut[0][0], 0); x.lineTo(cut[1][0], H); x.lineTo(W, H); x.clip(); x.translate(150, 0); this.back(x, 1, 200); x.restore();
       set(); for (const [w, c] of [[22, '#2a1c14'], [13, '#fff3dc'], [4, '#e0a452']]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(cut[0][0] + 6, -40); x.lineTo(cut[1][0] - 6, H + 40); x.stroke(); } }
