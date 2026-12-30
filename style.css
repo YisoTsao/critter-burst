@@ -7,7 +7,7 @@
 @font-face{font-family:"Noto Sans TC";src:url(fonts/zh-900.woff2) format("woff2");font-weight:800 900;font-display:swap}
 /* 瀏海和圓角要避開的距離：CrazyGames 的 App 會給 --safe-area-inset-*，別的地方用瀏覽器自己的 */
 :root{--sal:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sar:var(--safe-area-inset-right,env(safe-area-inset-right,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
-:root{color-scheme:dark;--ink:#fff6e0;--deep:#150a22;--plum:#2c1840;--lamp:#ff8a2a;--gold:#ffd45e;--line:#5b3a70}
+:root{color-scheme:dark;--ink:#fff6e0;--deep:#0d0618;--plum:#231133;--cut:polygon(.7em 0,100% 0,calc(100% - .7em) 100%,0 100%);--lamp:#ff8a2a;--gold:#ffd45e;--line:#5b3a70}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#0b0618;color:var(--ink);font:500 16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app{position:absolute;left:0;top:0;width:var(--w,100vw);height:var(--h,100dvh);transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -18,24 +18,40 @@ canvas{display:block;width:100%;height:100%}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column}
-/* 首頁 */
-.title{justify-content:space-between;padding:3% 5% 2.6%;background:linear-gradient(90deg,rgba(12,5,24,.93) 0,rgba(12,5,24,.72) 34%,rgba(12,5,24,0) 62%)}
-h1{margin:0;font-weight:900;font-size:7cqw;line-height:1.02;letter-spacing:.02em;transform:skewX(-7deg);transform-origin:0 100%;color:#fff3cf;text-shadow:.32cqw .32cqw 0 #e4451c,.62cqw .62cqw 0 #3a0a1c}
-.sub{margin:.6em 0 0;font-size:1.5cqw;max-width:24em;color:#ffe3b8}
-.menu{display:grid;gap:.55em;width:25em;max-width:50%}
-.menu button,.go{position:relative;text-align:left;padding:.55em 1em .55em 1.1em;font-weight:900;font-size:1.3em;background:linear-gradient(90deg,#43215a,#2c1840);clip-path:polygon(0 0,100% 0,calc(100% - .9em) 100%,0 100%)}
-.menu button small{font-weight:500;font-size:.62em;color:#e8cfe8;margin-left:.9em}
-.menu button:hover,.menu button:focus-visible,.menu button.on{background:linear-gradient(90deg,#ff7a22,#d23a1e);color:#fff}
-.menu button:hover small,.menu button.on small,.menu button:focus-visible small{color:#fff0d8}
+/* 首頁：左邊招牌和玩法，右邊整塊留給角色 */
+.title{justify-content:space-between;padding:2.6% 4% 2.4%;background:linear-gradient(97deg,rgba(9,3,18,.95) 0,rgba(9,3,18,.86) 36%,rgba(9,3,18,0) 56%)}
+.brand em{display:block;font-style:normal;font-weight:900;font-size:1.35cqw;letter-spacing:.62em;color:var(--lamp)}
+h1{margin:.02em 0 0;font-weight:900;font-size:9.4cqw;line-height:1.04;letter-spacing:-.01em;white-space:nowrap;transform:skewX(-9deg);transform-origin:0 100%;color:#ff8a2a;background:linear-gradient(180deg,#fffbe6 18%,#ffd45e 46%,#ff6a1a 72%,#c4161c 96%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(.3cqw .3cqw 0 #5a0a18) drop-shadow(0 0 1.6cqw rgba(255,90,26,.45))}
+.sub{margin:.35em 0 0;font-size:1.5cqw;color:#ffe3c4}
+.side{width:46cqw}.side .row{margin-top:.9em}
+.menu{display:grid;gap:.5em}
+.title .menu{grid-template-columns:1fr 1fr;gap:.6em .35em}
+.menu button,.go{position:relative;text-align:left;padding:.5em 1.4em .5em 1.3em;font-weight:900;font-size:1.3em;background:linear-gradient(92deg,#4a2060,#241036);clip-path:var(--cut)}
+.menu button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1.15em;background:var(--lamp);clip-path:polygon(.7em 0,100% 0,calc(100% - .7em) 100%,0 100%)}
+.menu button{padding-left:1.7em}
+.title .menu button{padding-top:.52em;padding-bottom:.56em;font-size:1.42em;line-height:1.25}
+.title .menu button[data-m=cpu]:not(:hover,:focus-visible){background:linear-gradient(92deg,#e8481c,#8e1428)}
+.menu button b{font-weight:inherit}
+.menu button small{font-weight:500;font-size:.62em;color:#e8cfe8;margin-left:.9em;white-space:nowrap}
+.title .menu button small{display:block;margin:0;font-size:.6em;color:#f0dcec}
+.cnt{position:absolute;right:1.7em;top:.85em;font-style:normal;font-size:.68em;color:var(--gold);font-variant-numeric:tabular-nums}
+.menu button:hover,.menu button:focus-visible,.menu button.on{background:linear-gradient(92deg,#ffd45e,#ff7a22);color:#2a0b12;outline:0}
+.menu button:hover small,.menu button.on small,.menu button:focus-visible small,.menu button:hover .cnt,.menu button:focus-visible .cnt{color:#4a1418}
+.menu button:hover::before,.menu button:focus-visible::before,.menu button.on::before{background:#fff}
+.lnk{padding:.38em 1.35em;font-weight:700;background:rgba(74,40,96,.86);clip-path:polygon(.6em 0,100% 0,calc(100% - .6em) 100%,0 100%)}
+.lnk:hover,.lnk.on,.lnk:focus-visible{background:var(--gold);color:#2a0f1c;outline:0}
+.hero{position:absolute;right:4%;bottom:5%;text-align:right;pointer-events:none;text-shadow:0 0 .5em #0d0618,0 .08em .2em #0d0618}
+.hero em{display:block;font-style:normal;font-weight:700;font-size:1.5cqw;color:var(--c);filter:brightness(1.25)}
+.hero b{display:block;font-weight:900;font-size:4.4cqw;line-height:1.1;transform:skewX(-8deg)}
+.hero p{margin:.2em 0 0;font-size:1.35cqw;color:#fff}
+.hero.in{animation:whor .3s ease-out}
 .row{display:flex;gap:.6em;flex-wrap:wrap}
-.lnk{padding:.35em .9em;border:2px solid #7a5590;border-radius:2em;font-weight:700;background:rgba(21,10,34,.7)}
-.lnk:hover,.lnk.on{background:var(--gold);color:#2a0f1c;border-color:var(--gold)}
 /* 選角：後面的畫布就是舞台 */
 .pick{padding:2% 2.6% 1.6%;background:linear-gradient(0deg,rgba(14,6,26,.96) 0,rgba(14,6,26,.86) 19%,rgba(14,6,26,0) 36%),linear-gradient(180deg,rgba(14,6,26,.72) 0,rgba(14,6,26,0) 16%)}
 .pick header{display:flex;align-items:center;justify-content:space-between;gap:1em}
 h2{margin:0;font-weight:900;font-size:2.7cqw;transform:skewX(-6deg);color:#fff3cf}
 .pick h2{text-shadow:0 .1em 0 #150a22,0 0 .5em #150a22}
-.who{position:relative;width:25cqw;margin-top:1.2%;padding:1.1em 1.5em 1.2em 1.2em;background:linear-gradient(100deg,rgba(14,6,26,.9) 0,rgba(14,6,26,.74) 72%,rgba(14,6,26,.5));clip-path:polygon(0 0,100% 0,calc(100% - 2.2em) 100%,0 100%);border-left:.4em solid var(--c)}
+.who{position:relative;width:27cqw;margin-top:.7%;padding:.7em 1.5em .8em 1.2em;background:linear-gradient(100deg,rgba(14,6,26,.9) 0,rgba(14,6,26,.74) 72%,rgba(14,6,26,.5));clip-path:polygon(0 0,100% 0,calc(100% - 2.2em) 100%,0 100%);border-left:.4em solid var(--c)}
 .who.r{align-self:flex-end;clip-path:polygon(0 0,100% 0,100% 100%,2.2em 100%);padding:1.1em 1.2em 1.2em 3em;border-left:0;border-right:.4em solid var(--c)}
 .who.in{animation:who .22s ease-out}
 @keyframes who{from{transform:translateX(-14%);opacity:.2}}
@@ -43,13 +59,14 @@ h2{margin:0;font-weight:900;font-size:2.7cqw;transform:skewX(-6deg);color:#fff3c
 @keyframes whor{from{transform:translateX(14%);opacity:.2}}
 .who .g{position:absolute;right:.32em;top:.06em;font-weight:900;font-size:7.4cqw;line-height:1;color:var(--c);opacity:.92;transform:skewX(-6deg)}
 .who.r .g{right:.12em}
-.who b{display:block;font-weight:900;font-size:4cqw;line-height:1.08;color:#fff}
+.who b{display:block;font-weight:900;font-size:3.7cqw;line-height:1.05;color:#fff}
+.who .ep{display:block;font-style:normal;font-weight:700;color:var(--c);filter:brightness(1.3);line-height:1.3}.who .lore{color:#fff;font-weight:700}.who .lore+p{color:#d9c6ea}.who .sp+.sp{margin-top:.1em}.who .sp span{margin-left:.6em;color:#fff;font-weight:700}
 .who em{font-style:normal;font-weight:700;color:var(--c);filter:brightness(1.25)}
-.who p{margin:.35em 0 .6em;line-height:1.45;color:#f3e6fa}
-.who dl{display:grid;grid-template-columns:5em 1fr;gap:.28em .7em;margin:0;align-items:center;font-size:.92em}
+.who p{margin:.2em 0 0;line-height:1.36;color:#f3e6fa}
+.who dl{display:grid;grid-template-columns:5em 1fr;gap:.05em .7em;margin:.35em 0 0;align-items:center;font-size:.92em}
 .who dd{margin:0;height:.62em;background:rgba(255,255,255,.16);transform:skewX(-20deg)}
 .who dd i{display:block;height:100%;background:linear-gradient(90deg,var(--c),#fff)}
-.who .sp{margin:.7em 0 0;color:#e8cfe8}.who .sp strong{margin-left:.6em;font-weight:900;font-size:1.36em;color:#fff}
+.who .sp{margin:.3em 0 0;color:#e8cfe8}.who .sp strong{margin-left:.6em;font-weight:900;font-size:1.36em;color:#fff}
 .pick footer{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:1em;padding-bottom:.7em}
 .pick footer .seg{text-shadow:0 0 .4em #150a22}
 .tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.5cqw;flex:none;height:19%}
@@ -67,17 +84,19 @@ h2{margin:0;font-weight:900;font-size:2.7cqw;transform:skewX(-6deg);color:#fff3c
 .go{background:linear-gradient(90deg,#ff7a22,#d23a1e);padding-right:2em}
 .go:hover{background:#ffb02e;color:#2a0f1c}
 /* 面板 */
+.box{position:relative;background:linear-gradient(160deg,#2c1440,#160a24 70%);border-top:.28em solid var(--lamp);padding:1.3em 2em 1.4em;max-width:94%;max-height:94%;overflow:auto;display:flex;flex-direction:column;gap:.9em;box-shadow:0 1em 3em #0009}
+.res{align-items:flex-end;justify-content:center;padding:0 5%;background:linear-gradient(276deg,rgba(9,3,18,.95),rgba(9,3,18,.72) 38%,rgba(9,3,18,0) 62%)}
+.res h2{font-size:7.4cqw;line-height:1.05;text-align:right;color:var(--gold);text-shadow:.3cqw .3cqw 0 #8e1428}
+.res p{margin:.4em 0 1em;font-size:1.5cqw;text-align:right;max-width:26em}
+.res .menu{width:22em}
+blockquote{margin:.5em 0 .2em;padding:.5em 1.1em;font-weight:900;font-size:2cqw;line-height:1.35;text-align:right;max-width:20em;border-right:.22em solid var(--c)}
+blockquote em{display:block;font-style:normal;font-weight:700;font-size:.62em;color:var(--c);filter:brightness(1.25)}
 .panel{align-items:center;justify-content:center;background:rgba(10,4,20,.74)}
-.box{background:#241336;border:.2em solid #7a4f90;border-radius:1em;padding:1.3em 1.6em;max-width:94%;max-height:94%;overflow:auto;display:flex;flex-direction:column;gap:.9em}
-.box .menu{max-width:none}
 table{border-collapse:collapse;width:100%;font-size:max(1.32cqw,12px)}
 td,th{padding:.34em .7em;text-align:left;border-bottom:1px solid #4b2f60;vertical-align:top}
 th{color:#e7c6ff;font-weight:700}
 kbd{display:inline-block;min-width:1.7em;text-align:center;font-weight:900;font-size:.95em;line-height:1.5;padding:0 .4em;border-radius:.35em;background:#fff;color:#2a0f1c;margin:0 .1em}
 .tabs{display:flex;gap:.4em;flex-wrap:wrap}.tabs i{font-style:normal;font-weight:900;margin-right:.3em}.tabs .on i,.tabs .lnk:hover i{color:inherit!important}
-.res{align-items:flex-end;justify-content:center;padding:0 5%;background:linear-gradient(270deg,rgba(12,5,24,.92),rgba(12,5,24,.5) 40%,rgba(12,5,24,0) 66%)}
-.res h2{font-size:5.4cqw;line-height:1.1}
-.res p{margin:.2em 0 1em;font-size:1.6cqw}
 .set{display:grid;grid-template-columns:auto 14em;gap:.7em 1.2em;align-items:center}
 input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 #hint{line-height:1.75;text-align:center;position:absolute;left:50%;bottom:1.8%;transform:translateX(-50%);font-size:max(1.24cqw,11px);background:rgba(16,7,28,.82);padding:.4em 1em;border-radius:2em;white-space:nowrap}
@@ -141,12 +160,6 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 .touch.menu-on #cv{object-fit:cover}
 .touch.menu-on #ui{font-size:13px}
 .touch .scr{padding-left:max(18px,var(--sal));padding-right:max(18px,var(--sar));padding-bottom:max(8px,var(--sab));padding-top:10px}
-.touch .title{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(90deg,rgba(12,5,24,.8),rgba(12,5,24,.42) 46%,rgba(12,5,24,.88))}
-.touch h1{font-size:min(9.4cqw,calc(var(--h)*.23))}
-.touch .sub{font-size:14px;max-width:19em}
-.touch .menu{max-width:none;width:min(23em,46.5cqw);gap:7px}
-.touch .menu button,.touch .go{min-height:42px;font-size:17px}
-.touch .menu button small{font-size:12px}
 .touch .lnk{min-height:34px;padding:0 1em;display:inline-flex;align-items:center}
 .touch h2{font-size:21px}
 .touch .pick{padding-top:8px;padding-bottom:max(8px,var(--sab))}
@@ -159,7 +172,6 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 .touch .pick footer{padding-bottom:6px}
 .touch .pick .go{min-height:36px;font-size:16px}
 .touch .res{padding-left:5%;padding-right:5%}
-.touch .res h2{font-size:38px}.touch .res p{font-size:15px}
 .touch .box{padding:12px 18px;gap:8px;max-height:calc(100% - 4px)}
 .touch .pausebox .menu{grid-template-columns:1fr 1fr;width:29em}
 .touch .mvs{gap:4px}.touch .mvs .tabs{gap:4px}.touch .mvs .tabs .lnk{padding:0 .7em;min-height:32px}
@@ -167,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 .touch .mv .ar{width:1.6em;height:1.6em}
 .touch .mvs footer{font-size:12px}
 /* 很矮的畫面（小手機加上瀏覽器列） */
-.touch.short .who p:not(.sp){display:none}.touch.short .who{padding-top:4px;padding-bottom:5px}.touch.short .tiles{height:62px}.touch.short .lnk{min-height:30px}.touch.short .menu button{min-height:38px;padding-left:.8em}.touch.short .menu button small{font-size:11px;margin-left:.6em}.touch.short .mv{padding:2px 0}.touch.short .mv p{font-size:12px;line-height:1.35}
+.touch.short .who p:not(.sp){display:none}.touch.short .who{padding-top:4px;padding-bottom:5px}.touch.short .tiles{height:62px}.touch.short .lnk{min-height:30px}.touch.short .mv{padding:2px 0}.touch.short .mv p{font-size:12px;line-height:1.35}
 /* 直拿：蓋住，不能玩 */
 #turn{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:radial-gradient(90% 60% at 50% 36%,#5b2a5e,#150a22 75%)}
 #turn h2{font-size:28px;transform:none}
@@ -178,6 +190,18 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 @keyframes turn{0%,22%{transform:rotate(0)}58%,100%{transform:rotate(90deg)}}
 .rot #app{transform:translateX(var(--h)) rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}.who.in{animation:none}.ph{animation:none;transform:rotate(90deg)}}
+/* 手機：首頁左招牌右玩法，角色在中間偏後面 */
+.touch .title{flex-direction:row;align-items:center;gap:16px;background:linear-gradient(90deg,rgba(9,3,18,.8) 0,rgba(9,3,18,0) 44%,rgba(9,3,18,.78) 70%)}
+.touch .brand{flex:1 1 0;align-self:flex-start;padding-top:6px}.touch .brand em{font-size:11px;letter-spacing:.4em}
+.touch h1{font-size:min(9.6cqw,calc(var(--h)*.2))}.touch .sub{font-size:13px;max-width:15em}
+.touch .side{flex:none;width:min(37cqw,330px)}.touch .title .menu{grid-template-columns:1fr!important}.touch .side .row{margin-top:6px;gap:4px;flex-wrap:nowrap}.touch .side .lnk{padding:0 .8em;white-space:nowrap;font-size:12px}
+.touch .menu{gap:7px}.touch .title .menu{gap:5px}
+.touch .menu button,.touch .go{min-height:44px;font-size:17px}.touch .title .menu button{font-size:17px;padding-top:6px;padding-bottom:7px}
+.touch .menu button small,.touch .title .menu button small{font-size:11.5px}
+.touch .hero{left:max(18px,var(--sal));right:auto;bottom:max(10px,var(--sab));text-align:left}.touch .hero em{font-size:12px}.touch .hero b{font-size:26px}.touch .hero p{font-size:12px;max-width:19em}
+.touch.short .hero p{display:none}.touch.short .title .menu button{min-height:38px;padding-top:3px;padding-bottom:4px;line-height:1.15}.touch.short .title .menu{gap:4px}
+.touch .res h2{font-size:40px}.touch .res p{font-size:14px;margin:.3em 0 .7em}.touch blockquote{font-size:16px}.touch blockquote em{font-size:12px}
+.touch .who .lore+p{display:none}
 /* 連線對戰 */
 .netbox{align-items:center;text-align:center;min-width:24em}
 .netbox p{margin:0;max-width:26em}.netbox .err{color:#ffc27a;font-weight:700}.netbox .dim{font-size:.86em;color:#d9c6ea}
@@ -192,28 +216,18 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:2em}
 .bars u{width:.26em;height:40%;background:#6a5478;border-radius:1px}.bars u:nth-child(2){height:70%}.bars u:nth-child(3){height:100%}
 .q1 u:nth-child(1){background:#ff6b5e}.q2 u:nth-child(-n+2){background:var(--gold)}.q3 u{background:#7dffb0}
 #netmsg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:max(1.9cqw,15px);font-weight:900;padding:.6em 1.4em;border-radius:.8em;background:rgba(16,7,28,.9);color:var(--gold);white-space:nowrap}
-body:not(.touch) .title .menu{gap:.45em}body:not(.touch) .title .menu button{padding-top:.36em;padding-bottom:.36em}
 /* 英文版：標題字用 Lilita One，內文用 Nunito */
 :lang(en) body,html:lang(en) body{font-family:Nunito,"Noto Sans TC",sans-serif;font-weight:700}
 html:lang(en) :is(h1,h2,.menu button,.go,.tile span,.who b,.who .sp strong,.mv>b,#coach b,#netmsg,.code){font-family:"Lilita One","Noto Sans TC",sans-serif;font-weight:400}
-html:lang(en) h1{letter-spacing:.01em;line-height:.9;font-weight:400}
-html:lang(en) body:not(.touch) h1{font-size:7.7cqw}html:lang(en) .sub{max-width:30em}
 html:lang(en) .menu button small{font-family:Nunito,sans-serif;font-weight:700}
 html:lang(en) #btns b{font-size:clamp(11px,calc(var(--u)*3.3),15px);line-height:1.02;text-align:center;font-family:"Lilita One",sans-serif;font-weight:400}
 html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
 .el{width:1em;height:1em;fill:currentColor;vertical-align:-.12em;filter:drop-shadow(0 0 .12em #150a22)}
 .who .g .el{width:.8em;height:.8em;margin:.1em}
 /* 最小也有 11px：CrazyGames 的小視窗只有 800 寬 */
-.menu button small,.mv>b small,.mv .in small,.mv .in i,.netbox .dim,.mvs footer,.mv em,.goal em,.who dl,.tile s,#netline small{font-size:max(.62em,11px)}
+.mv>b small,.mv .in small,.mv .in i,.netbox .dim,.mvs footer,.mv em,.goal em,.who dl,.tile s,#netline small{font-size:max(.78em,11px)}
 .mvs footer,.who dl{font-size:max(.88em,11px)}
 .mv .in small kbd{font-size:1em}.mv .in small{margin-top:.15em}
-/* 塔上點亮的燈 */
-.lamps{display:flex;align-items:center;gap:.3em;margin:.7em 0 0;font-size:1.05em}
-.lamps i{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;font-style:normal;font-weight:900;font-size:.95em;color:#7d6590;background:#2a1838;border:2px solid #4b2f60}
-.lamps i.on{color:#2a0f1c;background:radial-gradient(circle,#fffbe6 20%,var(--c));border-color:#fff3cf;box-shadow:0 0 .8em var(--c)}
-.lamps i .el{filter:none}
-.lamps span{margin-left:.5em;font-weight:700;color:var(--gold)}
-.touch .lamps{font-size:12px;gap:3px;margin-top:8px}.touch.short .lamps{margin-top:4px}
 .tile .lit{position:absolute;right:9%;bottom:27%;width:.7em;height:.7em;border-radius:50%;background:radial-gradient(circle,#fff,var(--c));box-shadow:0 0 .5em .1em var(--c)}
 /* 第一次玩的教學 */
 #coach{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;align-items:center;gap:.8em;font-size:max(1.75cqw,14px);background:rgba(16,7,28,.88);border:.14em solid var(--gold);padding:.45em 1.1em;border-radius:2em;white-space:nowrap;animation:coach .3s ease-out}
@@ -234,10 +248,18 @@ html:lang(en) #btns .T{font-size:clamp(11px,calc(var(--u)*2.8),13px)}
 html:lang(en) kbd{font-family:Nunito,sans-serif}
 html:lang(en) .who .g{font-size:3.7cqw;top:.5em;right:.75em}html:lang(en) .who.r .g{right:.35em}
 html:lang(en) .touch .who .g{font-size:26px;top:.35em}
-.touch .title>div:first-child{flex:1 1 0}.touch .title>div:last-child{flex:none}.touch .lamps{flex-wrap:wrap}.touch .lamps i{width:19px;height:19px;font-size:11px;border-width:1px}.touch .lamps span{margin-left:0;flex-basis:100%}
-html:lang(en) .touch h1{font-size:min(8.6cqw,calc(var(--h)*.21))}
-.touch .set{gap:3px 12px}.touch .set input{height:1.9em}.touch .menu button small{white-space:nowrap}.touch .tile s{font-size:11px}.goal small{font-size:max(.84em,11px)}
+.touch .set{gap:3px 12px}.touch .set input{height:1.9em}.touch .tile s{font-size:11px}.goal small{font-size:max(.84em,11px)}
 /* 介紹牌太高時自己縮，不把下面的頭像擠出去；很小的電腦視窗把間距收緊 */
 .pick .who{flex:0 1 auto;min-height:0;overflow:hidden}
-@media (max-width:860px){body:not(.touch) .title{padding:1.6% 5% 1.6%}body:not(.touch) .title .menu{gap:.28em}body:not(.touch) .title .menu button{padding-top:.26em;padding-bottom:.26em}body:not(.touch) .title .row{margin-top:.55em!important}body:not(.touch) .lamps{margin-top:.4em}body:not(.touch) .who{padding-top:.6em;padding-bottom:.6em;margin-top:.5%}body:not(.touch) .who p{line-height:1.3;margin:.2em 0 .35em}body:not(.touch) .who .sp{margin-top:.35em}body:not(.touch) .pick .go{padding-top:.35em;padding-bottom:.35em}}
 #hint kbd{font-size:1em}
+
+/* 英文標題 */
+html:lang(en) h1{letter-spacing:.01em;font-weight:400;font-size:9.6cqw}html:lang(en) .brand em{letter-spacing:.34em}
+html:lang(en) .touch h1{font-size:min(9.4cqw,calc(var(--h)*.21))}
+html:lang(en) :is(.hero b,.res h2){font-family:"Lilita One","Noto Sans TC",sans-serif;font-weight:400}
+html:lang(en) .title .menu button{font-size:1.36em}html:lang(en) .touch .title .menu button{font-size:16px}
+@media (max-width:860px){body:not(.touch) .title{padding:1.6% 4%}body:not(.touch) .title .menu button{padding-top:.3em;padding-bottom:.34em}body:not(.touch) .who{padding-top:.6em;padding-bottom:.6em;margin-top:.5%}body:not(.touch) .who p{line-height:1.3;margin:.15em 0 0}body:not(.touch) .who .lore+p{display:none}body:not(.touch) .pick .go{padding-top:.35em;padding-bottom:.35em}}
+@media (prefers-reduced-motion:reduce){.hero.in{animation:none}}
+.menu button small,.cnt{font-size:max(.6em,11px)}
+#ui .res p{text-wrap:balance}
+html:lang(en) .tile span{font-size:1.08em;letter-spacing:-.01em}html:lang(en) body:not(.touch) .who{font-size:.92em}html:lang(en) .touch .tile span{font-size:10.5px}
