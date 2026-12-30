@@ -26,7 +26,7 @@ const keys=G.FTLIST;
     const pose=v.pose[0],impact=s.events.find(e=>e.i===1&&(e.type==='hit'||e.type==='stick'));
     if(impact){
      hits++;frames.add(pose.hd.i);
-     assert.equal(f.face,side,key+' '+m.id+' facing');
+     if(!(m.sup&&f.c.sup.swap))assert.equal(f.face,side,key+' '+m.id+' facing');else assert.equal(f.face,Math.sign(s.f[1].x-f.x)||f.face,key+' faces the target after swapping');
      if(side===1&&!shown&&(!m.sup||impact.big)){
       v.draw(s,{hud:true,nolamp:1,a:.7});
       x.drawImage(c,col*322,row*182,320,180);shown=true;

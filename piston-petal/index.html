@@ -17,6 +17,7 @@
   <div id="stage"><canvas id="cv" width="1280" height="720"></canvas>
     <button id="pauseBtn" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button>
     <div id="coach" hidden></div>
+    <div id="lab" hidden></div>
   </div>
   <div id="pad" hidden><div id="zl"><div id="stick"><i></i></div></div><div id="zr"><div id="btns"></div></div></div>
   <div id="ui"></div>
@@ -24,6 +25,7 @@
   <div id="load"><canvas id="ll" width="560" height="360"></canvas><div class="bar"><i></i></div><p></p></div>
 </div>
 <div id="turn" hidden><div class="ph"><span></span></div><h2></h2><p></p><button class="sm" id="force"></button></div>
+<script>addEventListener('error',function(e){var l=document.getElementById('load');if(e.target&&e.target.tagName==='SCRIPT'&&l&&!window.bootFail){window.bootFail=1;var z=/^zh/i.test(navigator.language);l.innerHTML='<p>'+(z?'\u6709\u6A94\u6848\u6C92\u8F09\u5B8C\uFF0C\u8ACB\u91CD\u65B0\u6574\u7406':'Something failed to load. Please refresh the page')+'</p><button class="b go">'+(z?'\u91CD\u65B0\u6574\u7406':'Refresh')+'</button>';l.querySelector('button').onclick=function(){location.reload()}}},true)</script>
 <script src="js/name.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/cg.js"></script>
@@ -36,10 +38,15 @@
 <script src="js/view.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/duel/rules.js"></script>
+<script src="js/input.js"></script>
+<script src="js/duel/train.js"></script>
+<script src="js/duel/kit.js"></script>
 <script src="js/duel/core.js"></script>
 <script src="js/duel/shop.js"></script>
 <script src="js/duel/fx.js"></script>
 <script src="js/duel/hud.js"></script>
+<script src="js/duel/kit-fx.js"></script>
+<script src="js/duel/art.js"></script>
 <script src="js/duel/poster.js"></script>
 <script src="js/duel/gl.js"></script>
 <script src="js/duel/body.js"></script>

@@ -90,7 +90,7 @@ const SUP = { dash: 9, at: 14, finish: 124, wait: 94, hits: [[16, 'a', 'hi'], [2
 const RUSH = [[47, -1, 132, 104, -.1, 'k'], [54, 1, 136, 132, .1, 'k'], [61, -1, 92, 196, .85, 'd'], [68, 1, 78, 24, -.1, 'v'], [75, -1, 138, 142, 0, 'k'], [82, 1, 92, 200, .85, 'd'], [89, -1, 78, 26, -.1, 'v']]; SUP.rush = RUSH;
 function superPose(f, sim, tt) {
   const p = f.sup, t = p ? p.t : 0, w = SIN(tt * 2.1);
-  if (sim.flash || t < 4) { const u = sim.flash ? 1 - sim.flash.t / sim.flash.len : 1; return keys([[0, GUARD], [.16, CHAM({ py: 0, F: ['f', -30, 100, 70], uN: 150, aN: 120, uF: 30, aF: 60, t1: -.08, hd: .04 }), eo], [1, CHAM({ py: 0, px: -8 + 2 * w, F: ['f', -34, 98, 70], uN: 156, aN: 126, uF: 24, aF: 54, t1: -.1, hd: .06, sl: .2 + .04 * w, sr: -.2 })]], u); }
+  if (sim.flash && sim.flash.short || t < 4) { const u = sim.flash && sim.flash.short ? 1 - sim.flash.t / sim.flash.len : 1; return keys([[0, GUARD], [.16, CHAM({ py: 0, F: ['f', -30, 100, 70], uN: 150, aN: 120, uF: 30, aF: 60, t1: -.08, hd: .04 }), eo], [1, CHAM({ py: 0, px: -8 + 2 * w, F: ['f', -34, 98, 70], uN: 156, aN: 126, uF: 24, aF: 54, t1: -.1, hd: .06, sl: .2 + .04 * w, sr: -.2 })]], u); }
   if (p && !p.hit && t > SUP.at + 5) return add(pose({ px: 10, py: 90, t1: .2, t2: .14, hd: .2, uN: 100, aN: 60, uF: 88, aF: 70, face: 'B' }, ST), { py: 7 * SIN(tt * .16) });
   if (t < SUP.at) return FLY({ F: ['f', 4, 84, 20], N: ['f', 96, 158, 92], rot: .14, uN: 156, aN: 140, py: 0, dy: -6 });
   if (t < 34) return flurry(t, 14, 4, 5, 4);

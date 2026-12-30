@@ -113,21 +113,12 @@ function makeRig(scale){
   };
   return rig;
 }
-function movesFor(kind,names){
+// 數字和機制在 kits.js；這裡只是還沒裝上之前的底
+function movesFor(names){
   const moves={};
   for(const [id,d] of Object.entries(base.rules.moves)){
     const m=moves[id]={...d,hits:d.hits.map(h=>({...h,box:h.box.slice()}))};
     if(m.kind==='S')m.name=names[['s1','s2','s3','as'].indexOf(d.id)];
-    const run=d.on;
-    if(kind==='armor'&&['HP','s1','s1H'].includes(id))m.armor=[3,m.su];
-    if(kind==='forge'&&m.kind==='S')for(const h of m.hits){h.chip=1;h.bs+=4;h.wb=true;h.kx*=1.14;}
-    if(kind==='rush'&&id.startsWith('s1'))m.on=(s,f,t)=>{run(s,f,t);if(t>=7&&t<11&&!f.contact)f.vx=f.face*14;};
-    if(kind==='phase'&&id.startsWith('s3'))m.on=(s,f,t)=>{run(s,f,t);if(t>=2&&t<=6)f.inv=2;};
-    if(kind==='vault'&&id.startsWith('as'))m.on=(s,f,t)=>{run(s,f,t);if(t>m.su&&!f.contact)f.vx*=1.17;};
-    if(kind==='parry'&&id.startsWith('s1'))m.on=(s,f,t)=>{
-      const v=s.f[1-f.i];run(s,f,t);
-      if(t>=3&&t<=7&&v.st==='atk'&&Math.abs(v.x-f.x)<170){ f.inv=5;f.vx=f.face*6; }
-    };
   }
   return moves;
 }
@@ -175,7 +166,7 @@ profiles.forEach(([key,name,en,c,deep,hp,walkF,jump,info,description,zh,english,
   const names=zh.split(' '), labels=english.split('|');
   G.EN[name]=en;G.EN[info]=description;names.forEach((n,j)=>G.EN[n]=labels[j]);
   const rules={...base.rules,hp,walkF,jump,walkB:walkF*.8,dash:walkF*4.1,airDash:kind==='air',
-    intro:60,beats:{},moves:movesFor(kind,names),sup:finisher(seq,names[4],i)};
+    intro:60,beats:{},moves:movesFor(names),sup:finisher(seq,names[4],i)};
   const ai={like:{...base.ai.like,mid:{...base.ai.like.mid,air:kind==='air'||kind==='vault'?5:1.5,s3:kind==='phase'?6:2}},ender:['s1','s2','s3']};
   G.addFighter({key,name,info,ai,rules,badge:'crest'+i,el:{name,c,deep,hot:'#fff5db',rgb:c.slice(1).match(/../g).map(h=>parseInt(h,16))},img:{src:'img/'+key+'.webp',pack:key},
     rig:makeRig([1,.99,1.06,1,1.04,1.02,1][i]),pose:(f,s,t,m)=>pose(f,s,t,m,seq),
