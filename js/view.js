@@ -6,17 +6,19 @@ const eo = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3), sm = (a, b, t) => { t = cla
 const FXS = 760; // 角色離屏畫布（邏輯單位）
 class View {
   constructor(canvas, o) {
-    this.o = Object.assign({ q: 1, shake: 1, flash: 1 }, o); this.cv = canvas; this.x = canvas.getContext('2d', { alpha: false }); this.setQ(this.o.q); this.stage = new G.Stage(); this.fx = new G.FX(); this.fx.flB = []; this.reset();
+    this.o = Object.assign({ q: 1, shake: 1, flash: 1 }, o); this.cv = canvas; this.x = canvas.getContext('2d', { alpha: false }); this.setQ(this.o.q); this.stage = new G.Stage(); this.stageKey = 'tower'; this.fx = new G.FX(); this.fx.flB = []; this.reset();
   }
   setQ(q) { this.q = q; this.cv.width = W * q; this.cv.height = H * q; const s = Math.round(FXS * q); this.A = G.mk(s, s); this.B = G.mk(s, s); this.ax = this.A.getContext('2d'); this.bx = this.B.getContext('2d'); this.gl = G.mk(640, 360); this.gx = this.gl.getContext('2d'); this.b1 = G.mk(160, 90); this.b2 = G.mk(48, 27); this.tmp = null; }
-  reset() { this.t = 0; this.cam = { x: 0, y: 0, z: 1.05, gy: 612, sx: 0, sy: 0, k: 0, r: 0 }; this.v = [{ gh: [] }, { gh: [] }]; this.fx.clear(); this.fx.flB = []; this.sh = 0; this.white = 0; this.wcol = '#fff'; this.sup = null; this.shards = null; this.msgs = []; this.combo = [null, null]; this.lit = {}; this.ko = 0; this.lines = []; this.banner = null; this.trail = [[], []]; this.soot = [0, 0]; this.xray = [0, 0]; this.fl = [0, 0]; this.tl = [null, null]; this.plate = null; this.bud = null; this.bmx = 0; this.gx0 = null; }
+  // 換場景：十位角色各有主場，'tower' 是爆燈擂台
+  setStage(k) { k = k || 'tower'; if (k === this.stageKey) return; this.stageKey = k; this.stage = G.stageOf(k); }
+  reset() { this.t = 0; this.cam = { x: 0, y: 0, z: 1.05, gy: 612, sx: 0, sy: 0, k: 0, r: 0 }; this.v = [{ gh: [] }, { gh: [] }]; this.fx.clear(); this.fx.flB = []; this.sh = 0; this.white = 0; this.wcol = '#fff'; this.sup = null; this.shards = null; this.msgs = []; this.combo = [null, null]; this.lit = {}; this.ko = 0; this.lines = []; this.banner = null; this.trail = [[], []]; this.soot = [0, 0]; this.xray = [0, 0]; this.fl = [0, 0]; this.tl = [null, null]; this.plate = null; this.bud = null; this.bmx = 0; this.gx0 = null; this.impReset(); }
   shake(n) { this.sh = Math.max(this.sh, n * this.o.shake); }
   flashW(a, col) { this.white = Math.max(this.white, a * this.o.flash); this.wcol = col || '#fff'; }
   // ---------- 每一格 ----------
   tick(sim) {
     this.sim = sim; this.t++; const fx = this.fx, frozen = sim.stop > 0; const [a, b] = sim.f;
     fx.tick(frozen ? (sim.flash ? 1 : .55) : 1); for (const f of fx.flB) { f.t++; f.x += f.vx; f.y += f.vy; f.a = Math.atan2(f.vy + 1.5, f.vx); } fx.flB = fx.flB.filter(f => f.t < f.life);
-    for (const e of sim.events) this.event(e, sim); // events 由 main 清空
+    this.impTick(sim); for (const e of sim.events) this.event(e, sim); // events 由 main 清空
     // 大招背景濃度
     if (sim.superOn) { const f = sim.superOn; if (!this.sup || this.sup.f !== f || this.sup.out) { this.gx0 = null; this.bmx = f.x; this.sup = { f, el: f.c.el, a: 0, i: f.i }; } this.sup.a = Math.min(1, this.sup.a + .07); this.sup.t = f.sup.t; } else if (this.sup) { this.sup.out = 1; this.sup.t++; this.sup.a -= .045; if (this.sup.a <= 0) { this.sup = null; this.lines = []; } }
     this.pose = [G.getPose(a, sim, this.t), G.getPose(b, sim, this.t)];
@@ -31,7 +33,7 @@ class View {
     if (sim.phase === 'intro' && sim.opening && sim.pt < G.RULES.INTRO.total - 60) { const w = sim.pt < G.RULES.INTRO.lag ? 0 : sim.pt < G.RULES.INTRO.len ? .35 : 1, q = sim.pt < G.RULES.INTRO.len ? a : b; tz = 1.12; tx = lerp(a.x, b.x, w); ty = Math.min(120, Math.max(0, (this.pose[q.i].dy || 0) - 60) * .4) + 12; }
     if (sim.phase === 'ko' && sim.pt < 80) { tz = Math.max(tz, 1.45); tx = lerp(tx, sim.f[sim.winner === 0 ? 1 : 0].x, .3); } if (sim.phase === 'done') tz = Math.min(tz * 1.05, 1.45);
     const sp = sim.flash ? .2 : .11; c.x += (tx - c.x) * sp; c.z += (tz - c.z) * sp; c.y += (ty - c.y) * (sp + .06); const lim = Math.max(0, G.RULES.WALL + 110 - 640 / c.z); c.x = clamp(c.x, -lim, lim);
-    this.sh *= .87; if (this.sh < .3) this.sh = 0; c.sx = R(-1, 1) * this.sh; c.sy = R(-1, 1) * this.sh * .8; c.r = R(-1, 1) * this.sh * .0006;
+    this.sh *= .87; if (this.sh < .3) this.sh = 0; c.sx = R(-1, 1) * this.sh + (c.kx || 0) * (this.t % 4 < 2 ? 1 : -.45); c.sy = R(-1, 1) * this.sh * .8 + (c.ky || 0) * (this.t % 4 < 2 ? 1 : -.45); c.r = R(-1, 1) * this.sh * .0006;
     this.white *= .8; if (this.white < .02) this.white = 0; for (const i of [0, 1]) { if (this.fl[i] > 0) this.fl[i]--; if (this.soot[i] > 0) this.soot[i]--; if (this.xray[i] > 0) this.xray[i]--; }
     for (const m of this.msgs) m.t++; this.msgs = this.msgs.filter(m => m.t < m.life); for (const q of this.combo) if (q) { q.t++; } if (this.banner && ++this.banner.t > this.banner.life) this.banner = null; if (this.shards && ++this.shards.t > 46) this.shards = null; for (const l of this.lines) l.t++;
     for (const f of sim.f) { const el = f.c.el, on = f.meter >= 100 ? 1 : .35 + f.meter * .003; this.lit[el] = lerp(this.lit[el] || 0, sim.superOn === f ? 2 : on, .1); f.lag += (f.hp - f.lag) * (['hit', 'launch', 'cine', 'thrown'].includes(f.st) ? 0 : .09); }
@@ -42,10 +44,10 @@ class View {
   event(e, sim) {
     const fx = this.fx;
     switch (e.type) {
-      case 'hit': { fx.hit(e, e.face); { const at = sim.f[1 - e.i]; if (at.key === 'flash' && at.move && at.move.id === 's1') { const d = at.face; fx.add({ k: 'slash', x0: at.dx0 - d * 60, y0: 84, x1: at.dx0 + d * 460, y1: 104, w: 15, life: 30, b: 8 }); fx.add({ k: 'slash', x0: at.dx0 + d * 20, y0: 130, x1: at.dx0 + d * 330, y1: 66, w: 5, life: 24 }); } } this.fl[e.i] = 4; this.shake([0, 4, 10, 17][e.pow] + (e.counter ? 5 : 0)); if (e.pow > 2) this.flashW(.35); if (e.el === 'volt' && e.special) this.xray[e.i] = 16; if (e.counter) this.msg({ txt: G.T('反擊！'), i: 1 - e.i, x: e.x, y: e.y + 90, col: '#ffe14d', life: 44, s: 40 }); this.combo[1 - e.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: e.el }; break; }
+      case 'hit': { fx.hit(e, e.face); { const at = sim.f[1 - e.i]; if (at.key === 'flash' && at.move && at.move.id === 's1') { const d = at.face; fx.add({ k: 'slash', x0: at.dx0 - d * 60, y0: 84, x1: at.dx0 + d * 460, y1: 104, w: 15, life: 30, b: 8 }); fx.add({ k: 'slash', x0: at.dx0 + d * 20, y0: 130, x1: at.dx0 + d * 330, y1: 66, w: 5, life: 24 }); } } this.fl[e.i] = 4; this.shake([0, 2, 6, 11][e.pow] + (e.counter ? 3 : 0)); this.impact(e, sim); if (e.pow > 2) this.flashW(.25); if (e.el === 'volt' && e.special) this.xray[e.i] = 16; if (e.counter) this.msg({ txt: G.T('反擊！'), i: 1 - e.i, x: e.x, y: e.y + 90, col: '#ffe14d', life: 44, s: 40 }); this.combo[1 - e.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: e.el }; break; }
       case 'block': fx.block(e); this.shake(2 + e.pow); break;
       case 'armor': fx.add({ k: 'ring', x: e.x, y: e.y, r0: 10, r1: 120, w: 12, col: EL[sim.f[e.i].c.el].c, life: 18 }); fx.distort(e.x, e.y, 10, 120, 14, .1, .5); this.msg({ txt: G.T('硬扛'), x: e.x, y: e.y + 80, col: EL[sim.f[e.i].c.el].hot, s: 32 }); this.shake(6); break;
-      case 'stick': fx.hit({ x: e.x + R(-34, 34), y: e.y + R(-44, 44), el: e.el, pow: e.big ? 3 : 1, dim: 1 }, pick([-1, 1])); this.fl[e.i] = e.big ? 8 : 2; this.shake(e.big ? 26 : 5); if (e.el === 'volt') this.xray[e.i] = e.big ? 34 : 7; this.combo[1 - e.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: e.el }; if (e.big) { this.flashW(.6, e.el === 'flash' ? '#fff' : EL[e.el].hot); this.bigEnd(e, sim); } break;
+      case 'stick': fx.hit({ x: e.x + R(-34, 34), y: e.y + R(-44, 44), el: e.el, pow: e.big ? 3 : 1, dim: 1 }, pick([-1, 1])); this.fl[e.i] = e.big ? 8 : 2; this.shake(e.big ? 22 : 4); if (e.big || e.n % 3 === 0) this.impact({ ...e, pow: e.big ? 3 : 1, face: sim.f[1 - e.i].face, launch: e.big }, sim, e.big); if (e.el === 'volt') this.xray[e.i] = e.big ? 34 : 7; this.combo[1 - e.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: e.el }; if (e.big) { this.flashW(.6, e.el === 'flash' ? '#fff' : EL[e.el].hot); this.bigEnd(e, sim); } break;
       case 'comboend': if (this.combo[e.i]) this.combo[e.i].end = 1; break;
       case 'super': this.flashW(.5, EL[e.el].hot); fx.distort(sim.f[e.i].x, 90, 10, 500, 34, .12, .4); fx.add({ k: 'ring', x: sim.f[e.i].x, y: 90, r0: 20, r1: 420, w: 16, col: EL[e.el].c, life: 34 }); break;
       case 'supergo': this.shake(8); break;
@@ -67,7 +69,7 @@ class View {
       case 'split': fx.add({ k: 'star', x: e.x, y: e.y, r: 150, life: 20 }); break;
       case 'clash': fx.hit({ x: e.x, y: e.y, el: e.a, pow: 2 }, 1); fx.hit({ x: e.x, y: e.y, el: e.b, pow: 2 }, -1); fx.distort(e.x, e.y, 10, 220, 20, .14); this.shake(9); break;
       case 'pop': case 'fade': if (G.SHOW.POP[e.k]) G.SHOW.POP[e.k](this, e); if (e.k === 'fireball') { for (let i = 0; i < 12; i++) fx.flame(e.x, e.y, R(-6, 6), R(-3, 6), R(10, 20), R(12, 22)); } if (e.k === 'qiball') { fx.distort(e.x, e.y, 20, 150, 18, .12, .5); for (let i = 0; i < 3; i++) fx.add({ k: 'brush', x: e.x, y: e.y, r0: 20, r1: 90, a0: R(0, 6), len: 3, sw: 1.4, w: 16, life: 20 }); } if (e.k === 'mirror') { for (let i = 0; i < 9; i++) fx.add({ k: 'shard', x: e.x, y: e.y + R(-50, 50), vx: R(-4, 4), vy: R(-2, 6), g: .3, r: R(6, 15), r0: R(0, 6), w: R(-.3, .3), life: 30, col: pick(['#fff', '#ffe9a0', '#bfe4ff']) }); } break;
-      case 'ko': this.ko = 1; this.flashW(1); this.shake(22); this.banner = { txt: 'K.O.', t: -14, life: 120, s: 190, col: '#ffdf6b' }; break;
+      case 'ko': this.ko = 1; this.flashW(.8); this.shake(22); this.banner = { txt: 'K.O.', t: -14, life: 120, s: 190, col: '#ffdf6b' }; break;
       case 'timeup': this.banner = { txt: G.T('時間到'), t: 0, life: 110, s: 120, col: '#ffdf6b' }; break;
       case 'round': this.combo = [null, null]; this.soot = [0, 0]; this.xray = [0, 0]; this.lines = []; if (sim.phase === 'intro') this.banner = { txt: G.T('第 {0} 回合', G.LANG === 'zh' ? '一二三四五六七'[e.n - 1] : e.n), t: 0, life: 62, s: 104, col: '#fff2c8' }; break;
       case 'go': this.banner = { txt: G.T('開打！'), t: 0, life: 34, s: 150, col: '#ff7a3c' }; break;
@@ -88,23 +90,22 @@ class View {
   blink(e, sim) { const fx = this.fx, f = sim.f[e.i]; for (let i = 0; i < 6; i++) { const y = e.y + R(-80, 90); fx.add({ k: 'slash', x0: e.x - R(40, 130), y0: y, x1: e.x + R(40, 130), y1: y, w: R(1.5, 5), life: R(8, 15) }); } for (let i = 0; i < 6; i++) fx.add({ k: 'ink', x: e.x + R(-30, 30), y: e.y + R(-70, 70), vx: R(-3, 3), vy: R(-2, 3), r: R(8, 20), life: R(12, 24) }); if (e.decoy) this.ghost(f, 26, .9); }
   ghost(f, life, a) { this.want = this.want || []; this.want.push({ i: f.i, life, a }); }
   // 手腳的世界座標
-  limb(f, p, k) { if (k === 'F') return G.toWorld(f, p, p.F); if (k === 'S') return G.toWorld(f, p, [p.B[0] + Math.cos(p.wa) * 82, p.B[1] + Math.sin(p.wa) * 82]); if (k === 'b') return G.toWorld(f, p, [p.b[0] + 12, p.b[1] + 8]); if (k === 'f') return G.toWorld(f, p, [p.f[0] + 12, p.f[1] + 8]); if (k === 'head') return G.toWorld(f, p, G.joints(f.key, p).head); return G.toWorld(f, p, p.B); }
+  limb(f, p, k) { if (k === 'F') return G.toWorld(f, p, p.F); if (k === 'S') return G.toWorld(f, p, [p.B[0] + Math.cos(p.wa) * 104, p.B[1] + Math.sin(p.wa) * 104]); if (k === 'b') return G.toWorld(f, p, [p.b[0] + 12, p.b[1] + 8]); if (k === 'f') return G.toWorld(f, p, [p.f[0] + 12, p.f[1] + 8]); if (k === 'head') return G.toWorld(f, p, G.joints(f.key, p).head); return G.toWorld(f, p, p.B); }
   emit(sim, f, p) {
     const fx = this.fx, el = f.c.el, t = f.t, tr = this.trail[f.i], d = f.face; const id = f.st === 'atk' && f.move ? f.move.id : null;
     // 揮擊軌跡
     if (id) { const m = f.move.d, sp = id[0] === 's' || id === 'as'; let k = null;
       if (sp) k = id === 's2' && f.key !== 'light' && f.key !== 'star' ? (f.key === 'ice' ? 'F' : f.key === 'bloom' || f.key === 'stone' ? 'head' : 'B') : id === 's4' && m.hits ? (f.key === 'venom' || f.key === 'qi' ? null : 'b') : null;
       else { if (t <= m.su) this.tl[f.i] = null; if (t >= m.su && !this.tl[f.i]) { const far = q => { const w = this.limb(f, p, q); return (w[0] - f.x) * d + w[1] * .35; }; this.tl[f.i] = id === 'cHP' && (f.key === 'bloom' || f.key === 'stone') ? 'head' : m.kick ? (far('b') >= far('f') ? 'b' : 'f') : f.key === 'flash' ? 'S' : far('B') >= far('F') ? 'B' : 'F'; } k = this.tl[f.i]; }
-      if (k && t >= m.su - 1 && t <= m.su + m.ac + 2) { const q = this.limb(f, p, k), hv = m.kind === 'B' || sp; tr.push({ x: q[0], y: q[1], t: 0, w: hv ? 21 : 12, el }); if (hv && t <= m.su + m.ac + 1) this.accent(el, q[0], q[1], d, f); }
-      // 重手重腳：再補一道元素色的弧
-      if (!sp && m.kind === 'B' && t === m.su + 1) { const q = this.limb(f, p, k || 'B'), dx = q[0] - f.x, dy = q[1] - f.y - 92, an = Math.atan2(dy, dx), rr = Math.max(84, Math.hypot(dx, dy) + 6), s0 = /cHP|cHK/.test(id) ? 1 : -1; if (id === 'cHK') { for (const w of [0, 1]) this.fx.add({ k: 'ring', x: f.x + d * 20, y: f.y + 12, r0: 50, r1: 150 - w * 30, fy: .2, w: 13 - w * 7, col: w ? '#fff' : EL[el].c, life: 14 }); } else if (f.key !== 'flash' || m.kick) this.fx.add({ k: 'cres', x: f.x, y: f.y + 92, r: rr, a0: an - 1.25 * s0 * d, a1: an + .5 * s0 * d, w: 26, col: EL[el].c, deep: EL[el].deep, life: 13 }); }
+      if (k && t >= m.su - 1 && t <= m.su + m.ac + 2) { const q = this.limb(f, p, k), hv = m.kind === 'B' || sp; tr.push({ x: q[0], y: q[1], t: 0, w: (hv ? 21 : 12) * (f.hitConf ? 1.35 : .8), el }); if (hv && (sp || f.hitConf) && t <= m.su + m.ac + 1) this.accent(el, q[0], q[1], d, f); }
+      // 重手重腳的弧移到 impact.js：打中才畫
     }
     for (const q of tr) q.t++; while (tr.length && tr[0].t > 9) tr.shift();
     if (id && f.key === 'flash' && /^(HP|cHP|jHP)$/.test(id) && t === f.move.d.su + 1) { const w = { HP: [f.x + d * 50, f.y + 90, 120, d > 0 ? 1.5 : PI - 1.5, d > 0 ? -1 : PI + 1], cHP: [f.x + d * 24, f.y + 110, 125, d > 0 ? -.7 : PI + .7, d > 0 ? 2.1 : PI - 2.1], jHP: [f.x + d * 30, f.y + 80, 115, d > 0 ? 1.7 : PI - 1.7, d > 0 ? -1.2 : PI + 1.2] }[id]; fx.add({ k: 'cres', x: w[0], y: w[1], r: w[2], a0: w[3], a1: w[4], w: 34, col: '#ff2d78', life: 15 }); }
     if (f.ghost && (this.t % 2 === 0) && f.st !== 'super') this.ghost(f, 12, .7); if ((f.st === 'dash' || f.st === 'airdash') && this.t % 4 === 0) this.ghost(f, 10, .4);
     const B = this.limb(f, p, 'B'), F = this.limb(f, p, 'F'), C = [(B[0] + F[0]) / 2, (B[1] + F[1]) / 2];
-    if (id && id[0] === 's' || id === 'as') { this.cast(sim, f, p, id, t, B, F, C); const fn = G.SHOW.CAST[f.key + id]; if (fn) fn(this, f, t, this.limbs(f, p, B, F, C), d, f.move.d, f.move.hv, sim); }
-    if (this.rel && this.rel.length) { for (const q of this.rel) if (q.i === f.i) { q.t++; if (id !== q.id) q.t = 99; else if (t >= Math.min(q.su, 14)) { G.release(this, f, el, q.hv); q.t = 99; } } this.rel = this.rel.filter(q => q.t < 60); }
+    fx.thin = !!(id && G.MELEE.has(f.key + id) && !f.hitConf); if (id && id[0] === 's' || id === 'as') { this.cast(sim, f, p, id, t, B, F, C); const fn = G.SHOW.CAST[f.key + id]; if (fn) fn(this, f, t, this.limbs(f, p, B, F, C), d, f.move.d, f.move.hv, sim); } fx.thin = false;
+    if (this.rel && this.rel.length) { for (const q of this.rel) if (q.i === f.i) { q.t++; if (id !== q.id) q.t = 99; else if (G.MELEE.has(f.key + q.id) ? f.hitConf : t >= Math.min(q.su, 14)) { G.release(this, f, el, q.hv); q.t = 99; } } this.rel = this.rel.filter(q => q.t < 60); }
     if (f.st === 'intro' && f.t > 0 && G.SHOW.OPEN[f.key]) G.SHOW.OPEN[f.key](this, f, f.t, this.limbs(f, p, B, F, C), d);
     if (f.psn > 0 && this.t % 5 === 0) fx.add({ k: 'bub', x: f.x + R(-34, 34), y: f.y + R(40, 170), vy: R(.6, 1.4), r: R(5, 10), life: 26, col: pick(['#8fd62a', '#b03ae0']) });
     if (f.frz > 0 && this.t % 4 === 0) fx.add({ k: 'snow', x: f.x + R(-50, 50), y: f.y + R(10, 180), r: R(8, 16), life: 18 }); if (f.frz === 1) fx.frost(f.x, f.y + 90, 16, 10); if (f.bind > 0 && this.t % 6 === 0) fx.petals(f.x + R(-40, 40), f.y + R(30, 150), 1, 2);
@@ -237,12 +238,14 @@ class View {
   // ---------- 畫 ----------
   world(c, k) { const m = this.cam; c.setTransform(m.z * k, 0, 0, -m.z * k, (640 - m.x * m.z + m.sx) * k, (m.gy + m.y * m.z + m.sy) * k); }
   scr(x, y) { const m = this.cam; return [640 + (x - m.x) * m.z + m.sx, m.gy - (y - m.y) * m.z + m.sy]; }
-  draw(sim, ui) {
+  // 命中的推鏡只在畫的時候套上去，不影響鏡頭本身的跟隨
+  draw(sim, ui) { const c = this.cam, z = c.z, X = c.x, Y = c.y, k = c.zp || 0; if (k > .003) { c.z *= 1 + k; if (this.im) { c.x += (this.im.x - X) * k; c.y += (this.im.y - 150 - Y) * k * .5; } } this.draw0(sim, ui); c.z = z; c.x = X; c.y = Y; }
+  draw0(sim, ui) {
     G.theView = this;
     const x = this.x, g = this.gx, q = this.q, fx = this.fx, cam = this.cam, S = { m: x, g }; const [a, b] = sim.f;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, 640, 360); g.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.setTransform(q, 0, 0, q, 0, 0); if (ui && ui.scene) { x.fillStyle = '#12071e'; x.fillRect(0, 0, W, H); x.setTransform(q, 0, 0, q, 0, (ui.gy - 612) * q); G.scene(x, ui.scene, 1, this.t, cam.x); } else if (!(this.sup && this.sup.a >= 1)) { this.stage.draw(x, cam, this.t, this.lit, 0); this.stage.petals(x, cam, this.t); } // 大招背景全蓋住時不畫後面的塔，省一半以上的時間
     if (this.sup && !(ui && ui.scene)) { this.backdrop(S, this.sup); }
-    this.world(x, q); this.world(g, .5);
+    this.impBack(x, q); this.world(x, q); this.world(g, .5);
     if (fx.flB.length) { G.drawFlames(S, fx.flB, true); }
     // 光照在地上
     x.globalCompositeOperation = 'lighter'; for (const l of fx.lights) { const k = clamp(1 - l.y / (l.r * 1.6), 0, 1); if (k <= 0) continue; x.save(); x.translate(l.x, -6); x.scale(1, .16); G.blob(x, 0, 0, l.r * 1.15, EL[l.el].c, .5 * l.i * k); x.restore(); G.blob(x, l.x, l.y, l.r * 1.1, EL[l.el].c, .13 * l.i); } x.globalCompositeOperation = 'source-over';
@@ -264,6 +267,7 @@ class View {
     const b1 = this.b1.getContext('2d'), b2 = this.b2.getContext('2d'); b1.globalCompositeOperation = b2.globalCompositeOperation = 'copy'; b1.drawImage(this.gl, 0, 0, 160, 90); b2.drawImage(this.b1, 0, 0, 48, 27); x.setTransform(q, 0, 0, q, 0, 0); x.globalCompositeOperation = 'lighter'; x.imageSmoothingEnabled = true; x.globalAlpha = .38; x.drawImage(this.gl, 0, 0, W, H); x.globalAlpha = .46; x.drawImage(this.b1, 0, 0, W, H); x.globalAlpha = .42; x.drawImage(this.b2, 0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     // 空氣扭曲
     if (!fx.low) for (const r of fx.rings) this.warp(r);
+    this.screenFx(x, q); this.impLines(x, q);
     if (this.breakGlass) { this.breakGlass = 0; this.mkShards(); } if (this.shards) this.drawShards();
     x.setTransform(q, 0, 0, q, 0, 0); if (this.negative > 0) { this.negative--; if (this.o.flash) { x.globalCompositeOperation = 'difference'; x.globalAlpha = .85 * this.o.flash; x.fillStyle = '#dfe8ff'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; } }
     if (this.white > 0) { x.globalAlpha = Math.min(.92, this.white); x.fillStyle = this.wcol; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
