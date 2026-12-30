@@ -41,11 +41,13 @@ V.boom = function (f, x, y, d, p) { const P = pal(f), X = FX(f);
 };
 // 這一招用哪裡打：F.fx.hits[招式] = { k: 'F' 前手、'B' 後手、'f' 前腳、'b' 後腳、'K' 膝蓋, p: 力道 1 到 3, up: 往上打, last: 最後一段（定格＋兩色格） }，或是傳回這個的函式 (f)
 const hitOf = (X, f) => { const id = f.move && f.move.id, h = X.hits && X.hits[id]; return Object.assign({ k: 'F', p: f.move && f.move.d.hv ? 2 : 1 }, typeof h === 'function' ? h(f) : h); };
+// HD 圖：火花落在圖上的拳或腳。規則的判定點只用來限制範圍，不讓火花跑到對手身後或頭上
+const touch = (v, f, k, e) => { const h = v.pose[f.i].hd, n = k === 'F' || k === 'B' ? 'F' : 'f', S = typeof h.i === 'string' ? G.hdMore[f.key].sk[h.i] : (G.hdSockets[f.key] || {})[h.i]; if (!S || !S[n]) return [e.x, e.y]; const q = limb(v, f, n), d = f.face, c = (a, lo, hi) => Math.max(lo, Math.min(hi, a)); return [e.x + d * c((q[0] - e.x) * d, -34, 22), c(q[1], e.y - 80, e.y + 80)]; };
 const spot = (v, f, k) => k === 'K' ? [f.x + f.face * 68, f.y + 150] : limb(v, f, k);
 V.event = function (e, sim) {
   const f = e.i != null && sim.f[e.i], at = e.i != null && sim.f[1 - e.i], fx = this.fx, X = FX(f), Y = FX(at);
   if (e.type === 'hit' && Y) {
-    const id = at.move && at.move.id, d = at.face, h = hitOf(Y, at), p = h.p, p0 = this.pose && G.getPose(at, sim, this.t), P = pal(at); if (p0 && this.pose) this.pose[at.i] = p0; const q = p0?.hd ? [e.x, e.y] : spot(this, at, h.k);
+    const id = at.move && at.move.id, d = at.face, h = hitOf(Y, at), p = h.p, p0 = this.pose && G.getPose(at, sim, this.t), P = pal(at); if (p0 && this.pose) this.pose[at.i] = p0; const q = p0?.hd ? touch(this, at, h.k, e) : spot(this, at, h.k);
     this.boom(at, q[0] + d * (p0?.hd ? 0 : h.k === 'F' || h.k === 'B' ? 20 : 8), q[1], d, p); this.fl[e.i] = p > 1 ? 3 : 2; this.shake([0, 4, 9, 15][p]); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: at.c.el }; fx.dust(e.x, 2 + p * 2, 4); if (e.counter) this.msg({ txt: G.tr('反擊！'), i: at.i, x: e.x, y: e.y + 90, col: '#ffe14d', life: 44, s: 40 });
     if (p > 1) this.heavy(q[0], q[1], p, d * (h.up ? 1 : -1), { imp: h.last || p > 1 && e.counter ? 5 : 0, i: at.i }); if (Y.hit) Y.hit(this, at, { id, h, q, d, p, e, sim }); return;
   }
@@ -57,7 +59,7 @@ V.event = function (e, sim) {
     case 'slam': { const P = pal(f); put(this, { k: 'pop', x: e.x, y: 24, r: 84, life: 13, s: R(0, 6), c: [P.ink, P.main, P.hot] }); fx.dust(e.x, 16, 10); fx.add({ k: 'ring', x: e.x, y: 6, r0: 10, r1: 200, fy: .22, w: 9, col: P.ring, life: 20 }); if (X.slam) X.slam(this, f, e); this.shake(17); this.heavy(e.x, 40, 3, f.face, {}); return; }
   }
   if (e.type === 'stick' && Y) {
-    const T = at.sup ? at.sup.t : 0, H = at.c.sup.show, i = Math.max(0, H.findIndex(q => q[0] === T)), h = H[i], d = at.face, big = e.big, sh = Y.stick && Y.stick[h[1]] || { k: 'F', p: 1 }; this.pose[at.i] = G.getPose(at, sim, this.t); const q = this.pose[at.i].hd ? [e.x - d * 20, e.y] : spot(this, at, sh.k); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: at.c.el }; this.fl[e.i] = 2;
+    const T = at.sup ? at.sup.t : 0, H = at.c.sup.show, i = Math.max(0, H.findIndex(q => q[0] === T)), h = H[i], d = at.face, big = e.big, sh = Y.stick && Y.stick[h[1]] || { k: 'F', p: 1 }; this.pose[at.i] = G.getPose(at, sim, this.t); const q = this.pose[at.i].hd ? touch(this, at, sh.k, { x: e.x - d * 20, y: e.y }) : spot(this, at, sh.k); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: at.c.el }; this.fl[e.i] = 2;
     if (big) { this.m1 = this.m1.filter(q => q.k !== 'puff'); this.boom(at, q[0], q[1], d, 4); this.shake(20); this.heavy(q[0], q[1], 4, -d, {}); this.imp = null; if (Y.finale) { Y.finale(this, at, q, sim); this.tilt = 0; } }
     else { this.boom(at, q[0] + d * 10, q[1], d, sh.p); this.shake(sh.p * 4); this.heavy(q[0], q[1], sh.p, i % 2 ? 1 : -1, {}); if (Y.stuck) Y.stuck(this, at, h, q, i); } return;
   }
@@ -87,13 +89,24 @@ V.warm = function () { for (const k of G.FTLIST) { const F = FT[k], c = G.CH[k],
 V.tick = function (sim) {
   this.simf = sim.f; tk0.call(this, sim); const fr = sim.stop > 0 && !sim.flash, s = fr ? .3 : 1; for (const L of [this.m0, this.m1]) for (const q of L) { q.t += q.k === 'crack' || q.k === 'pop' ? 1 : s; if (UP[q.k]) UP[q.k](q, s); } this.m0 = this.m0.filter(q => q.t < q.life); this.m1 = this.m1.filter(q => q.t < q.life);
   if (!fr) { this.punch *= .86; this.tilt *= .84; if (Math.abs(this.tilt) < .001) this.tilt = 0; } this.pz += (this.punch - this.pz) * .5; { const c = this.cam, hi = Math.max(sim.f[0].y, sim.f[1].y), lo = Math.min(sim.f[0].y, sim.f[1].y), z = c.z * (1 + this.pz), sp = (hi - lo + 262) * z; this.az = (this.az || 1) + (Math.min(1, 640 / sp) - (this.az || 1)) * .16; const Z = z * this.az, nd = hi > 6 ? hi + 262 - 566 / Z : 0; this.ay = (this.ay || 0) + (clamp(nd - c.y, 0, 400) - (this.ay || 0)) * .2; } if (this.coolT > 0) this.coolT--; if (this.black > 0) this.black--; if (this.imp && ++this.imp.t > this.imp.len) this.imp = null; if (this.slow > 0) this.slow--;
-  if (this.over && this.over.tick(this, sim)) this.over = null; if (this.shat && ++this.shat.t > 60) this.shat = null; if (this.stage.step) this.stage.step(this);
+  this.stretch(sim); if (this.over && this.over.tick(this, sim)) this.over = null; if (this.shat && ++this.shat.t > 60) this.shat = null; if (this.stage.step) this.stage.step(this);
 };
 V.draw = function (sim, ui) {
-  const c = this.cam, z0 = c.z, x0 = c.x, y0 = c.y; this.didBack = 0; c.z *= this.az || 1; c.y += this.ay || 0; if (this.pz > .003) { c.z *= 1 + this.pz; c.x += ((this.fx0 || 0) - c.x) * Math.min(.5, this.pz * 1.8); }
+  const c = this.cam, z0 = c.z, x0 = c.x, y0 = c.y; this.didBack = 0; c.z *= this.az || 1; c.y += this.ay || 0; if (this.pz > .003) { c.z *= 1 + this.pz; c.x += ((this.fx0 || 0) - c.x) * Math.min(.5, this.pz * 1.8); } this.fit(sim);
   dw0.call(this, sim, Object.assign({}, ui, { hud: false })); const x = this.x, q = this.q; if (this.imp && this.imp.t > 0) this.impact(sim); else if (this.black > 5 && !this.calm && !this.over) { x.setTransform(q, 0, 0, q, 0, 0); this.edge(sim); }
   if (this.shat) this.drawShat(); if (this.over) this.over.draw(this, sim); if (this.tilt && Math.abs(this.tilt) > .003 && !(sim.flash && sim.superOn)) this.roll(); c.z = z0; c.x = x0; c.y = y0;
-  if ((!ui || ui.hud !== false) && !(this.over && this.over.hud === false && this.over.t > 0) && !(sim.flash && sim.superOn && FX(sim.superOn))) { const M = sim.f.map(f => f.meter); if (ui && ui.nolamp) for (const f of sim.f) f.meter = Math.min(f.meter, 99); this.hud(sim, ui || {}); sim.f.forEach((f, i) => f.meter = M[i]); if (ui && ui.nolamp) this.meters(sim); }
+  if ((!ui || ui.hud !== false) && !(this.over && this.over.hud === false && this.over.t > 0) && !(sim.flash && !sim.flash.short && sim.superOn && FX(sim.superOn))) { const M = sim.f.map(f => f.meter); if (ui && ui.nolamp) for (const f of sim.f) f.meter = Math.min(f.meter, 99); this.hud(sim, ui || {}); sim.f.forEach((f, i) => f.meter = M[i]); if (ui && ui.nolamp) this.meters(sim); }
+};
+// 鏡頭最後一道：不管前面怎麼推近、偏移，兩個人的頭、身體、腳和地板都要留在血條下面的安全框裡。只動畫面，不動規則。
+// 框是照這一次真的要畫的位置算的，所以補間、慢動作、牆角倒地、跳躍、換邊都一樣有效
+const SAFE = G.SAFE = { l: 26, r: 1254, t: 140, b: 700, edge: 730 };
+V.reach = function (f) { const e = this.ext && this.ext[f.i] || { f: 130, b: 120, h: 262 }; return e; };
+V.stretch = function (sim) { this.ext = this.ext || []; for (const f of sim.f) { const p = this.pose && this.pose[f.i], q = G.hdBox && p && p.hd && G.hdBox(f.key, p.hd), w = { f: Math.max(118, q ? q.f : 150), b: Math.max(110, q ? q.b : 120), h: Math.max(q ? q.h : 262, f.air && G.hdAir ? G.hdAir(f.key) : 150) }, e = this.ext[f.i] || (this.ext[f.i] = Object.assign({}, w)); for (const k in w) e[k] += (w[k] - e[k]) * (w[k] > e[k] ? .45 : .1); } };
+V.fit = function (sim) {
+  const c = this.cam, roll = 1 + Math.abs(this.tilt || 0) * 3, mx = 640, IN = this.inset || 0, L = mx - (mx - SAFE.l - IN) / roll, R = mx + (SAFE.r - IN - mx) / roll; let x0 = 1e9, x1 = -1e9, y1 = 0;
+  for (const f of sim.f) { const e = this.reach(f), a = f.face > 0 ? e.b : e.f, b = f.face > 0 ? e.f : e.b; x0 = Math.min(x0, f.x - a); x1 = Math.max(x1, f.x + b); y1 = Math.max(y1, f.y + e.h); }
+  x0 = Math.max(x0, -SAFE.edge); x1 = Math.min(x1, SAFE.edge); const z = Math.min(c.z, (R - L) / (x1 - x0), (SAFE.b - SAFE.t) / y1); c.z = z; const lo = x1 - (R - mx) / z, hi = x0 + (mx - L) / z; c.x = lo > hi ? (lo + hi) / 2 : clamp(c.x, lo, hi);
+  const up = y1 - (c.gy - SAFE.t) / z, dn = (SAFE.b - c.gy) / z; c.y = Math.min(Math.max(c.y, up), Math.max(dn, 0)); // 頭不進血條、地板不掉出畫面
 };
 V.roll = function () { const N = this.cv.width, M = this.cv.height, x = this.x; if (!this.tmp || this.tmp.width !== N) this.tmp = G.mk(N, M); const c = this.tmp.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'copy'; c.drawImage(this.cv, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); x.translate(N / 2, M * .6); x.rotate(this.tilt); const k = 1 + Math.abs(this.tilt) * 1.85; x.scale(k, k); x.translate(-N / 2, -M * .6); x.imageSmoothingEnabled = true; x.drawImage(this.tmp, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); };
 // 畫面邊緣的集中線

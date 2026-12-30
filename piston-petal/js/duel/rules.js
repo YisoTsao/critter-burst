@@ -3,6 +3,7 @@
 (function (root) {
 const G = root.G, { L, R, U, D, S, T, X } = G.BTN, LP = 16, LK = 32, HP = 512, HK = 1024, ANY = LP | LK | HP | HK, LATE = 7, METER = G.RULES.METER, WALL = G.RULES.WALL, MIR = [0, 3, 2, 1, 6, 5, 4, 9, 8, 7], NUM = { s1: '236', s2: '623', s3: '214' };
 G.B4 = { L, R, U, D, LP, LK, HP, HK, S, T, X, SH: 2048 }; const SH = 2048; // S、SH：一鍵出必殺的輕、重
+const SUPER_OPEN = 22, SUPER_SHOW = 46; G.SUPER_TIME = [SUPER_OPEN, SUPER_SHOW];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // ---------- 做招式資料的小工具 ----------
 // G.hit(從第幾格, 到第幾格, [前緣起, 前緣迄, 下, 上], 傷害, 其他)
@@ -71,8 +72,10 @@ class Duel extends G.Sim {
   }
   update(f) { if (f.st === 'intro' && !f.sup) { f.t++; f.vx = 0; const k = f.c.beats && f.c.beats[f.t]; if (k) this.ev('beat', { i: f.i, k }); if (this.phase !== 'intro' || f.t >= f.c.intro) this.set(f, 'idle'); return; } super.update(f); }
   // 大招：角色自己的站位和最後一下的長停格，寫在 sup 裡。at 撞到、path 每段要離對手多遠、finish 最後一下、freeze 停幾格
+  // 起手只停一小段（short）；第一下確定打中才播完整的特寫。被擋、揮空都不會停下來看演出
+  startSuper(f) { super.startSuper(f); this.flash = { t: SUPER_OPEN, len: SUPER_OPEN, i: f.i, short: 1 }; }
   superStep(f) {
-    super.superStep(f); const p = f.sup, d = f.c.sup; if (!p || !d.path) return; const t = p.t, v = this.f[1 - f.i], D0 = d.path[0][1];
+    const h0 = f.sup && f.sup.hit; super.superStep(f); const p = f.sup, d = f.c.sup; if (p && !h0 && p.hit === 'hit') this.flash = { t: SUPER_SHOW, len: SUPER_SHOW, i: f.i }; if (!p || !d.path) return; const t = p.t, v = this.f[1 - f.i], D0 = d.path[0][1];
     if (t > d.dash - 1 && t < d.at && !p.hit) { const x = p.x - f.face * D0; if ((x - f.x) * f.face > 0) f.x += (x - f.x) * .45; }
     if (p.hit) { let q = D0; for (const e of d.path) if (t >= e[0]) q = e[1]; let x = v.x - f.face * q; if (Math.abs(x) > WALL) { const e = x - Math.sign(x) * WALL; x -= e; if (p.hit === 'hit') v.x -= e; } f.x += (x - f.x) * .5; }
     if (!p.hit && t > d.whiff && t < d.lock - 2) p.t = d.lock - 2; if (p.hit === 'block' && t > d.blockEnd && t < d.finish - 2) p.t = d.finish - 2; if (t === d.finish && p.hit === 'hit') this.stop = d.freeze; if (d.each) d.each(this, f, v, t);

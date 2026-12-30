@@ -1,0 +1,4 @@
+// 測試用的本機靜態伺服器
+const path = require('path'), fs = require('fs');
+const http = require('http'), ROOT = path.join(__dirname, '..'), MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' };
+module.exports = (ROOT = path.join(__dirname, "..")) => new Promise(f => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }); s.listen(0, '127.0.0.1', 511, () => f('http://127.0.0.1:' + s.address().port + '/')); });

@@ -74,7 +74,7 @@ function special(f, sim, tt) {
 // 大招的每一下：[時間, 用哪裡打, 對手的反應]
 const SUPER = { dash: 9, at: 15, finish: 90, hits: [[17, 'j', 'hi'], [21, 'c', 'hi'], [26, 'j', 'hi'], [30, 'c', 'hi'], [36, 'n', 'lo'], [43, 'k', 'hi'], [50, 's', 'lo'], [57, 'u', 'air'], [90, 'F', 'air']] }; 
 function superPose(f, sim, tt) {
-  const t = f.sup ? f.sup.t : 0, p = f.sup, w = Math.sin(tt * 2.3); if (sim.flash || t < 5) { const u = sim.flash ? 1 - sim.flash.t / sim.flash.len : 1; return add(mix(GUARD, POWER, eo(u * 5)), { px: 3.4 * w, t2: .012 * w, hf: .12 * w, hb: .1 * w, a2: .1 * w }); }
+  const t = f.sup ? f.sup.t : 0, p = f.sup, w = Math.sin(tt * 2.3); if (sim.flash && sim.flash.short || t < 5) { const u = sim.flash && sim.flash.short ? 1 - sim.flash.t / sim.flash.len : 1; return add(mix(GUARD, POWER, eo(u * 5)), { px: 3.4 * w, t2: .012 * w, hf: .12 * w, hb: .1 * w, a2: .1 * w }); }
   if (p && !p.hit && t > SUPER.at + 5) return add(TIRED, { py: 6 * Math.sin(tt * .16), t2: .04 * Math.sin(tt * .16) });
   if (t < SUPER.at) return add(DASH, { a2: .1 * w }); if (t < 17) return mix(DASH, JW, .6);
   const KX = kickSet(0), J = o => mix(JN, JH, .7), C = mix(CN, CH, .8);
