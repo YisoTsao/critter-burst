@@ -66,7 +66,7 @@ function resize() { const w = Math.min(rot() ? innerHeight : innerWidth, (rot() 
 addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 200)); addEventListener('visibilitychange', () => { last = 0; ft = []; if (document.hidden) leave(); });
 // ---------- 開打 ----------
 function start(m, a, b, o) {
-  o = o || {}; mode = m; const lv = o.lv == null ? sel.lv : o.lv; sim = new G.Duel(a, b, { seed: Date.now() & 0xffffff, rounds: 2, time: 60, meter: 40, show: o.show !== false }); if (a === b) FT[a].needAlt(); ais = [null, m === 'two' ? null : new G.DuelAI(sim, 1, lv)]; sim.f[0].man = true; sim.f[1].man = m === 'two';
+  o = o || {}; G.prepareHD(a); G.prepareHD(b); mode = m; const lv = o.lv == null ? sel.lv : o.lv; sim = new G.Duel(a, b, { seed: Date.now() & 0xffffff, rounds: 2, time: 60, meter: 40, show: o.show !== false }); if (a === b) FT[a].needAlt(); ais = [null, m === 'two' ? null : new G.DuelAI(sim, 1, lv)]; sim.f[0].man = true; sim.f[1].man = m === 'two';
   view.reset(); view.stage.tone(0); acc = 0; slow = 0; endT = 0; paused = false; best = [[0, 0], [0, 0]]; played = 0; late = 0; tag = m === 'two' ? [T('玩家一'), T('玩家二')] : [T('你'), T('電腦') + ' · ' + T(G.LEVELS[lv].name)]; au.music('fight'); show('fight'); cg.play(); coachStart();
 }
 const again = () => mode === 'run' ? runGo() : start(mode, sel.a, sel.b, { show: false });
@@ -129,7 +129,7 @@ function pick(m) {
 }
 const go = () => wipe(() => pk === 'run' ? runStart() : start(pk, sel.a, sel.b)), level = i => { sel.lv = (i + G.LEVELS.length) % G.LEVELS.length; save(); drawPick(); };
 function choose(i, k) { sel[i ? 'b' : 'a'] = k; if (!i && pk === 'run') sel.b = K.find(q => q !== k) || k; save(); drawPick(); }
-function drawPick() { poster.set([sel.a, sel.b], ['idle', 'idle']); for (const w of $$('.who', ui)) { const i = +w.dataset.s, k = i ? sel.b : sel.a; w.style.setProperty('--c', EL(k).c); w.querySelector('.tag').textContent = T(pk === 'two' ? (i ? '玩家二' : '玩家一') : i ? '對手' : '你'); w.querySelector('b').textContent = T(FT[k].name); w.querySelector('p').textContent = T(INFO[k] || FT[k].info || ''); for (const t of $$('.tile', w)) t.classList.toggle('on', t.dataset.k === k); } for (const b of $$('[data-lv]', ui)) b.classList.toggle('on', +b.dataset.lv === sel.lv); }
+function drawPick() { G.prepareHD(sel.a); G.prepareHD(sel.b); poster.set([sel.a, sel.b], ['idle', 'idle']); for (const w of $$('.who', ui)) { const i = +w.dataset.s, k = i ? sel.b : sel.a; w.style.setProperty('--c', EL(k).c); w.querySelector('.tag').textContent = T(pk === 'two' ? (i ? '玩家二' : '玩家一') : i ? '對手' : '你'); w.querySelector('b').textContent = T(FT[k].name); w.querySelector('p').textContent = T(INFO[k] || FT[k].info || ''); for (const t of $$('.tile', w)) t.classList.toggle('on', t.dataset.k === k); } for (const b of $$('[data-lv]', ui)) b.classList.toggle('on', +b.dataset.lv === sel.lv); }
 function result() {
   const w = sim.matchWinner, two = mode === 'two', win = w === 0 || two && w > 0, k = sim.f[w < 0 ? 0 : w].key, who = w < 0 ? 0 : w; cg.fought(); if (!two) { seen = Math.min(9, seen + 1); } let h, bs, up = '';
   if (w < 0) h = T('平手'); else if (two) { h = T(w ? '玩家二' : '玩家一') + ' ' + T('贏了'); } else h = T(w === 0 ? '你贏了' : '你輸了');
@@ -144,6 +144,7 @@ const pauseBack = () => { scr = 'fight'; pause(true); };
 $('#pauseBtn').onclick = () => { $('#pauseBtn').blur(); if (!wiping) pause(true); };
 // 招式表
 function moves(k, back, ov) {
+  G.prepareHD(k);
   const base = k === 'base', keys = !touch, F = FT[base ? K[0] : k], two = ov === 'pause' && mode === 'two' || ov === 'pick' && pk === 'two'; const row = (n, inp, p, c) => `<div class="mv" ${c ? `style="--c:${c}"` : ''}><b>${n}</b><span class="in">${inp}</span><p>${p}</p></div>`;
   const easy = m => { if (m.sup) return kb('KeyO'); if (m.air) return kb('KeyL'); const i = F.rules.bot.indexOf(m.id); return i < 0 ? '' : ['', kb('↓'), kb('→'), kb('←')][i] + kb('KeyL'); };
   const N = F.rules.moves, html = base ? [
@@ -168,7 +169,7 @@ const bar = k => { $('#load .bar i').style.width = Math.round(4 + k * 96) + '%';
 async function boot() {
   layout(); if (COARSE) touchMode(true); $('#load p').textContent = T('載入中'); const fonts = Promise.race([document.fonts ? Promise.all(['900 40px "PP Display"', '600 20px "PP UI"', '800 20px "PP UI"'].map(f => document.fonts.load(f, 'A開'))) : 0, new Promise(f => setTimeout(f, 3500))]).catch(() => {}); fonts.then(() => { const x = $('#ll').getContext('2d'); x.translate(280, 180); G.logo(x, 480, 0); });
   const sdk = cg.boot(2500).then(on => { if (on) { set = Object.assign(set, cg.get('set', {})); sel = Object.assign(sel, cg.get('sel', {})); seen = cg.get('seen', seen); fixSel(); if (!q0.has('lang')) G.setLang(set.lang || auto()); calm(); labels(); turnText(); } });
-  await Promise.all(K.map(async k => { const F = FT[k]; F.setImage(await img(F.img.src)); if (F.fx.load) await F.fx.load(img); bar(++got / K.length * .8); })); await fonts; await sdk;
+  await Promise.all(K.map(async k => { const F = FT[k]; F.setImage(await img(F.img.src)); await G.loadHD(k,img); if (F.fx.load) await F.fx.load(img); bar(++got / K.length * .8); })); await fonts; await sdk;
   // 大的圖和第一次用到的東西先畫過一輪，打起來才不會突然頓一下
   resize(); bar(.85); await rest(); try { view.warm(); } catch (e) { console.warn(e); } await rest(); bar(.92); const B0 = G.body(); if (B0) try { for (const k of K) { const R = FT[k].rig; B0.image(R.img); if (R.img2) B0.image(R.img2); } } catch (e) {} await rest();
   try { const s = new G.Duel(K[0], K[1] || K[0], { training: true }); view.reset(); for (let i = 0; i < 3; i++) { s.step(0, 0); view.tick(s); view.draw(s, {}); } for (const n of [1, 2, 0]) { view.stage.tone(n); view.stage.draw(view.x, view.cam, 0, {}, 0); } } catch (e) { console.warn(e); } view.reset(); bar(1);

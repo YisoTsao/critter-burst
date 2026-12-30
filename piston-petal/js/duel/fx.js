@@ -45,8 +45,8 @@ const spot = (v, f, k) => k === 'K' ? [f.x + f.face * 68, f.y + 150] : limb(v, f
 V.event = function (e, sim) {
   const f = e.i != null && sim.f[e.i], at = e.i != null && sim.f[1 - e.i], fx = this.fx, X = FX(f), Y = FX(at);
   if (e.type === 'hit' && Y) {
-    const id = at.move && at.move.id, d = at.face, h = hitOf(Y, at), p = h.p, p0 = this.pose && G.getPose(at, sim, this.t), P = pal(at); if (p0 && this.pose) this.pose[at.i] = p0; const q = spot(this, at, h.k);
-    this.boom(at, q[0] + d * (h.k === 'F' || h.k === 'B' ? 20 : 8), q[1], d, p); this.fl[e.i] = p > 1 ? 3 : 2; this.shake([0, 4, 9, 15][p]); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: at.c.el }; fx.dust(e.x, 2 + p * 2, 4); if (e.counter) this.msg({ txt: G.tr('反擊！'), i: at.i, x: e.x, y: e.y + 90, col: '#ffe14d', life: 44, s: 40 });
+    const id = at.move && at.move.id, d = at.face, h = hitOf(Y, at), p = h.p, p0 = this.pose && G.getPose(at, sim, this.t), P = pal(at); if (p0 && this.pose) this.pose[at.i] = p0; const q = p0?.hd ? [e.x, e.y] : spot(this, at, h.k);
+    this.boom(at, q[0] + d * (p0?.hd ? 0 : h.k === 'F' || h.k === 'B' ? 20 : 8), q[1], d, p); this.fl[e.i] = p > 1 ? 3 : 2; this.shake([0, 4, 9, 15][p]); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: at.c.el }; fx.dust(e.x, 2 + p * 2, 4); if (e.counter) this.msg({ txt: G.tr('反擊！'), i: at.i, x: e.x, y: e.y + 90, col: '#ffe14d', life: 44, s: 40 });
     if (p > 1) this.heavy(q[0], q[1], p, d * (h.up ? 1 : -1), { imp: h.last || p > 1 && e.counter ? 5 : 0, i: at.i }); if (Y.hit) Y.hit(this, at, { id, h, q, d, p, e, sim }); return;
   }
   if (X) switch (e.type) {
@@ -57,7 +57,7 @@ V.event = function (e, sim) {
     case 'slam': { const P = pal(f); put(this, { k: 'pop', x: e.x, y: 24, r: 84, life: 13, s: R(0, 6), c: [P.ink, P.main, P.hot] }); fx.dust(e.x, 16, 10); fx.add({ k: 'ring', x: e.x, y: 6, r0: 10, r1: 200, fy: .22, w: 9, col: P.ring, life: 20 }); if (X.slam) X.slam(this, f, e); this.shake(17); this.heavy(e.x, 40, 3, f.face, {}); return; }
   }
   if (e.type === 'stick' && Y) {
-    const T = at.sup ? at.sup.t : 0, H = at.c.sup.show, i = Math.max(0, H.findIndex(q => q[0] === T)), h = H[i], d = at.face, big = e.big, sh = Y.stick && Y.stick[h[1]] || { k: 'F', p: 1 }; this.pose[at.i] = G.getPose(at, sim, this.t); const q = spot(this, at, sh.k); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: at.c.el }; this.fl[e.i] = 2;
+    const T = at.sup ? at.sup.t : 0, H = at.c.sup.show, i = Math.max(0, H.findIndex(q => q[0] === T)), h = H[i], d = at.face, big = e.big, sh = Y.stick && Y.stick[h[1]] || { k: 'F', p: 1 }; this.pose[at.i] = G.getPose(at, sim, this.t); const q = this.pose[at.i].hd ? [e.x - d * 20, e.y] : spot(this, at, sh.k); this.combo[at.i] = { n: e.n, t: 0, dmg: sim.f[e.i].comboDmg, el: at.c.el }; this.fl[e.i] = 2;
     if (big) { this.m1 = this.m1.filter(q => q.k !== 'puff'); this.boom(at, q[0], q[1], d, 4); this.shake(20); this.heavy(q[0], q[1], 4, -d, {}); this.imp = null; if (Y.finale) { Y.finale(this, at, q, sim); this.tilt = 0; } }
     else { this.boom(at, q[0] + d * 10, q[1], d, sh.p); this.shake(sh.p * 4); this.heavy(q[0], q[1], sh.p, i % 2 ? 1 : -1, {}); if (Y.stuck) Y.stuck(this, at, h, q, i); } return;
   }
