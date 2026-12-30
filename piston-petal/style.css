@@ -127,3 +127,7 @@ input[type=range]{width:100%;height:1.8em;margin:0;accent-color:var(--brass)}
 .short .title small{display:none}.touch .title .col{gap:8px}.touch .title .col .b{font-size:1.15em;padding:.26em 1.4em .32em}.touch .title .col .go{font-size:1.7em}
 .touch .box.ps .col{grid-template-columns:1fr 1fr}
 @media (prefers-reduced-motion:reduce){#wipe i{animation-duration:.4s}.ph{animation:none;transform:rotate(90deg)}}
+.tiles{display:grid;grid-template-columns:repeat(5,3.54em);gap:.52em;padding:.3em}
+.tile{width:3.54em;height:3.54em}
+.who.r .tiles{direction:rtl}
+.who p{min-height:2.6em}
