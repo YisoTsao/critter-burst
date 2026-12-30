@@ -34,6 +34,8 @@ class Sim {
   }
   rnd() { let t = this.seed = (this.seed + 0x6D2B79F5) >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   ev(type, o) { this.events.push(Object.assign({ type }, o)); }
+  // hot：爆燈擂台的規則，獸魄累積加倍
+  gain(f, n) { f.meter = Math.min(METER, f.meter + n * (this.o.hot ? 2 : 1)); }
   mk(i, k) { return { i, c: CH[k], key: k, meter: 0, hist: [], inp: 0, prev: 0, dirs: [], buf: null, press: {} }; }
   startRound() {
     this.ents = []; this.time = this.o.time * 60; this.stop = 0; this.flash = null; this.phase = this.o.training ? 'fight' : 'intro'; this.pt = 0; this.winner = null; this.superOn = null;
@@ -171,7 +173,7 @@ class Sim {
   begin(f, id, b) {
     const m = f.c.moves[id]; f.move = { d: m, id, hv: !!(b && b.hv) }; f.st = 'atk'; f.t = 0; f.hitMask = 0; f.contact = false; f.contactT = 0; f.hitConf = false; f.used[id] = 1; f.landT = 0; f.ghost = false;
     f.crouch = !!m.crouch; if (!f.air) f.vx = 0;
-    if (m.kind === 'S') { f.meter = Math.min(METER, f.meter + 2); this.ev('cast', { i: f.i, id, el: f.c.el, x: f.x, y: f.y, hv: f.move.hv }); } else this.ev('swing', { i: f.i, id, kind: m.kind, kick: m.kick, el: f.c.el });
+    if (m.kind === 'S') { this.gain(f, 2); this.ev('cast', { i: f.i, id, el: f.c.el, x: f.x, y: f.y, hv: f.move.hv }); } else this.ev('swing', { i: f.i, id, kind: m.kind, kick: m.kick, el: f.c.el });
     if (!f.air) this.faceUp(f);
   }
   faceUp(f) { const v = this.f[1 - f.i]; if (Math.abs(v.x - f.x) > 2) f.face = v.x > f.x ? 1 : -1; }
@@ -317,13 +319,13 @@ class Sim {
   }
   hurt(f, v, dmg, abs) {
     const n = v.combo, sc = SCALE[Math.min(n, SCALE.length - 1)]; let d = dmg * (abs ? Math.max(sc, 0.5) : sc) * v.c.wt; d = Math.max(1, d);
-    v.hp = Math.max(this.o.training ? 1 : 0, v.hp - d); v.comboDmg += d; f.meter = Math.min(METER, f.meter + d * 0.085); v.meter = Math.min(METER, v.meter + d * 0.075); return d;
+    v.hp = Math.max(this.o.training ? 1 : 0, v.hp - d); v.comboDmg += d; this.gain(f, d * 0.085); this.gain(v, d * 0.075); return d;
   }
   apply(f, v, h, x, y, ent) {
     const src = ent ? ent.x : f.x; const kb = (ent && ent.vx ? Math.sign(ent.vx) : ent && ent.still && !ent.face ? (v.x >= f.x ? 1 : -1) : h.cut && f.st === 'atk' && f.ghost ? f.face : (v.x === f.x ? f.face : Math.sign(v.x - f.x)));
     const el = f.c.el;
     if (this.blocking(v, h, h.cut && f.ghost ? (f.dx0 != null ? f.dx0 : f.x) : src === v.x ? f.x : ent && ent.still ? f.x : src)) {
-      this.set(v, 'block'); v.stun = h.bs; v.move = null; v.crouch = v.autoBlock ? h.lv === 'low' : !!(v.inp & D); v.vx = kb * Math.min(h.kx, 9) * 0.95; const chip = h.chip ? h.dmg * 0.1 : 0; v.hp = Math.max(Math.min(v.hp, 1), v.hp - chip); v.meter = Math.min(METER, v.meter + 1.6); f.meter = Math.min(METER, f.meter + 1.2);
+      this.set(v, 'block'); v.stun = h.bs; v.move = null; v.crouch = v.autoBlock ? h.lv === 'low' : !!(v.inp & D); v.vx = kb * Math.min(h.kx, 9) * 0.95; const chip = h.chip ? h.dmg * 0.1 : 0; v.hp = Math.max(Math.min(v.hp, 1), v.hp - chip); this.gain(v, 1.6); this.gain(f, 1.2);
       this.wallPush(f, v, kb, ent, h); this.stop = Math.max(this.stop, Math.round(h.stop * 0.7)); this.ev('block', { x, y, el, pow: h.pow, i: v.i, face: -kb }); if (v.guardHit) v.guardHit(); return 'block';
     }
     // 霸體
@@ -397,7 +399,7 @@ class Sim {
     }
     if (p.hit) { const k = d.ticks.indexOf(t); if (k >= 0) {
       const sum = d.tw.reduce((a, b) => a + b, 0), dm = d.dmg * d.tw[k] / sum, big = d.tw[k] > 2;
-      if (p.hit === 'hit' && v.st === 'cine') { const q = dm * Math.max(p.sc, 0.5) * v.c.wt; v.hp = Math.max(this.o.training ? 1 : 0, v.hp - q); v.comboDmg += q; v.combo++; v.meter = Math.min(METER, v.meter + q * 0.05); if (v.combo > this.stats.maxCombo) this.stats.maxCombo = v.combo; if (v.comboDmg > this.stats.maxComboDmg) this.stats.maxComboDmg = v.comboDmg; this.ev('stick', { i: v.i, x: v.x, y: v.y + 95, el: f.c.el, big, n: v.combo, t }); this.stop = big ? 10 : 2; }
+      if (p.hit === 'hit' && v.st === 'cine') { const q = dm * Math.max(p.sc, 0.5) * v.c.wt; v.hp = Math.max(this.o.training ? 1 : 0, v.hp - q); v.comboDmg += q; v.combo++; this.gain(v, q * 0.05); if (v.combo > this.stats.maxCombo) this.stats.maxCombo = v.combo; if (v.comboDmg > this.stats.maxComboDmg) this.stats.maxComboDmg = v.comboDmg; this.ev('stick', { i: v.i, x: v.x, y: v.y + 95, el: f.c.el, big, n: v.combo, t }); this.stop = big ? 10 : 2; }
       else if (p.hit === 'block' && v.st === 'block') { v.hp = Math.max(Math.min(v.hp, 1), v.hp - dm * 0.12); v.vx = f.face * 2.5; this.ev('block', { x: v.x - f.face * 30, y: 110, el: f.c.el, pow: 1, i: v.i, face: -f.face }); this.stop = 1; }
     } }
     if (p.hit === 'hit' && v.st === 'cine') { d.cine(this, f, v, t); v.x = clamp(v.x, -WALL, WALL); if (t === d.end) { this.set(v, 'launch'); v.jug = JUGGLE_MAX - 1; v.air = true; if (v.y < 2) v.y = 2; v.vy = d.endHit.ky; v.vx = f.face * d.endHit.kx; v.gbUsed = true; v.spin = 0; this.ev('superend', { el: f.c.el, x: v.x, y: v.y, i: v.i }); } }
