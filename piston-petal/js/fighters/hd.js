@@ -17,8 +17,9 @@
   const {id,d}=f.move,t=f.t;
   const active=d.hits||[],end=active.at(-1)?.f[1]??d.su+4;
   const neutral=f.air?4:d.crouch?3:0;
-  if(t<d.su-2||t>end+3)return neutral;
-  if(t<d.su)return f.air?4:d.crouch?3:9;
+  // 按下去的第一格就換成預備姿勢，還不能動的時候也不先裝作站好，手感才不會慢半拍
+  if(t<d.su-(f.air?2:0))return f.air?4:d.crouch?3:9;
+  if(t>end+3)return !f.air&&t<d.len-5?(d.crouch?3:9):neutral;
   if(id==='s2')return f.key==='yan'&&t<d.su+4?4:6;
   if(id==='s3')return f.key==='kohane'?2:t>27?6:5;
   if(id==='as')return 7;
@@ -31,7 +32,8 @@
  }
  function special(f){
   const t=f.sup.t,s=f.c.sup;
-  if(t<8||t>s.finish+10)return 0;
+  if(t<8)return 9; // 起手的定格也看得到架式
+  if(t>s.finish+10)return 0;
   if(f.sup.hit!=='hit')return t<26?(f.key==='kohane'?2:1):0;
   const h=s.show.find(([time])=>time>=t-2)||s.show.at(-1);
   if(h[0]-t>3)return f.air?4:9;
@@ -78,6 +80,8 @@
   if(attacking&&f.st==='atk'){
    const d=f.move.d;
    dx=(d.hv?11:6)*Math.max(0,1-Math.abs(t-d.su-1)/6);
+  }else if(!named&&!air&&f.st==='atk'&&t<f.move.d.su){ // 出手前往後收一點
+   const k=Math.sin(Math.PI*(t+1.5)/(f.move.d.su+1.5));dx=-8*k;sy*=1-.035*k;
   }
   const feet=[0,1].map(j=>{
    const u=(m.phase+32*j)%64;
@@ -116,18 +120,28 @@
   else x.drawImage(im,...p.a,0,0,p.a[2],p.a[3]);
  }
  const hd={};
+ // 同角色對打的第二種配色。動作圖染完交給顯示卡就不留在記憶體；大張的那一張頭像也要用，留著
+ function tinted(key,image,once){
+  const T=hd[key].tints;let t=T.get(image);if(t)return t;
+  const B=G.body&&G.body(),gl=once&&B&&B.ok&&!G.texData,I=gl?G.shrink(image):image;
+  t=G.FT[key].tint(I);
+  if(gl){if(I!==image){t.lw=image.width;t.lh=image.height;I.width=I.height=1;}t.once=1;}
+  T.set(image,t);return t;
+ }
+ // 開打前先染好，不要等到第一次出那一招（大招也是）才染，手機會停一兩秒
+ G.hdTint=async function(key,rest){
+  const B=G.body&&G.body();
+  for(const im of G.hdPages(key)){const t=tinted(key,im,im!==hd[key].base);if(B&&B.ok)B.image(t);await rest();}
+ };
+ G.dropTints=function(){for(const k in hd){const B=G.body&&G.body();if(B&&B.ok)for(const t of hd[k].tints.values())B.free(t);hd[k].tints.clear();}};
  // Heights in game units for a 242-unit fighter. Wide poses use width instead.
  const sizes=[0,225,246,148,198,-252,263,-252,-259,232,152,-260,260];
  const pivot=[.5,.39,.29,.50,.48,.32,.32,.48,.50,.5,.38,.5,.50];
  function draw(x,key,h,alt){
   const data=hd[key],i=h.i,{part:p,k,ax,ay,page}=geom(key,i);
   const image=i?data.pages[page]:data.base;
-  if(!image)return false;
-  let im=image;
-  if(alt){
-   if(!data.tints.has(image))data.tints.set(image,G.FT[key].tint(image));
-   im=data.tints.get(image);
-  }
+  if(!image)return /^idle/.test(i)&&!!data.base&&draw(x,key,{...h,i:0},alt); // 動作圖還沒到：先站大張的那一張，不換回舊畫風
+  const im=alt?tinted(key,image,i!==0):image;
   const split=actors[key][1];
   x.save();x.translate(h.dx,h.dy);
   if(h.tilt){x.translate(0,100);x.rotate(-h.tilt);x.translate(0,-100);}
@@ -149,7 +163,7 @@
  }
  for(const key of Object.keys(actors)){
   const F=G.FT[key],R=F.rig,[,split]=actors[key];
-  hd[key]={pages:[],cells:clips[key].map(a=>part(...a)),tints:new WeakMap(),
+  hd[key]={pages:[],cells:clips[key].map(a=>part(...a)),tints:new Map(),
    upper:part(0,0,1080,split),legs:[part(540,split,540,1440-split),part(0,split,540,1440-split)]};
   const tween=R.tween;
   if(tween)R.tween=function(a,b,t){
@@ -213,10 +227,7 @@
  G.drawHead=function(x,key,face,alt){
   const d=hd[key];if(!d?.base)return savedHead(x,key,face,alt);
   let im=d.base;
-  if(alt){
-   if(!d.tints.has(im))d.tints.set(im,G.FT[key].tint(im));
-   im=d.tints.get(im);
-  }
+  if(alt)im=tinted(key,im,false);
   const [,,cx,cy,w]=actors[key];x.save();x.scale(1,-1);
   x.drawImage(im,cx-w/2,Math.max(0,cy-.44*w),w,w,-55,-59,110,110);x.restore();
  };

@@ -8,7 +8,7 @@ const BACK = { punch1: 0, punch2: 1, punch3: 0, punch4: 9, punch5: 9, punch6: 1,
 // 一招：su 出手期、ac 每一下打中時的姿勢（照第幾下）、gap 兩下之間、re 收招期
 const N = { LP: { su: ['punch1'], ac: ['punch2'], re: ['punch3', 0] }, LP2: { su: ['punch3', 'punch1'], ac: ['punch2'], re: ['punch3', 0] }, LK: { su: ['kick1', 'kick2'], ac: ['kick3'], re: ['kick6', 0] }, LK2: { su: ['kick1', 'kick2'], ac: [2], re: ['kick6', 0] },
   HP: { su: ['punch4', 'punch4', 'punch5'], ac: ['punch6'], re: ['punch6', 'punch5', 'punch3', 0] }, HK: { su: ['kick4', 'kick4', 'kick2'], ac: [2], re: ['kick5', 'kick5', 'kick6', 0] },
-  cLP: { su: ['air3'], ac: [10], re: ['air3', 3] }, cLK: { su: [3, 'air4'], ac: [5], re: ['air4', 3] }, cHP: { su: [3, 'kick1'], ac: [6], re: ['kick6', 3] }, cHK: { su: [3, 'air4'], ac: [5], re: [5, 'air4', 'react6'] },
+  cLP: { su: ['air3'], ac: [10], re: ['air3', 3] }, cLK: { su: ['air4'], ac: [5], re: ['air4', 3] }, cHP: { su: ['air3', 'kick1'], ac: [6], re: ['kick6', 3] }, cHK: { su: ['air3', 'air4'], ac: [5], re: [5, 'air4', 'react6'] },
   jLP: { su: ['move5'], ac: ['air1'], re: ['move6'] }, jLK: { su: ['air2'], ac: [7], re: ['move6'] }, jHP: { su: ['move5'], ac: ['air1'], re: ['move6'] }, jHK: { su: ['air2'], ac: [7], re: ['move6'] } };
 C.mech = { ...N, cHP: { su: ['air3', 'super3'], ac: ['super4'], re: ['super4', 'react6', 3] },
   s1: { su: ['special1'], ac: [1, 'special2'], gap: ['special1'], re: ['punch6', 'punch3', 0] }, s2: { su: [3], ac: ['special3', 'special5', 'special5'], gap: ['special4'], re: ['special5', 'move5', 'move6'] },

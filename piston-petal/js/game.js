@@ -10,7 +10,7 @@ const auto = () => { const l = cg.locale || (/crazygames/.test(document.referrer
 const save = () => { cg.set('set', set); cg.set('sel', sel); cg.set('seen', seen); };
 const pageName = () => { document.title = window.gameName(); }; pageName();
 // ---------- 畫面和聲音 ----------
-const view = new G.View(cv, { q: 1, zmax: 1.75 }); view.stage = new G.Shop(); const poster = new G.Poster(view), au = new G.Audio(); let glOff = q0.has('nogl');
+const view = new G.View(cv, { q: 1, zmax: 1.75 }); view.stage = new G.Shop(); const poster = new G.Poster(view), au = new G.Audio(); let glOff = q0.has('nogl'); G.texK = COARSE ? .75 : 1;
 if (!glOff) try { const O = window.OffscreenCanvas && !q0.has('dom') ? new OffscreenCanvas(2, 2) : document.createElement('canvas'); G.useBody(new G.Body(O)); if (!G.body() && window.OffscreenCanvas) G.useBody(new G.Body(document.createElement('canvas'))); if (G.body()) view.setQ(1); else console.warn('WebGL', 'off'); } catch (e) { console.warn('WebGL', e); }
 const calm = () => { view.calm = set.calm; view.o.flash = set.calm ? 0 : .6; view.o.shake = set.shake === false ? 0 : set.calm ? .3 : 1; body.classList.toggle('calm', set.calm); }; calm();
 let adMute = false; const sound = () => { au.setVol(set.sfx, set.mus); const m = cg.muted || adMute; au.hush = m; if (au.out) au.out.gain.value = m ? 0 : .85; }; cg.onMute = sound; const wake = () => { const n = !au.c; au.resume(); if (n && au.c) sound(); };
@@ -73,11 +73,13 @@ addEventListener('resize', layout); addEventListener('orientationchange', () => 
 // 開打前先把兩個人的圖都拿齊。拿不到就整場兩個人都用原本的關節畫法，打到一半不會換畫風
 async function art(keys) {
   const late = t => new Promise(f => setTimeout(f, t)), all = () => Promise.all(keys.map(k => G.prepareHD(k))), W = $('#wipe'), say = setTimeout(() => { W.dataset.t = T('準備角色'); W.classList.add('hold'); }, 60);
-  await Promise.race([all(), late(12000)]); if (!keys.every(G.hdReady)) await Promise.race([all(), late(6000)]); clearTimeout(say); W.classList.remove('hold'); delete W.dataset.t; const B0 = G.body(); if (B0 && keys.every(G.hdReady)) { if (B0.free) for (const k of K) if (!keys.includes(k)) for (const im of G.hdPages(k).slice(1)) B0.free(im); for (const k of keys) for (const im of G.hdPages(k)) try { B0.image(im); } catch (e) {} }
+  await Promise.race([all(), late(12000)]); if (!keys.every(G.hdReady)) await Promise.race([all(), late(6000)]); clearTimeout(say); W.classList.remove('hold'); delete W.dataset.t; const B0 = G.body(); if (B0 && keys.every(G.hdReady)) { if (B0.free) for (const k of K) if (!keys.includes(k)) for (const im of G.hdPages(k).slice(1)) B0.free(im); for (const k of keys) for (const im of G.hdPages(k)) { try { B0.image(im); } catch (e) {} await rest(); } }
+  // 換色、大招特寫會用到的圖也在換場的板子後面先備好，放大招的那一刻才不會停下來解圖
+  const twin = keys[0] === keys[1], last = twin ? keys[0] : ''; if (art.twin !== last) { art.twin = last; if (G.dropTints) G.dropTints(); } if (keys.every(G.hdReady)) try { if (twin) { G.needAlt(keys[0]); await G.hdTint(keys[0], rest); } view.warm(keys); view.stage.draw(view.x, view.cam, 0, {}, 0); } catch (e) { console.warn(e); }
 }
 const LABD = { near: [120, 0], mid: [260, 0], far: [560, 0], wall: [130, 1], back: [130, 1, 1] }, labOf = () => set.lab = Object.assign({}, LAB0, set.lab);
 function start(m, a, b, o) {
-  o = o || {}; const hd = (G.dropFaces(), G.hdLock([a, b])), tr = m === 'train' || m === 'tut', L = labOf(); mode = m; const lv = o.lv == null ? sel.lv : o.lv; sim = new G.Duel(a, b, { seed: Date.now() & 0xffffff, rounds: 2, time: 60, meter: tr ? 0 : 40, show: !tr && o.show !== false, training: tr }); if (a === b) FT[a].needAlt(); lab = drill = route = demo = null; sim.f[0].man = true; sim.f[1].man = m === 'two';
+  o = o || {}; const hd = (G.dropFaces(), G.hdLock([a, b])), tr = m === 'train' || m === 'tut', L = labOf(); mode = m; const lv = o.lv == null ? sel.lv : o.lv; sim = new G.Duel(a, b, { seed: Date.now() & 0xffffff, rounds: 2, time: 60, meter: tr ? 0 : 40, show: !tr && o.show !== false, training: tr }); if (a === b) G.needAlt(a); lab = drill = route = demo = null; sim.f[0].man = true; sim.f[1].man = m === 'two';
   view.reset(); if (m === 'tut') drill = new G.Drill(sim); if (m === 'train') { lab = new G.Lab(sim); ais = [null, new G.Dummy(sim, 1, L.dummy, sel.lv)]; labSet(); labReset(); } else ais = [null, m === 'two' ? null : drill || new G.DuelAI(sim, 1, lv)]; sim.events = sim.events.filter(e => !tr || e.type !== 'round');
   view.stage.tone(0); acc = 0; slow = 0; endT = 0; paused = false; best = [[0, 0], [0, 0]]; played = 0; late = 0; tag = m === 'two' ? [T('玩家一'), T('玩家二')] : tr ? [T('你'), T('木人')] : [T('你'), T('電腦') + ' · ' + T(G.LEVELS[lv].name)]; au.music('fight'); show('fight'); cg.play(); coachDraw(); labDraw(); if (!hd) view.msg({ txt: T('圖沒載完，這場用簡化畫風'), hud: 0, col: '#ffd9a0', s: 22, life: 150 });
 }
@@ -92,7 +94,7 @@ function runStart() { const o = K.filter(k => k !== sel.a), L = []; for(let j=o.
 const runKeys = () => [sel.a, run.o[run.i]];
 function runGo() { start('run', sel.a, run.o[run.i], { lv: run.lv[run.i] }); }
 // 換場的斜板：蓋滿的時候才換
-function wipe(fn, keys) { if (wiping) return; wiping = true; const w = $('#wipe'); w.hidden = false; w.replaceChildren(...[1, 2, 3].map(() => document.createElement('i'))); setTimeout(async () => { try { if (keys && !keys.every(G.hdReady)) await art(keys); else if (keys) art(keys); fn(); } finally { last = 0; setTimeout(() => { w.hidden = true; wiping = false; }, 380); } }, 320); }
+function wipe(fn, keys) { if (wiping) return; wiping = true; const w = $('#wipe'); w.hidden = false; w.replaceChildren(...[1, 2, 3].map(() => document.createElement('i'))); setTimeout(async () => { try { if (keys) await art(keys); fn(); } finally { last = 0; setTimeout(() => { w.hidden = true; wiping = false; }, 380); } }, 320); }
 function between(fn, keys) { cg.between(() => wipe(fn, keys && keys()), s => { ui.inert = s === 'wait' || s === 'play'; if (s === 'play') adMute = true; if (!s) adMute = false; sound(); last = 0; }); }
 // ---------- 教學：和正式對戰分開，對手不會亂打、沒有倒數，做到了才往下，隨時可以跳過 ----------
 const STEP1 = {
@@ -148,7 +150,7 @@ const POST = { title: 1, pick: 1, result: 1 };
 const hudKey = i => { const P = G.prompt('X', ctx(i)), q = P[0]; return q.k ? kn(q.k) : q.p ? q.p : q.t ? '' : 'm' + P.filter(t => t.d).map(t => t.d).join(''); };
 // 畫質：連著一兩秒都慢才降，慢很多就一次降多一點；穩定很久再試著升回來，升了又慢就不再試。
 // 降到底還是剛好 30 格，代表是裝置鎖住 30 格（例如省電模式），不是畫不動，還原畫質
-const Q = { lock: 0, good: 0, top: 1 }; const setK = k => { qk = k; slowN = Q.good = 0; view.few = view.fx.low = qk < .8; requ = true; };
+const Q = { lock: 0, good: 0, top: 1 }; const setK = k => { qk = k; slowN = Q.good = 0; view.few = view.fx.low = COARSE || qk < .8; requ = true; }; if (COARSE) view.few = view.fx.low = true; // 手機不做空氣扭曲：每一圈都要把整張畫面再抄一遍
 function quality(m) {
   if (Q.lock) return; slowN = m > 23 ? slowN + 1 : 0; Q.good = m < 18 ? Q.good + 1 : 0;
   if (slowN >= 2) { if (qk > .5) { if (Q.up) { Q.top = Math.min(Q.top, Q.up); Q.up = 0; } setK(Math.max(.5, qk * (m > 29 ? .72 : .84))); } else if (Math.abs(m - 1000 / 30) < 1.2) { Q.lock = 1; setK(1); } }
@@ -223,14 +225,15 @@ function key(c) {
 }
 function padMenu() { const m = padNow[0] | padNow[1] | padBtn << 20, p = m & ~padOld; padOld = m; if (!p || wiping || cg.busy || scr === 'load') return; if (scr !== 'fight') body.classList.add('kb'); if (p & 2 << 20 && scr === 'fight') return key('Backspace'); if (p & 1 << 20) { if (scr === 'fight') return pause(true); if (scr === 'pause') return pause(false); } if (scr === 'fight') return; if (scr === 'pick') { const two = pk === 'two'; if (two && padNow[1] & p & (B.L | B.R)) return key(padNow[1] & B.L ? 'ArrowLeft' : 'ArrowRight'); if (p & B.L) return key('KeyA'); if (p & B.R) return key('KeyD'); if (p & B.T) return key('ArrowLeft'); if (p & B.S) return key('ArrowRight'); } if (p & (B.D | B.R)) key('ArrowDown'); else if (p & (B.U | B.L)) key('ArrowUp'); else if (p & B.LK) { const a = document.activeElement; (items.includes(a) ? a : items[cur] || a).click(); } else if (p & B.HK) key('Backspace'); }
 // ---------- 載入 ----------
-const bar = k => { $('#load .bar i').style.width = Math.round(4 + k * 96) + '%'; }; let got = 0; const img = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const f = () => { ok(im); }; im.decode ? im.decode().then(f, f) : f(); }; im.onerror = () => no(new Error(src)); im.src = src; }), rest = () => new Promise(f => setTimeout(f, 0));
+const bar = k => { $('#load .bar i').style.width = Math.round(4 + k * 96) + '%'; }; let got = 0; const img = (src, lazy) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const f = () => { ok(im); }; im.decode && lazy !== 1 ? im.decode().then(f, f) : f(); }; im.onerror = () => no(new Error(src)); im.src = src; }), rest = () => new Promise(f => setTimeout(f, 0));
 async function boot() {
   layout(); if (COARSE) touchMode(true); $('#load p').textContent = T('載入中'); const fonts = Promise.race([document.fonts ? Promise.all(['900 40px "PP Display"', '600 20px "PP UI"', '800 20px "PP UI"'].map(f => document.fonts.load(f, 'A開'))) : 0, new Promise(f => setTimeout(f, 3500))]).catch(() => {}); fonts.then(() => { const x = $('#ll').getContext('2d'); x.translate(280, 180); G.logo(x, 480, 0); });
   const sdk = cg.boot(2500).then(on => { if (on) { set = Object.assign(set, cg.get('set', {})); sel = Object.assign(sel, cg.get('sel', {})); seen = cg.get('seen', seen); if (seen) set.tut = 1; fixSel(); if (!q0.has('lang')) G.setLang(set.lang || auto()); pageName(); calm(); labels(); turnText(); } });
   if (G.loadArt) G.loadArt(img); // 不等它：到了才換
-  await Promise.all(K.map(async k => { const F = FT[k]; F.setImage(await img(F.img.src)); await G.loadHD(k,img); if (F.fx.load) await F.fx.load(img); bar(++got / K.length * .8); })); await fonts; await sdk;
+  await Promise.all(K.map(async k => { const F = FT[k]; F.setImage(await img(F.img.src, 1)); await G.loadHD(k,img); if (F.fx.load) await F.fx.load(img); // 舊畫法的圖只在新圖載不到時才用，先不解開，省記憶體
+     bar(++got / K.length * .8); })); await fonts; await sdk;
   // 大的圖和第一次用到的東西先畫過一輪，打起來才不會突然頓一下
-  resize(); bar(.85); await rest(); try { view.warm(); } catch (e) { console.warn(e); } await rest(); bar(.92); const B0 = G.body(); if (B0) try { for (const k of K) { const R = FT[k].rig; B0.image(R.img); if (R.img2) B0.image(R.img2); } } catch (e) {} await rest();
+  resize(); bar(.85); await rest(); try { view.warm(); } catch (e) { console.warn(e); } await rest(); bar(.92); const B0 = G.body(); if (B0) try { for (const k of K) B0.image(G.hdPages(k)[0] || FT[k].rig.img); } catch (e) {} await rest();
   try { const s = new G.Duel(K[0], K[1] || K[0], { training: true }); view.reset(); for (let i = 0; i < 3; i++) { s.step(0, 0); view.tick(s); view.draw(s, {}); } for (const n of [1, 2, 0]) { view.stage.tone(n); view.stage.draw(view.x, view.cam, 0, {}, 0); } } catch (e) { console.warn(e); } view.reset(); bar(1);
   title(); $('#load').classList.add('bye'); setTimeout(() => $('#load').remove(), 400); cg.loaded();
 }

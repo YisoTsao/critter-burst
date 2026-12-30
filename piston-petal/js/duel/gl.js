@@ -25,12 +25,14 @@ void main() { vec4 c = texture2D(T, v);
   if (line > 0.) { float g = abs(L(vec2(1., 0.)) - L(vec2(-1., 0.))) + abs(L(vec2(0., 1.)) - L(vec2(0., -1.))); float a = max(clamp((g - .063) * 5.2, 0., .92), c.a * .12); gl_FragColor = vec4(.886, .945, 1., 1.) * a; return; }
   vec3 k = c.rgb * ov.a + ov.rgb * c.a; k += rc.rgb * rc.a * c.a * (1. - texture2D(T, v + ro).a); gl_FragColor = vec4(k, c.a);
 }`;
+// 手機的畫面最多 720 線，原寸的動作圖用不完，兩個人要多吃一百多 MB。G.texK 小於 1 時先縮小再交給顯示卡；座標照原圖寫，lw、lh 記原本多大
+G.texK = 1; G.shrink = im => { const k = G.texK; if (k >= 1 || im.lw || Math.max(im.width, im.height) < 1200) return im; const c = G.mk(Math.round(im.width * k), Math.round(im.height * k)), x = c.getContext('2d'); x.imageSmoothingQuality = 'medium'; x.drawImage(im, 0, 0, c.width, c.height); c.lw = im.width; c.lh = im.height; return c; };
 const Z8 = new Float32Array(8), Z16 = new Float32Array(16);
 class Body {
   constructor(cv, ctx) {
     this.cv = cv; const o = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' };
     this.gl = ctx || cv && (cv.getContext('webgl', o) || cv.getContext('experimental-webgl', o)); this.ok = !!this.gl; this.N = 0; this.tex = new Map(); this.mesh = new Map(); this.rec = new Rec(this);
-    if (cv && cv.addEventListener) { cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; }); cv.addEventListener('webglcontextrestored', () => { this.tex.clear(); this.mesh.clear(); this.N = 0; try { this.init(); this.ok = true; } catch (x) { this.ok = false; } }); }
+    if (cv && cv.addEventListener) { cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; if (G.dropTints) G.dropTints(); }); cv.addEventListener('webglcontextrestored', () => { this.tex.clear(); this.mesh.clear(); this.N = 0; try { this.init(); this.ok = true; } catch (x) { this.ok = false; } }); }
     if (this.ok) try { this.init(); } catch (e) { this.ok = false; this.err = e; }
   }
   init() {
@@ -44,7 +46,7 @@ class Body {
     g.bindFramebuffer(g.FRAMEBUFFER, this.fbo); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ft, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
   }
   free(im) { const t = this.tex.get(im); if (t) { this.gl.deleteTexture(t.t); this.tex.delete(im); this.im = null; } } // 不在場上的角色把貼圖還回去，要用時再傳
-  image(im) { let t = this.tex.get(im); if (t) return t; const g = this.gl; t = { t: g.createTexture(), w: im.width, h: im.height }; g.bindTexture(g.TEXTURE_2D, t.t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); if (G.texData) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, im.width, im.height, 0, g.RGBA, g.UNSIGNED_BYTE, G.texData(im)); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); this.tex.set(im, t); return t; }
+  image(im) { let t = this.tex.get(im); if (t) return t; const g = this.gl, I = G.shrink(im); t = { t: g.createTexture(), w: im.lw || im.width, h: im.lh || im.height }; g.bindTexture(g.TEXTURE_2D, t.t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); if (G.texData) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, im.width, im.height, 0, g.RGBA, g.UNSIGNED_BYTE, G.texData(im)); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, I); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); if (I !== im) I.width = I.height = 1; if (im.once) { im.lw = t.w; im.lh = t.h; im.width = im.height = 1; } /* 顯示卡有一份就好 */ this.tex.set(im, t); return t; }
   part(P, sc) { // 一塊部位的網格：[x, y, u, v, 八個權重]，格子往外多一像素，接縫才不會透光
     let m = this.mesh.get(P); if (m) return m; const g = this.gl, C = P.c && P.c.length ? P.c : [[0, 0, P.a[2] / sc, P.a[3] / sc]], n = C.length, V = new Float32Array(n * 48), I = new Uint16Array(n * 6), [ax, ay, aw, ah] = P.a, [ox, oy] = P.o; let k = 0;
     C.forEach((c, i) => { const [x0, y0, x1, y1] = c, e = 1 / sc, X0 = Math.max(0, x0 - e), Y0 = Math.max(0, y0 - e), X1 = Math.min(aw / sc, x1 + e), Y1 = Math.min(ah / sc, y1 + e); [[X0, Y0, c[4]], [X1, Y0, c[5]], [X1, Y1, c[6]], [X0, Y1, c[7]]].forEach(([x, y, w]) => { V[k++] = x + ox; V[k++] = y + oy; V[k++] = ax + x * sc; V[k++] = ay + y * sc; for (let j = 0; j < 8; j++) V[k++] = w && w[j] || 0; }); I.set([0, 1, 3, 1, 2, 3].map(v => v + i * 4), i * 6); });

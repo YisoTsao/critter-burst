@@ -107,6 +107,8 @@ function fighterPose(F, f, sim, tt) {
   if (m.n < m.len && m.from.spr === p.spr && m.from.flip === p.flip) p = R.mix(m.from, p, sm((m.n + 1) / (m.len + 1))); m.cur = p; p = Object.assign({}, p); if (!p.face && F.blink && ['idle', 'walkF', 'walkB', 'crouch'].includes(f.st)) { const b = tt % 214; if (b > 190 && b < 197) p.face = F.blink; }
   if (f.st === 'throwing') m.thr = 1; else if (f.st !== 'land') m.thr = 0; p = R.solve(p); if (p.flip) for (const k of ['F', 'B', 'f', 'b', 'headG', 'vL', 'vR', 'aL', 'aR']) { p[k] = p[k].slice(); p[k][0] *= -1; } return p;
 }
+// 舊畫法的第二種配色：有新圖時只有小羽的大招特寫還用得到
+G.needAlt = key => { if (key === 'kohane' || !G.hdReady || !G.hdReady(key)) FT[key].needAlt(); };
 const orig = { getPose: G.getPose, drawFighter: G.drawFighter, stepChains: G.stepChains, drawHead: G.drawHead, drawBones: G.drawBones, toWorld: G.toWorld };
 G.getPose = (f, sim, tt) => FT[f.key] ? fighterPose(FT[f.key], f, sim, tt) : orig.getPose(f, sim, tt);
 G.stepChains = (f, p, v, w) => { if (FT[f.key]) { v.chains = v.chains || {}; v.key = f.key; return; } return orig.stepChains(f, p, v, w); };
