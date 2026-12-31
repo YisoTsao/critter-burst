@@ -165,3 +165,9 @@ kbd.pd{border-radius:1em;background:#ffe3a8}
 .who p{font-size:.94em}
 .touch #lab .lb{top:20.5%;width:13em;grid-template-columns:auto 1fr}.touch #lab .lb>*{grid-column:1/-1}.touch #lab .lb button{order:-1;grid-column:auto;width:auto}.touch #lab .lb div{display:flex;justify-content:space-between;gap:.5em}
 .touch #coach.rt{top:auto;bottom:1.2%;left:49%;font-size:.86em;max-width:52%;overflow:hidden}
+
+.slots{display:flex;gap:.55em;padding:.2em .3em}.who.r .slots{flex-direction:row-reverse}
+.slot{position:relative;width:4.3em;height:4.3em;background:var(--c);transform:skewX(-8deg);box-shadow:0 0 0 .12em var(--ink);overflow:hidden;filter:saturate(.7) brightness(.8)}.slot canvas{width:100%;height:100%;transform:skewX(8deg) scale(1.12)}.slot.on{filter:none;box-shadow:0 0 0 .12em var(--ink),inset 0 0 0 .2em #fff,0 0 0 .3em #ffe08a}
+.slot i{position:absolute;left:.35em;top:.15em;z-index:1;font-style:normal;font-weight:900;font-size:1.05em;color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;transform:skewX(8deg)}
+.kb .slot:focus{box-shadow:0 0 0 .1em var(--ink),inset 0 0 0 .1em #fff,0 0 0 .3em #fff}
+.tres{display:flex;gap:.8em;align-items:center;font-weight:800;font-size:1.06em}.tres div{display:flex;gap:.7em}.tres .out{opacity:.5;text-decoration:line-through}.tres b{color:var(--c)}
