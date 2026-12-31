@@ -171,3 +171,4 @@ kbd.pd{border-radius:1em;background:#ffe3a8}
 .slot i{position:absolute;left:.35em;top:.15em;z-index:1;font-style:normal;font-weight:900;font-size:1.05em;color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;transform:skewX(8deg)}
 .kb .slot:focus{box-shadow:0 0 0 .1em var(--ink),inset 0 0 0 .1em #fff,0 0 0 .3em #fff}
 .tres{display:flex;gap:.8em;align-items:center;font-weight:800;font-size:1.06em}.tres div{display:flex;gap:.7em}.tres .out{opacity:.5;text-decoration:line-through}.tres b{color:var(--c)}
+.mid .st{white-space:nowrap}
