@@ -36,7 +36,7 @@ P.flow = function (f, from) {
     case 'C': { const id = air ? 'jCD' : 'CD'; if (!f.c.moves[id] || m && m.kind !== 'A' || air && f.used.jCD) return false; f.buf = null; this.begin(f, id); if (m) f.move.cx = 1; return true; }
     case 'M': { if (air || f.mx > 0 || m && !N) return false; const n = m ? 2 : 1; if (bars(f) < n) { f.buf = null; this.ev('nometer', { i: f.i }); return false; } f.buf = null; this.goMax(f, n); return true; }
     case 'S': { // MAX 的時候，打中的必殺可以接另一招必殺
-      if (!m || m.kind !== 'S' || f.mx < 1 || !f.contact || b.id === from.id && !air) return false; const d = f.c.moves[b.id]; if (!d || !!d.air !== !!air || air && f.used.airS) return false; f.buf = null; f.mx = Math.max(1, f.mx - F.free); this.begin(f, b.id, b); if (air) f.used.airS = 1; this.ev('free', { i: f.i, x: f.x, y: f.y + 100 }); return true; }
+      if (!m || m.kind !== 'S' || f.mx < 1 || !f.contact || b.id === from.id && !air) return false; const d = f.c.moves[b.id]; if (!d || !!d.air !== !!air || air && f.used.airS) return false; f.buf = null; f.mx = Math.max(1, f.mx - F.free); f.fc = 1; this.begin(f, b.id, b); if (air) f.used.airS = 1; this.ev('free', { i: f.i, x: f.x, y: f.y + 100 }); return true; }
   }
   return false;
 };
@@ -90,13 +90,13 @@ P.apply = function (f, v, h, x, y, ent) {
     if (v.grd <= 0) { v.grd = F.guard; this.set(v, 'hit'); v.stun = F.crush; v.crouch = false; v.hitHi = true; v.combo = 0; v.comboDmg = 0; v.jug = 0; this.stop = Math.max(this.stop, 13); this.ev('crush', { i: v.i, x: v.x, y: v.y + 120 }); } }
   return r;
 };
-P.hurt = function (f, v, d, abs) { return hurt.call(this, f, v, d * (f.mx > 0 ? 1.08 : 1), abs); };
+P.hurt = function (f, v, d, abs) { if (!v.combo) f.fc = 0; return hurt.call(this, f, v, d * (f.mx > 0 ? 1.08 : 1) * (f.fc ? .68 : 1), abs); }; // 自由取消之後的傷害打六八折
 // ---------- MAX 大招：同一套演出，傷害多兩成五，最後再炸四下 ----------
 const AFTER = [7, 13, 19, 27];
 P.superStep = function (f) {
   const p = f.sup, d = f.c.sup, v = this.f[1 - f.i]; if (!p.mx) return sup.call(this, f); const hp0 = v.hp, c0 = v.combo; sup.call(this, f);
   if (p.hit === 'hit' && v.combo > c0 && v.hp < hp0) { const q = (hp0 - v.hp) * .25; v.hp = Math.max(this.o.training ? 1 : 0, v.hp - q); v.comboDmg += q; }
-  if (!f.sup || p.hit !== 'hit') return; const i = AFTER.indexOf(p.t - d.end); if (i >= 0 && v.st === 'launch') { const last = i === AFTER.length - 1, q = Math.max(6, d.dmg * (last ? .13 : .05) * Math.max(p.sc || 1, .5)); v.hp = Math.max(this.o.training ? 1 : 0, v.hp - q); v.combo++; v.comboDmg += q; v.vy = last ? 12 : 5.2; v.vx = f.face * (last ? 9 : 1.2); v.hard = 1; this.stats.maxCombo = Math.max(this.stats.maxCombo, v.combo); this.stop = last ? 9 : 3; this.ev('mxhit', { i: v.i, x: v.x, y: v.y + 95, n: v.combo, big: last }); }
+  if (!f.sup || p.hit !== 'hit') return; const i = AFTER.indexOf(p.t - d.end); if (i >= 0 && v.st === 'launch') { const last = i === AFTER.length - 1, q = Math.max(6, d.dmg * (last ? .13 : .05) * Math.max(p.sc || 1, .5) * (f.fc ? .68 : 1)); v.hp = Math.max(this.o.training ? 1 : 0, v.hp - q); v.combo++; v.comboDmg += q; v.vy = last ? 12 : 5.2; v.vx = f.face * (last ? 9 : 1.2); v.hard = 1; this.stats.maxCombo = Math.max(this.stats.maxCombo, v.combo); this.stop = last ? 9 : 3; this.ev('mxhit', { i: v.i, x: v.x, y: v.y + 95, n: v.combo, big: last }); }
 };
 const hs = P.hash; P.hash = function () { let h = hs.call(this); for (const f of this.f) h = Math.imul(h ^ (f.stk | 0) + (f.mx | 0) * 5 + Math.round((f.grd || 0) * 10) * 7919 + (f.hop | 0) * 31 + (f.rd | 0) * 57 + (f.wire | 0) * 101, 16777619) >>> 0; return h; };
 if (typeof module !== 'undefined') module.exports = G;

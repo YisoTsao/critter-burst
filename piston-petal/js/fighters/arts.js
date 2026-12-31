@@ -12,6 +12,8 @@ const blow = (su, x, dmg, o, q) => N('CD', su, 4, 22, [0, x, 45, 185], dmg, Obje
 const jblow = (su, x, dmg, o, q) => N('jCD', su, 6, 12, [-10, x, -30, 140], dmg, Object.assign({ kind: 'B', hv: true }, o), Object.assign({ hs: 28, bs: 16, kx: 14, ky: 7, stop: 13, pow: 3, lv: 'mid', gd: 12 }, q));
 const near = (su, ac, re, dmg, o, q) => N('nHP', su, ac, re, [-10, 104, 30, 205], dmg, Object.assign({ to: 'HK' }, o), Object.assign({ hs: 24, kx: 5, stop: 11 }, q));
 const A = G.ARTS = {};
+// 每個人的 MAX 連段：打中途開 MAX，必殺接必殺，最後 MAX 大招。要三條氣
+const MAXC = Object.fromEntries(Object.entries({ mech: 'LK HK MX 6HK s3 s1 X', kohane: 'LK HK MX HP s1 s5 X', celia: 'cLK HP MX HP s1 s3H X', tao: 'LK HK MX HK s1H s3H X', wuchen: 'LP HP MX 6HK s1 s3H X', yan: 'cLK HP MX HP s3 s1H X', mina: 'LP HP MX 6HK s1 s3H X', lio: 'LK HK MX 6HK s1H s3 X', vesper: 'LK HK MX 6HK s1H s3H X' }).map(([k, v]) => [k, v.split(' ')]));
 // ---------- 機師：牆角爆破手。每一招都在把人往牆推，閥門先埋好再逼對手選 ----------
 A.mech = { like: [1.2, 1.6, .8], s4: '高壓閥', en: 'Pressure Valve', role: '牆角爆破手', roleEn: 'Corner demolition', M: {
   nHP: near(5, 4, 17, 66, { step: 4 }), '6HP': N('6HP', 18, 4, 19, [0, 128, 20, 200], 78, { nc: 1, step: 6 }, { ...OV, gd: 14 }), '6HK': N('6HK', 12, 5, 19, [0, 164, 40, 150], 74, { step: 15 }, { kx: 13, bs: 16, gd: 14 }),
@@ -114,7 +116,7 @@ for (const k of G.FTLIST) {
   c.cmd = R0.cmd = Object.assign({}, c.cmd, { '214P': id }); const b = c.bot.slice(0, 4); while (b.length < 4) b.push(b[2]); b[4] = id; c.bot = R0.bot = b;
   const L0 = F.list, at = L0.findIndex(q => q.air || q.sup); F.list = [...L0.slice(0, at), { id, name: a.s4, m: '214', b: '手', want: 150, note: a.note[id] }, ...L0.slice(at)];
   F.arts = Object.keys(a.arts).map(n => ({ id: n, name: a.arts[n][0], m: n[0] === '6' ? '6' : '', b: n.includes('P') ? '手' : '腳', note: a.arts[n][2], two: /2$/.test(n) ? 1 : 0 }));
-  F.combos = [...(F.combos || []), ...a.combos]; if (G.LIKE && G.LIKE[k]) { const [f, m, n] = a.like || [.6, 1.6, .8]; G.LIKE[k].far.s4 = f; G.LIKE[k].mid.s4 = m; G.LIKE[k].near.s4 = n; }
+  F.combos = [...(F.combos || []), ...a.combos, MAXC[k]]; if (G.LIKE && G.LIKE[k]) { const [f, m, n] = a.like || [.6, 1.6, .8]; G.LIKE[k].far.s4 = f; G.LIKE[k].mid.s4 = m; G.LIKE[k].near.s4 = n; }
   if (a.land && c.kit) { const l0 = c.kit.land; c.kit.land = function (...q) { a.land(...q); if (l0) l0.apply(this, q); }; }
   const K = C && C[k] || C && (C[k] = {}); if (K) for (const n in a.clip) { const [su, ac, re, o] = a.clip[n]; K[n] = Object.assign({ su, ac, re, own: 1 }, o); }
 }

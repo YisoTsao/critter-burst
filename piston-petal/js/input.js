@@ -15,7 +15,7 @@ G.dirBits = n => DIR[n] || 0;
 // 一個提示是一串 token：{ k 鍵盤碼 }、{ p 手把鍵 }、{ d 螢幕上的方向 1 到 9 }、{ t 觸控按鈕 }、{ m: 手 1 腳 0 }（任何一顆手或腳）、{ w 連接字 }、{ and: 1 } 同時按
 // c：{ two, i, src: 'kb'|'pad'|'touch', easy: 有沒有必殺和大招的觸控鈕, face: 面向 1 或 -1 }
 const button = (c, name) => {
-  if (c.src === 'touch') return [{ t: name }];
+  if (c.src === 'touch') return name === 'CD' ? [{ t: 'HP' }, { and: 1 }, { t: 'HK' }] : [{ t: name }];
   if (c.src === 'pad') { for (const n in PADN) if (PAD[n] === BIT[name]) return [{ p: PADN[n] }]; return []; }
   const k = find(G.keyMaps(c.two, c.i), BIT[name]); if (k) return [{ k }];
   const q = PAIR[name]; return q && name !== 'T' ? [...button(c, q[0]), { and: 1 }, ...button(c, q[1])] : [];
@@ -32,6 +32,7 @@ G.prompt = (a, c) => {
     case 'X': if (c.src === 'touch' && !c.easy) break; return button(c, 'X');
     default: return button(c, a);
   }
+  if (a.art) return a.art[0] === '6' ? [...dir(c, 6), { and: 1 }, ...button(c, a.art.slice(1, 3))] : button(c, a.art.slice(0, 2));
   const F = G.FT[c.key], ch = G.CH[c.key], id = a === 'X' ? 'X' : a.id, m = F.list.find(q => q.id === id), easy = c.src !== 'touch' || c.easy;
   if (easy && !a.classic) { if (id === 'X') return button(c, 'X'); const b = button(c, a.hv ? 'SH' : 'S'); if (m.air) return b; const i = ch.bot.indexOf(id); if (i >= 0) return i ? [...dir(c, [0, 2, 6, 4, 1][i]), { and: 1 }, ...b] : b; }
   return [...[...m.m].map(n => ({ d: +(c.face < 0 ? MIR[n] : n) })), { w: '＋' }, { m: m.b === '手' ? 1 : 0, hv: a.hv ? 1 : 0 }];

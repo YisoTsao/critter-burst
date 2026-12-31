@@ -13,7 +13,7 @@ for (const two of [false, true]) for (const i of two ? [0, 1] : [0]) for (const 
 const play = (key, wrong) => {
   const s = new G.Duel(key, 'kohane' === key ? 'mech' : 'kohane', { training: true, meter: 0, seed: 5 }), d = new G.Drill(s), a = s.f[0], v = s.f[1]; a.man = true; const seen = [d.k]; let hold = 0, dmg0 = 0;
   for (let t = 0; t < 9000 && !d.over; t++) { let m = 0; const fw = a.face > 0 ? B.R : B.L, bk = a.face > 0 ? B.L : B.R, z = t % 40, D = Math.abs(a.x - v.x), near = D > 150 ? fw : 0;
-    if (!wrong) switch (d.k) { case 'walk': m = fw; break; case 'light': m = z < 20 ? near : z < 22 ? (d.got.LP ? B.LK : B.LP) : 0; break; case 'spec': m = z < 22 ? near : z < 24 ? B.S : 0; break; case 'high': m = bk; if (D > 400) m = 0; if (!v.air) m = 0; break; case 'low': m = v.st === 'atk' ? bk | B.D : 0; break; case 'sup': m = z < 2 ? B.X : 0; }
+    if (!wrong) switch (d.k) { case 'walk': m = fw; break; case 'light': m = z < 20 ? near : z < 22 ? (d.got.LP ? B.LK : B.LP) : 0; break; case 'spec': m = z < 22 ? near : z < 24 ? B.S : 0; break; case 'high': m = bk; if (D > 400) m = 0; if (!v.air) m = 0; break; case 'low': m = v.st === 'atk' ? bk | B.D : 0; break; case 'roll': m = D > 150 ? fw : z < 2 ? fw | B.DG : 0; break; case 'max': m = z < 2 ? B.MX : 0; break; case 'sup': m = z < 2 ? B.X : 0; }
     else m = wrong(d, t, a, v);
     s.step(m, d.next()); d.tick(s.events); s.events = []; if (d.k !== seen[seen.length - 1]) seen.push(d.k); } return { d, s, seen }; };
 for (const key of G.FTLIST) { const r = play(key); ok(r.d.over && r.seen.join() === [...G.DRILL, 'done'].join(), key, '教學沒走完', r.seen.join('→')); }

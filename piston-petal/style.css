@@ -96,7 +96,7 @@ input[type=range]{width:100%;height:1.8em;margin:0;accent-color:var(--brass)}
 #coach .pt{display:inline-flex;align-items:center;gap:.25em;padding:.1em .4em;border-radius:.4em}#coach .pt.on{background:#3f6b2c}#coach .pt.on::after{content:"✓";color:#c8ffa0}
 #coach s,.lb s{text-decoration:none;color:#e6c9a8}
 kbd.pd{border-radius:1em;background:#ffe3a8}
-.tb{display:inline-grid;place-items:center;font-style:normal;font-weight:800;color:#fff;padding:.12em .5em;border-radius:1em;background:#4a3478;line-height:1.2}.tb.LP,.tb.HP{background:#cc5814}.tb.LK,.tb.HK{background:#b82e68}.tb.S,.tb.SH{background:#1c6d78}.tb.X{background:#8c6a10}
+.tb{display:inline-grid;place-items:center;font-style:normal;font-weight:800;color:#fff;padding:.12em .5em;border-radius:1em;background:#4a3478;line-height:1.2}.tb.LP,.tb.HP{background:#cc5814}.tb.LK,.tb.HK{background:#b82e68}.tb.S,.tb.SH{background:#1c6d78}.tb.X{background:#8c6a10}.tb.DG{background:#346040}.tb.CD{background:#8a3a1c}.tb.MX{background:#be3c14}
 /* ---------- 練習的資訊 ---------- */
 #lab{position:absolute;inset:0;pointer-events:none;font-size:.82em}
 #lab .lb{position:absolute;left:1.2%;top:23%;display:grid;gap:.28em;justify-items:start;width:15.5em}
@@ -126,6 +126,7 @@ kbd.pd{border-radius:1em;background:#ffe3a8}
 #btns.easy .LP{left:34%;top:34%}#btns.easy .HP{right:2%;top:27%}#btns.easy .LK{left:33%;bottom:0}#btns.easy .HK{right:4%;bottom:0}
 #btns .S,#btns .SH{background:rgba(24,108,120,.88)}#btns .X{background:rgba(150,108,10,.9)}
 #btns.easy .S,#btns.easy .SH{width:23%;left:7%;top:31%}#btns.easy.both .S{left:7%;top:31%}#btns.easy.both .SH{left:29%;top:0}#btns.easy .X{width:23%;right:16%;top:-6%}
+#btns .DG{background:rgba(52,96,64,.88);width:23%;left:-8.5%;top:70%}#btns .MX{background:rgba(190,60,20,.94);width:20%;left:4%;top:2%;border-color:#ffe08a}#btns.easy .DG{width:19%;left:-8.5%;top:58%}#btns.easy .MX{width:18%;left:auto;right:-2.5%;top:-5%}
 #btns b.dn{background:#ffe3a8;color:var(--ink);text-shadow:none;transform:scale(1.07)}
 /* ---------- 換場：兩塊斜板掃過去 ---------- */
 #wipe{position:absolute;inset:0;z-index:4;overflow:hidden}
@@ -159,7 +160,7 @@ kbd.pd{border-radius:1em;background:#ffe3a8}
 /* 角色卡、連段練習 */
 .hard{display:block;color:#ffd68a;font-weight:800;letter-spacing:.04em}
 .tl{display:block}.tl i{display:inline-grid;place-items:center;width:1.25em;height:1.25em;margin-right:.35em;border-radius:50%;background:#3f6b2c;color:#fff;font-style:normal;font-size:.8em;line-height:1;text-shadow:none}.tl.bad i{background:#8a3324;border-radius:.2em}
-.card{padding:.5em .1em .7em;border-bottom:1px solid rgba(224,164,82,.36);display:grid;gap:.3em}.card p{line-height:1.35;display:flex;flex-wrap:wrap;gap:.1em 1.2em}.card b{color:var(--c)}
+.card{padding:.5em .1em .7em;border-bottom:1px solid rgba(224,164,82,.36);display:grid;gap:.3em}.card p{line-height:1.35;display:flex;flex-wrap:wrap;gap:.1em 1.2em}.card b{color:var(--c)}.role{display:block;font-style:normal;font-weight:800;font-size:1.12em;color:var(--c)}
 #coach.rt{max-width:97%}#coach .pt.nx{background:#7a4a1c;box-shadow:0 0 0 .1em #ffd68a}
 .who p{font-size:.94em}
 .touch #lab .lb{top:20.5%;width:13em;grid-template-columns:auto 1fr}.touch #lab .lb>*{grid-column:1/-1}.touch #lab .lb button{order:-1;grid-column:auto;width:auto}.touch #lab .lb div{display:flex;justify-content:space-between;gap:.5em}

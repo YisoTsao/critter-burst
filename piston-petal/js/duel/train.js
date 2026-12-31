@@ -28,12 +28,14 @@ const STEPS = [
   { k: 'spec', at: 170, see: (d, e) => { if (e.type === 'cast' && e.i === 0) d.cast = 1; if (d.cast && (e.type === 'hit' || e.type === 'block') && e.i === 1 && (e.special || e.ent)) d.pass(); } },
   { k: 'high', at: 0, attack: 'high', see: (d, e) => { if (e.i !== 0) return; if (e.type === 'block' && d.s.f[1].air) d.pass(); else if (e.type === 'hit') d.miss(); } },
   { k: 'low', at: 170, attack: 'low', see: (d, e) => { if (e.i !== 0) return; if (e.type === 'block' && d.s.f[0].crouch) d.pass(); else if (e.type === 'hit') d.miss(); } },
-  { k: 'sup', at: 230, meter: METER, see: (d, e) => { if (e.type === 'superhit' && e.i === 1) d.pass(); else if (e.type === 'superend' && e.miss) d.miss(); } }
+  { k: 'roll', at: 150, see: (d, e) => { if (e.type === 'roll' && e.i === 0) d.cast = d.s.f[0].x < d.s.f[1].x ? 1 : -1; }, done: d => d.cast && (d.s.f[0].x < d.s.f[1].x ? 1 : -1) !== d.cast && d.s.f[0].st !== 'jsq' && !d.s.f[0].air },
+  { k: 'sup', at: 230, meter: METER, see: (d, e) => { if (e.type === 'superhit' && e.i === 1) d.pass(); else if (e.type === 'superend' && e.miss) d.miss(); } },
+  { k: 'max', at: 200, stock: 1, see: (d, e) => { if (e.type === 'max' && e.i === 0) d.pass(); } }
 ];
 class Drill {
   constructor(sim) { this.s = sim; this.steps = STEPS; this.n = STEPS.length; this.i = 0; this.over = false; this.setup(); }
   get k() { return this.over ? 'done' : this.steps[this.i].k; }
-  setup() { const q = this.steps[this.i], b = this.s.f[1]; this.ok = 0; this.fail = 0; this.cast = 0; this.got = {}; this.t = 0; this.hitK = 0; const reach = b.c.jx * 2 * b.c.jump / G.RULES.GRAV; this.dist = q.at || clamp(reach * .92 + 66, 240, 520); this.s.f[0].meter = q.meter || 0; this.s.f[1].meter = 0; this.stand(); this.dirty = 1; }
+  setup() { const q = this.steps[this.i], b = this.s.f[1]; this.ok = 0; this.fail = 0; this.cast = 0; this.got = {}; this.t = 0; this.hitK = 0; const reach = b.c.jx * 2 * b.c.jump / G.RULES.GRAV; this.dist = q.at || clamp(reach * .92 + 66, 240, 520); this.s.f[0].meter = q.meter || 0; this.s.f[1].meter = 0; this.s.f[0].stk = q.stock || 0; this.s.f[1].stk = 0; this.stand(); this.dirty = 1; }
   stand() { this.s.place(this.dist, this.steps[this.i].attack === 'high' ? 1 : 0, 1); } // 練站著擋的時候背靠牆，往後拉才不會走出對手踢得到的範圍
   part(p) { if (!this.got[p]) { this.got[p] = 1; this.dirty = 1; } if (this.steps[this.i].parts.every(q => this.got[q])) this.pass(); }
   pass() { if (!this.ok && !this.over) { this.ok = 1; this.dirty = 1; } }
@@ -47,7 +49,7 @@ class Drill {
     if (t < 70) return 0; if (t < 76) return U | toward(me); if (me.air && me.vy < 0 && !this.hitK) { const n = me.c.moves.jHK.su + 1; if (me.y + me.vy * n - G.RULES.GRAV * n * n / 2 < 62) { this.hitK = 1; return HK; } } // 算好落地前踢到，站著蹲著都碰得到 return 0;
   }
   tick(E) {
-    if (this.over) return; const s = this.s, q = this.steps[this.i], [a, b] = s.f; if (!s.stop && !s.flash) this.t++; if (q.meter && !s.superOn && !this.ok) a.meter = q.meter; if (!q.meter) a.meter = Math.min(a.meter, METER - 1);
+    if (this.over) return; const s = this.s, q = this.steps[this.i], [a, b] = s.f; if (!s.stop && !s.flash) this.t++; if (q.meter && !s.superOn && !this.ok) a.meter = q.meter; if (!q.meter) a.meter = Math.min(a.meter, METER - 1); if (q.stock && !a.mx && !this.ok) a.stk = q.stock;
     if (!this.ok) { if (q.done && q.done(this)) this.pass(); if (q.see) for (const e of E) q.see(this, e); }
     const calm = f => ['idle', 'walkF', 'walkB', 'crouch'].includes(f.st) && !f.air;
     if (this.ok) { this.ok++; if (this.ok > 50 && !s.superOn && !s.flash && calm(a) && calm(b)) { if (++this.i >= this.n) { this.over = true; this.i = this.n - 1; this.dirty = 1; } else this.setup(); } return; }
@@ -90,7 +92,7 @@ G.drawBoxes = (v, sim) => { const x = v.x, q = v.q, C = { hurt: ['#38d27a', 0], 
 G.Route = class {
   constructor(sim, i, steps) { this.s = sim; this.i = i; this.steps = steps; this.n = 0; this.done = 0; this.mv = null; this.dirty = 1; }
   tick(E) { const f = this.s.f[this.i], v = this.s.f[1 - this.i], step = () => { this.n++; this.dirty = 1; if (this.n >= this.steps.length) { this.done++; this.n = 0; this.ok = 90; } }; if (this.ok > 0 && --this.ok === 0) this.dirty = 1;
-    for (const e of E) { if (e.type === 'comboend' && e.i === this.i) { if (this.n) { this.n = 0; this.dirty = 1; } this.mv = null; } else if (e.type === 'dash' && e.wind && e.i === this.i && this.steps[this.n] === 'dash') step(); else if (e.type === 'superhit' && e.i === 1 - this.i) { if (this.steps[this.n] === 'X') step(); } else if (e.type === 'hit' && e.i === 1 - this.i && !e.ent && f.move && f.move !== this.mv) { this.mv = f.move; const id = f.move.d.kind === 'S' ? f.move.id + (f.move.hv ? 'H' : '') : f.move.id.replace(/^n/, '').replace(/2$/, m => this.steps[this.n] === f.move.id ? m : ''); if (v.combo < 2 && this.n) this.n = 0; if (id === this.steps[this.n]) step(); else if (this.n) { this.n = 0; if (id === this.steps[0] && v.combo < 2) step(); this.dirty = 1; } } } }
+    for (const e of E) { if (e.type === 'comboend' && e.i === this.i) { if (this.n) { this.n = 0; this.dirty = 1; } this.mv = null; } else if (e.type === 'dash' && e.wind && e.i === this.i && this.steps[this.n] === 'dash') step(); else if (e.type === 'max' && e.i === this.i && this.steps[this.n] === 'MX') step(); else if (e.type === 'superhit' && e.i === 1 - this.i) { if (this.steps[this.n] === 'X') step(); } else if (e.type === 'hit' && e.i === 1 - this.i && !e.ent && f.move && f.move !== this.mv) { this.mv = f.move; const id = f.move.d.kind === 'S' ? f.move.id + (f.move.hv ? 'H' : '') : f.move.id.replace(/^n/, '').replace(/2$/, m => this.steps[this.n] === f.move.id ? m : ''); if (v.combo < 2 && this.n) this.n = 0; if (id === this.steps[this.n]) step(); else if (this.n) { this.n = 0; if (id === this.steps[0] && v.combo < 2) step(); this.dirty = 1; } } } }
 };
 // 連段表上的一步要按什麼
 G.stepPrompt = (id, c) => id === 'X' ? G.prompt('X', c).length ? G.prompt('X', c) : G.prompt({ id: 'X' }, c) : id === 'dash' ? G.prompt('dash', c) : /^s\d|^as/.test(id) ? G.prompt({ id: id.replace('H', ''), hv: /H$/.test(id) }, c) : [...(id[0] === 'c' ? [...G.prompt('down', c), { and: 1 }] : id[0] === '6' ? [...G.prompt('fwd', c), { and: 1 }] : []), ...G.prompt(id.replace(/^[cj6]/, '').replace(/2$/, ''), c)];
@@ -98,13 +100,13 @@ G.stepPrompt = (id, c) => id === 'X' ? G.prompt('X', c).length ? G.prompt('X', c
 // 照角色的連段表自己出手：打中了才按下一招，用的是一般玩家按得出來的鍵
 G.Demo = class {
   constructor(sim, i, steps) { this.s = sim; this.i = i; this.steps = steps; this.n = 0; this.q = []; this.mv = null; this.wait = 6; this.over = false; }
-  keys(id, f) { const B = G.B4, fw = f.face > 0 ? B.R : B.L, bk = f.face > 0 ? B.L : B.R, hv = /^(s\d|as)H$/.test(id), b = id.replace(/H$/, m => hv ? '' : m), nm = id.replace(/2$/, ''); if (id === 'X') return [B.X, B.X]; if (id === 'dash') return [fw, 0, fw, fw]; if (/^s\d$|^as$/.test(b)) { const k = f.c.bot.indexOf(b), d = b === 'as' ? 0 : [0, B.D, fw, bk, B.D | bk][k]; return [d | (hv ? B.SH : B.S), d | (hv ? B.SH : B.S)]; } return [(id[0] === 'c' ? B.D : id[0] === '6' ? fw : 0) | B[nm.replace(/^[cj6]/, '')], id[0] === 'c' ? B.D : 0]; }
+  keys(id, f) { const B = G.B4, fw = f.face > 0 ? B.R : B.L, bk = f.face > 0 ? B.L : B.R, hv = /^(s\d|as)H$/.test(id), b = id.replace(/H$/, m => hv ? '' : m), nm = id.replace(/2$/, ''); if (id === 'X') return [B.X, B.X]; if (id === 'dash') return [fw, 0, fw, fw]; if (id === 'MX') return [B.MX, B.MX]; if (/^s\d$|^as$/.test(b)) { const k = f.c.bot.indexOf(b), d = b === 'as' ? 0 : [0, B.D, fw, bk, B.D | bk][k]; return [d | (hv ? B.SH : B.S), d | (hv ? B.SH : B.S)]; } return [(id[0] === 'c' ? B.D : id[0] === '6' ? fw : 0) | B[nm.replace(/^[cj6]/, '')], id[0] === 'c' ? B.D : 0]; }
   next() {
     const f = this.s.f[this.i], v = this.s.f[1 - this.i], fw = f.face > 0 ? G.B4.R : G.B4.L; if (this.q.length) return this.q.shift(); if (this.over) return 0; if (this.s.flash) return 0;
     const id = this.steps[this.n]; if (!id) { this.over = true; return 0; } const go = () => { this.n++; this.mv = f.move; this.q = this.keys(id, f); return this.q.shift(); };
     if (!this.n) { if (this.wait-- > 0) return 0; return Math.abs(v.x - f.x) > 128 ? fw : go(); }
     if (f.move && f.move !== this.mv) { const H = f.move.d.hits; if (f.hitConf && (f.move.d.kind !== 'S' || f.hitMask === (1 << H.length) - 1 || id === 'X' && f.t >= H[H.length - 1].f[0])) return go(); return 0; }
-    if (f.st === 'dash' && f.t > 2 || f.st === 'idle' && this.steps[this.n - 1] === 'dash') return go(); if (f.st === 'idle' && ++this.idle > 50) this.over = true; return 0;
+    if (f.st === 'dash' && f.t > 2 || f.st === 'idle' && this.steps[this.n - 1] === 'dash' || f.st === 'idle' && this.steps[this.n - 1] === 'MX') return go(); if (f.st === 'idle' && ++this.idle > 50) this.over = true; return 0;
   }
 };
 if (typeof module !== 'undefined') module.exports = G;

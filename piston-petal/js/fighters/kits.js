@@ -108,7 +108,7 @@ KIT.vesper = { M: () => Object.assign(normals({ LP: [3, 3, 8, 112, 26], LK: [4, 
   combos: [['LP', 'HP', 's1'], ['LP', 'LK', 'HP', 's2H'], ['cLK', 'HP', 's3', 'X']], notes: { s1: '重的按住可以晚一點出手，中間會被打斷', s2: '重的分兩拍，有拍點才連得起來', s3: '起手閃過攻擊，重的閃得久、收招也久', as: '重的按住可以晚一點落下' } };
 // ---------- 裝到角色上 ----------
 // 調強弱的旋鈕：[血量, 傷害倍率]。照九對九電腦對打的勝率調（test/matrix.cjs），招式之間的比例不動
-const TUNE = { mech: [920, .86], kohane: [890, .86], celia: [930, 1.12], tao: [910, 1.04], wuchen: [1020, .96], yan: [920, 1.1], mina: [990, 1.02], lio: [880, 1.27], vesper: [910, 1.04] };
+const TUNE = { mech: [920, .86], kohane: [915, .86], celia: [930, 1.12], tao: [895, 1.04], wuchen: [1000, .96], yan: [920, 1.1], mina: [975, 1.02], lio: [915, 1.27], vesper: [890, 1.04] };
 for (const key in KIT) { const K = KIT[key], c = G.CH[key], F = G.FT[key]; if (!c) continue; const M = K.M(c.moves), names = {}, [hp, dm] = TUNE[key]; c.hp = F.rules.hp = hp; for (const id in M) M[id] = Object.assign({}, M[id], { hits: M[id].hits.map(q => Object.assign({}, q, { dmg: Math.round(q.dmg * dm) })) }); for (const id in c.moves) if (c.moves[id].name) names[c.moves[id].id] = c.moves[id].name; for (const id in M) if (M[id].kind === 'S' && !M[id].name) M[id].name = names[M[id].id]; c.moves = F.rules.moves = M; c.kit = F.rules.kit = K.kit; c.sup = F.rules.sup = Object.assign({}, c.sup, K.sup); F.tell = K.tell; F.hard = K.hard; F.use = K.use; F.combos = K.combos; for (const m of F.list) if (K.notes[m.id]) m.note = K.notes[m.id]; }
 G.KIT = KIT;
 Object.assign(G.EN, {

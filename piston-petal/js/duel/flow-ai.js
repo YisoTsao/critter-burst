@@ -28,7 +28,7 @@ P.next = function () {
       if (me.hitConf && kind !== 'S' && !me.move.cx && this.r() < lv.combo * .75) {
         // 氣夠多：快速 MAX，接必殺接必殺
         if (bars >= 2 && !me.mx && (id === 'HP' || id === 'HK' || id === 'nHP') && this.r() < lv.sup * .7) { quick(this, me, [[MX, 2], [0, 3]]); this.mxw = 40; return 0; }
-        const list = (G.FT[me.key].combos || []).filter(c => c[0] === id.replace(/^n/, '') && (!c.includes('X') || this.rich(me, 2)) && (!c.includes('dash') || me.res > 0)); if (list.length) { const c = list[this.r() * list.length | 0]; this.cb = new G.Demo(s, this.i, c); this.cb.n = 1; this.seq = null; this.plan = []; this.kq = null; return this.cb.next(); }
+        const list = (G.FT[me.key].combos || []).filter(c => c[0] === id.replace(/^n/, '') && (!c.includes('X') || this.rich(me, 2)) && (!c.includes('MX') || bars >= 3 && !me.mx) && (!c.includes('dash') || me.res > 0)); if (list.length) { const c = list[this.r() * list.length | 0]; this.cb = new G.Demo(s, this.i, c); this.cb.n = 1; this.seq = null; this.plan = []; this.kq = null; return this.cb.next(); }
       }
       // MAX 裡：必殺換另一招必殺，快沒時間就放大招
       if (me.mx > 0 && me.hitConf && kind === 'S' && !me.air && this.r() < lv.combo) { const can = ['s1', 's3', 's4', 's2'].filter(q => { const n = q === 's4' ? 4 : q === 's3' ? 2 : q === 's2' ? 1 : 0, b = me.c.bot[n]; return b && b !== id; }), q = can[this.r() * can.length | 0]; if (me.mx < 220 || this.r() < .35) { quick(this, me, [[X, 2], [0, 2]]); return 0; } quick(this, me, this.special(q, F).map(e => e.slice())); return 0; }
