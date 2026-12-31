@@ -21,6 +21,7 @@ G.LIKE = LIKE; G.ENDER = ENDER; // 新角色可以自己加
 class AI {
   constructor(sim, i, level) { this.s = sim; this.i = i; this.lv = G.LEVELS[level]; this.log = []; this.plan = []; this.seq = null; this.cool = 0; this.guard = null; this.seen = new Set(); this.seed = (sim.o.seed || 7) * 31 + i * 977; }
   r() { this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff; return this.seed / 0x7fffffff; }
+  rich(me, n) { return me.stk == null ? me.meter >= 100 : (me.mx > 0 || me.stk + (me.meter >= 100 ? 1 : 0) >= (n || 1)); } // 夠不夠放大招；從必殺接要兩條
   pick(o) { let t = 0; for (const k in o) t += o[k]; let r = this.r() * t; for (const k in o) if ((r -= o[k]) <= 0) return k; return 'wait'; }
   special(id, fwd) { const dir = id === 's3' ? fwd : id === 's2' ? D : 0; return [[dir, 1], [dir | S, 2], [0, 1]]; }
   next() {
@@ -57,7 +58,7 @@ class AI {
     if (this.r() > lv.act) { this.cool = 8 + this.r() * 26 | 0; this.hold = this.r() < 0.4 ? fwd : this.r() < 0.4 ? bk : 0; return this.hold; }
     if (['down', 'wake', 'thrown', 'cine'].includes(op.st)) { if (dist > 150) return fwd; this.cool = 6; return this.r() < 0.5 ? D | bk : 0; }
     // 有大招就找機會
-    if (me.meter >= 100 && this.r() < lv.sup * 0.08 && dist < (me.key === 'light' || me.key === 'volt' ? 900 : 380) && (openT || this.r() < 0.25)) return X;
+    if (this.rich(me) && this.r() < lv.sup * 0.08 && dist < (me.key === 'light' || me.key === 'volt' ? 900 : 380) && (openT || this.r() < 0.25)) return X;
     const like = LIKE[me.key], z = dist < 125 + me.c.w ? 'near' : dist < 370 ? 'mid' : 'far', a = this.pick(like[z]);
     return this.act(a, me, fwd, bk, dist, lv);
   }
@@ -73,14 +74,14 @@ class AI {
       case 'A3': this.plan = [[B, 2], [0, 1]]; this.seq = this.r() < lv.combo ? [this.ender(me)] : null; return 0;
       case 'thr': this.plan = [[T, 2]]; return 0;
       case 'str': return this.combo(me, fwd, dist, lv);
-      case 'low': this.plan = [[D | A, 2], [0, 1]]; this.seq = this.r() < lv.combo ? ['A', 'A', this.ender(me)] : ['A']; if (this.seq && me.meter >= 100 && this.r() < lv.sup) this.seq.push('X'); return D;
+      case 'low': this.plan = [[D | A, 2], [0, 1]]; this.seq = this.r() < lv.combo ? ['A', 'A', this.ender(me)] : ['A']; if (this.seq && this.rich(me, 2) && this.r() < lv.sup) this.seq.push('X'); return D;
       default: this.plan = [[0, 8 + this.r() * 12 | 0]]; return 0;
     }
   }
   ender(me) { const e = ENDER[me.key]; return e[this.r() * e.length | 0]; }
   combo(me, fwd, dist, lv, punish) {
     const reach = 105 * me.c.reach + 30; let q;
-    if (this.r() > lv.combo) q = ['A']; else { q = this.r() < 0.3 ? ['cB', 'JC'] : ['A', 'A', this.ender(me)]; if (me.meter >= 100 && this.r() < lv.sup && q[1] !== 'JC') q.push('X'); }
+    if (this.r() > lv.combo) q = ['A']; else { q = this.r() < 0.3 ? ['cB', 'JC'] : ['A', 'A', this.ender(me)]; if (this.rich(me, 2) && this.r() < lv.sup && q[1] !== 'JC') q.push('X'); }
     this.seq = q; this.plan = dist > reach ? [[fwd, 2], [0, 2], [fwd, Math.min(12, 3 + (dist - reach) / 13 | 0)], [A, 2], [0, 1]] : [[A, 2], [0, 1]]; return 0;
   }
   threat(o, me, op, dist) {

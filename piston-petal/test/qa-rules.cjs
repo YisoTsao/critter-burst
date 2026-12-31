@@ -1,6 +1,6 @@
 // node test/qa-rules.cjs [輸出資料夾]：QA 報告的 274 項出招檢查，移植自外部 QA 腳本，檢查內容不變。給資料夾就寫 JSON，有沒出來的招就 exit 1
 const path=require('path'),fs=require('fs');
-for(const p of ['sim','ai','fx','duel/rules','duel/kit','duel/core','i18n','fighters/mech-data','fighters/mech','fighters/kohane-data','fighters/kohane-poses','fighters/kohane-rig','fighters/kohane','fighters/crew','fighters/kits']) require('../js/'+p+'.js');
+for(const p of ['sim','ai','fx','duel/rules','duel/kit','duel/flow','duel/core','i18n','fighters/mech-data','fighters/mech','fighters/kohane-data','fighters/kohane-poses','fighters/kohane-rig','fighters/kohane','fighters/crew','fighters/kits']) require('../js/'+p+'.js');
 const G=globalThis.G,B=G.B4;const results=[], manifest=[];
 const en=x=>G.EN[x]??x;
 for(const k of G.FTLIST){const c=G.CH[k],r=G.FT[k];manifest.push({key:k,name:en(c.name),hp:c.hp,walkF:c.walkF,walkB:c.walkB,dash:c.dash,jump:c.jump,airDash:c.airDash,bot:c.bot,botAir:c.botAir,cmd:c.cmd,moves:Object.entries(c.moves).map(([id,m])=>({id,name:m.name?en(m.name):undefined,kind:m.kind,su:m.su,ac:m.ac,re:m.re,len:m.len,air:!!m.air,hits:m.hits?.map(h=>({f:h.f,damage:h.dmg,lv:h.lv,box:h.box,hs:h.hs,bs:h.bs,kx:h.kx,ky:h.ky,armor:h.armor,wb:h.wb})),armor:m.armor})),super:{name:en(c.sup.name),dmg:c.sup.dmg,len:c.sup.len,at:c.sup.at,ticks:c.sup.ticks,finish:c.sup.finish,lock:c.sup.lock,freeze:c.sup.freeze,box:c.sup.box}})}

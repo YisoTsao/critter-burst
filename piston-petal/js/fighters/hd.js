@@ -77,6 +77,7 @@
   if(i===8){tilt=Math.max(-.26,Math.min(.26,f.vy*.014));dy=27;}
   if(air&&i===1)tilt=.14;
   if(named){tilt=0;dy=0;}
+  const J=G.clipJig&&G.clipJig(f);let pv=100;if(J){tilt+=J.tilt;dy+=J.dy;dx+=J.dx;pv=J.pv;}
   if(attacking&&f.st==='atk'){
    const d=f.move.d;
    dx=(d.hv?11:6)*Math.max(0,1-Math.abs(t-d.su-1)/6);
@@ -87,7 +88,7 @@
    const u=(m.phase+32*j)%64;
    return walk&&!named?[u<32?16-u:u-48,u>32?.85*Math.min(u-32,64-u):0]:[0,0];
   });
-  const step=walk&&named;return {i,dx,dy,tilt,lean,sy,feet:step?m.feet:feet,slip:step?m.slip:0};
+  const step=walk&&named;return {i,dx,dy,tilt,lean,sy,pv,feet:step?m.feet:feet,slip:step?m.slip:0};
  }
  function blend(a,b,t){
   if(!a||!b||a.i!==b.i)return b;
@@ -144,7 +145,7 @@
   const im=alt?tinted(key,image,i!==0):image;
   const split=actors[key][1];
   x.save();x.translate(h.dx,h.dy);
-  if(h.tilt){x.translate(0,100);x.rotate(-h.tilt);x.translate(0,-100);}
+  if(h.tilt){const c=h.pv==null?100:h.pv;x.translate(0,c);x.rotate(-h.tilt);x.translate(0,-c);}
   x.scale(k,-k*h.sy);x.transform(1,0,-h.lean,1,0,0);
   x.translate(-ax,-ay);
   if(!i&&h.feet.some(a=>a[0]||a[1])){

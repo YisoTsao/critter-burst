@@ -26,6 +26,13 @@ C.yan = { ...W, dash: 'special6', X: X('super2', 'kick5', 'super3', 'special4', 
 C.mina = { ...W, X: X('super2', 'super3', 'kick5', 'super4', 'special2') };
 C.lio = { ...W, adash: 'special6', X: X('super2', 'super4', 'super3', 'kick5', 'special4') };
 C.vesper = { ...W, s2: { ...W.s2, gap: ['special6'] }, X: X('super2', 'special4', 'super3', 'kick5', 'super4', 'special4', 7) };
+const f_roll = f => G.FLOW ? f.uk ? G.FLOW.tech : G.FLOW.roll : 26;
+// 圖不夠的地方用轉和傾斜補：[預備傾斜, 打中傾斜, 往上抬多少]、spin：[從第幾格, 到第幾格, 轉幾圈]。只動畫面
+G.clipJig = f => {
+  if (f.st === 'roll') { const n = f_roll(f), k = Math.max(0, Math.min(1, (f.t - 2) / (n - 6))); return { tilt: k * Math.PI * 2 * f.rd * (f.uk ? 1 : 1.5), dy: has(f.key, 'move5') ? -26 : -8, dx: 0, pv: has(f.key, 'move5') ? 92 : 62 }; }
+  if (f.st !== 'atk' || !f.move || !C[f.key]) return null; const d = f.move.d, c = C[f.key][d.id]; if (!c || !c.own) return null; const t = f.t, H = d.hits, a = H.length ? H[0].f[0] : d.su, b = H.length ? H[H.length - 1].f[1] : d.su + d.ac; let r = null;
+  if (c.j) { const [w, h, up] = c.j, sm = k => k * k * (3 - 2 * k), z = k => sm(Math.max(0, Math.min(1, k))), k0 = z(t / Math.max(1, a * .7)), k1 = z((t - a + 3) / 3), k2 = z((t - b) / 12); r = { tilt: (w * k0 * (1 - k1) + h * k1) * (1 - k2), dy: up ? up * Math.sin(Math.PI * Math.max(0, Math.min(1, t / (a + 1)))) : 0, dx: 0, pv: f.air ? 100 : 8 }; }
+  if (c.spin) { const [p, q, n] = c.spin, k = Math.max(0, Math.min(1, (t - p) / (q - p))); r = { tilt: k < 1 ? k * n * Math.PI * 2 : 0, dy: 0, dx: 0, pv: 110 }; } return r; };
 const has = (key, n) => typeof n === 'number' || !!(more[key] && more[key].cells[n]), use = (key, n, d) => n == null ? d : has(key, n) ? n : BACK[n] != null ? BACK[n] : d;
 const at = (L, k) => L[Math.max(0, Math.min(L.length - 1, Math.floor(k * L.length)))];
 G.clipHas = has;
@@ -48,6 +55,7 @@ const STATE = (f, m) => {
   return null; };
 const SUPER = f => { const t = f.sup.t, s = f.c.sup, X = C[f.key].X, art = i => X.seq ? X.seq[i] : X.show[s.show[i][1]]; if (t < 9) return X.open; if (t > s.finish + 12) return X.end; if (f.sup.hit !== 'hit') return t < 26 ? use(f.key, art(0), 1) : 0; const h = s.show.find(q => q[0] >= t - 2) || s.show[s.show.length - 1]; if (h[0] - t > 3) return h === s.show[s.show.length - 1] ? X.wind : f.y > 20 ? 'move5' : 'punch4'; return art(s.show.indexOf(h)); };
 // 回傳姿勢名字或舊編號；null 表示照舊
-G.clipCell = (f, m, old) => { if (!more[f.key] || !C[f.key]) return old; const n = f.st === 'atk' && f.move ? G.clipMove(f) : f.st === 'super' && f.sup ? SUPER(f) : STATE(f, m); const i = n == null ? old : use(f.key, n, old); return i === 0 && has(f.key, 'idle1') ? 'idle1' : i; }; // 收招回到站姿時接呼吸的第一張
+const own = f => { const T = C[f.key], d = f.move.d; return !!(T[d.id] && T[d.id].own); };
+G.clipCell = (f, m, old) => { if (!C[f.key]) return old; if (f.st === 'roll') return has(f.key, 'move5') ? f.t < 3 ? 'move1' : f.t > f_roll(f) - 4 ? 'react6' : 'move5' : 3; if (f.st === 'maxon') return has(f.key, 'super5') ? 'super5' : 12; if (!more[f.key]) { if (f.st !== 'atk' || !f.move || !own(f)) return old; const n = G.clipMove(f); return n == null ? old : use(f.key, n, old); } const n = f.st === 'atk' && f.move ? G.clipMove(f) : f.st === 'super' && f.sup ? SUPER(f) : STATE(f, m); const i = n == null ? old : use(f.key, n, old); return i === 0 && has(f.key, 'idle1') ? 'idle1' : i; }; // 收招回到站姿時接呼吸的第一張
 if (typeof module !== 'undefined') module.exports = G;
 })(globalThis.G);

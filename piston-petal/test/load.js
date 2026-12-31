@@ -1,7 +1,7 @@
 // 在 node 裡載入這款遊戲的程式。要先在 ~/lab 裝 @napi-rs/canvas（或設 CANVAS_DIR）
 const path = require('path'), R = path.join(__dirname, '../'); module.paths.push((process.env.CANVAS_DIR || '/root/lab') + '/node_modules');
 const cv = require('@napi-rs/canvas'); global.Path2D = cv.Path2D; global.ART = global.ART || {};
-require(R + 'js/i18n.js'); require(R + 'js/sim.js'); const G = globalThis.G; G.createCanvas = cv.createCanvas; for (const f of ['pad', 'ai', 'rig', 'fx', 'stage', 'view', 'audio', 'duel/rules', 'input', 'duel/train', 'duel/kit', 'duel/core', 'duel/shop', 'duel/fx', 'duel/hud', 'duel/kit-fx', 'duel/art', 'duel/poster', 'duel/gl', 'duel/body']) require(R + 'js/' + f + '.js');
+require(R + 'js/i18n.js'); require(R + 'js/sim.js'); const G = globalThis.G; G.createCanvas = cv.createCanvas; for (const f of ['pad', 'ai', 'rig', 'fx', 'stage', 'view', 'audio', 'duel/rules', 'input', 'duel/train', 'duel/kit', 'duel/flow', 'duel/core', 'duel/shop', 'duel/fx', 'duel/hud', 'duel/kit-fx', 'duel/art', 'duel/poster', 'duel/gl', 'duel/body']) require(R + 'js/' + f + '.js');
 for (const f of (process.env.FILES ? process.env.FILES.split(',') : require(R + 'js/fighters/list.js'))) require(R + 'js/fighters/' + f + '.js');
 G.load = async () => { for (const k of G.FTLIST) { const F = G.FT[k]; F.setImage(await cv.loadImage(R + F.img.src)); if(G.loadHD){await G.loadHD(k,p=>cv.loadImage(R+p)); if(!process.env.LOGIC_ONLY)await G.prepareHD(k);} if (F.fx.load) await F.fx.load(p => cv.loadImage(R + p)); } if (G.loadArt && !process.env.LOGIC_ONLY) await G.loadArt(p => cv.loadImage(R + p)); return G; };
 // GL=1：用 npm 的 gl 跑 WebGL 那條路（要在 xvfb-run 底下），畫完讀回一張普通畫布

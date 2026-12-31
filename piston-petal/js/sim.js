@@ -214,6 +214,9 @@ class Sim {
     if (x >= n || y >= n) { this.phase = 'done'; this.pt = 0; this.matchWinner = x >= n && y >= n ? -1 : x >= n ? 0 : 1; this.ev('match', { w: this.matchWinner }); }
     else { this.round++; const m = this.f.map(f => f.meter); this.startRound(); this.f.forEach((f, i) => f.meter = m[i]); }
   }
+  // 夠不夠放大招、放了扣多少：分成好幾條氣的玩法在 duel/flow.js 換掉這兩個
+  hasX(f) { return f.meter >= METER; }
+  payX(f) { f.meter = 0; }
   // ---------- 讀輸入 ----------
   read(f, raw) {
     if ((raw & L) && (raw & R)) raw &= ~(L | R);
@@ -249,7 +252,7 @@ class Sim {
       const r = this.spot(f, o); if (r && r.s === o && (!best || r.end > best.end)) best = r;
     }
     if (best && before != null && best.go > before) return null;
-    if (best && best.c === 'X' && f.meter < METER) best.c = 's1';
+    if (best && best.c === 'X' && !this.hasX(f)) best.c = 's1';
     return best && best.c;
   }
   spot(f, o) {
@@ -290,7 +293,7 @@ class Sim {
   faceUp(f) { const v = this.f[1 - f.i]; if (Math.abs(v.x - f.x) > 2) f.face = v.x > f.x ? 1 : -1; }
   tryAct(f, from) { // from: null 表示自由狀態，否則是正在出的招（取消用）
     const air = f.air, m = from && from.d;
-    if (f.buf && f.buf.c === 'X' && !air) { if (f.meter >= METER && !this.superOn) { f.buf = null; this.startSuper(f); return true; } if (!from && this.take(f, ['X'])) { if (f.buf === null) this.ev('nometer', { i: f.i }); return false; } }
+    if (f.buf && f.buf.c === 'X' && !air) { if (this.hasX(f) && !this.superOn) { f.buf = null; this.startSuper(f); return true; } if (!from && this.take(f, ['X'])) { if (f.buf === null) this.ev('nometer', { i: f.i }); return false; } }
     if (from && m.kind === 'S') return false;
     let b;
     if (air) { if ((b = this.take(f, ['s1', 's2', 's3'])) && !f.used.as) { this.begin(f, 'as', b); return true; } }
@@ -364,7 +367,7 @@ class Sim {
     // 輕＋重幾乎同時按：改成摔
     if (t <= 5 && !f.air && (m.kind === 'A' || m.kind === 'B') && f.buf && f.buf.c === 'T') { this.take(f, ['T']); this.set(f, 'throw'); f.move = null; return; }
     if (t <= 3 && !f.air && (m.kind === 'A' || m.kind === 'B') && f.buf && f.buf.c[0] === 's' && f.buf.hv != null && this.frame - f.buf.t < 2) { const b = this.take(f, ['s1', 's2', 's3']); if (b) { this.begin(f, b.c, b); return; } }
-    if (t <= 10 && !f.contact && (m.kind === 'A' || m.kind === 'B') && f.buf && f.buf.late) { if (f.buf.c === 'X') { if (!f.air && !this.superOn && f.meter >= METER) { f.buf = null; this.startSuper(f); return; } } else if (!f.air) { const b = this.take(f, ['s1', 's2', 's3']); if (b) { this.begin(f, b.c, b); return; } } else if (!f.used.as) { const b = this.take(f, ['s1', 's2', 's3']); if (b) { this.begin(f, 'as', b); return; } } }
+    if (t <= 10 && !f.contact && (m.kind === 'A' || m.kind === 'B') && f.buf && f.buf.late) { if (f.buf.c === 'X') { if (!f.air && !this.superOn && this.hasX(f)) { f.buf = null; this.startSuper(f); return; } } else if (!f.air) { const b = this.take(f, ['s1', 's2', 's3']); if (b) { this.begin(f, b.c, b); return; } } else if (!f.used.as) { const b = this.take(f, ['s1', 's2', 's3']); if (b) { this.begin(f, 'as', b); return; } } }
     if (m.step && !f.air) f.vx = t > m.su - 3 && t <= m.su + 1 ? f.face * m.step : f.vx * 0.6; else if (!m.on && !f.air) f.vx *= 0.7;
     if (m.on) m.on(this, f, t, mv);
     if (f.contact && t < m.su + m.ac + 14 && this.phase === 'fight' && this.tryAct(f, mv)) return;
@@ -484,7 +487,7 @@ class Sim {
   }
   // ---------- 爆燈（超必殺） ----------
   startSuper(f) {
-    this.faceUp(f); f.meter = 0; const v = this.f[1 - f.i]; f.sup = { t: 0, x: clamp(f.x + f.face * clamp(Math.abs(v.x - f.x), 90, 380), -WALL, WALL), hit: null, x0: f.x, vx0: v.x, n: 0 }; f.st = 'super'; f.t = 0; f.move = null; f.vx = 0; f.y = 0; f.air = false; f.crouch = false; f.ghost = true; this.superOn = f;
+    this.faceUp(f); this.payX(f); const v = this.f[1 - f.i]; f.sup = { t: 0, x: clamp(f.x + f.face * clamp(Math.abs(v.x - f.x), 90, 380), -WALL, WALL), hit: null, x0: f.x, vx0: v.x, n: 0 }; f.st = 'super'; f.t = 0; f.move = null; f.vx = 0; f.y = 0; f.air = false; f.crouch = false; f.ghost = true; this.superOn = f;
     this.flash = { t: 54, len: 54, i: f.i }; this.stop = 0; this.ev('super', { i: f.i, el: f.c.el, name: f.c.sup.name });
   }
   superStep(f) {
