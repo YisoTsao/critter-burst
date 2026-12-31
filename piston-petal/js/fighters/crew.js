@@ -22,6 +22,7 @@ const heights=[242,252,237,257,278,259,256,220,246,263,263,252];
 const pivot=[.5,.37,.43,.29,.34,.36,.35,.46,.5,.5,.5,.5];
 const cells=heights.map((h,i)=>({a:[i%4*480,(i>>2)*480,480,480],o:[0,0]}));
 const clamp=t=>Math.max(0,Math.min(1,t));
+const HUE={celia:155,tao:165,wuchen:190,yan:150,mina:200,lio:120,vesper:135}, SKIN={celia:[.6],tao:[.68],wuchen:[.78],yan:[.7],mina:[.9],lio:[.62],vesper:[.62]}; // 轉多少度、飽和度低於多少算皮膚
 function attack(f){
   const {id,d}=f.move, t=f.t;
   if(t<d.su) return /K|s2|s3|as/.test(id)?2:0;
@@ -173,7 +174,13 @@ profiles.forEach(([key,name,en,c,deep,hp,walkF,jump,info,description,zh,english,
     list:base.list.map((m,j)=>({...m,name:names[j],note:j===0?info:j===2?'':m.note})),throwName:'過肩摔',
     fx:effects(c,deep,seq,i),
     head(x,face,r){x.scale(1,-1);x.drawImage(r.img,[223,237,235,250,258,238,230][i]-68,3,136,136,-54,-51,108,108);},
-    tint(im){const canvas=G.mk(im.width,im.height),x=canvas.getContext('2d');x.filter='hue-rotate(155deg)';x.drawImage(im,0,0);return canvas;}
+    // 第二種配色：衣服和頭髮換顏色，膚色留著。先整張轉色相，再把皮膚的地方照原樣放回去
+    tint(im){const w=im.width,h=im.height,canvas=G.mk(w,h),x=canvas.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,w,h),a=D.data,A=HUE[key]||155,c=Math.cos(A*Math.PI/180),s=Math.sin(A*Math.PI/180),
+      m=[.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,.213-c*.213+s*.143,.715+c*.285+s*.14,.072-c*.072-s*.283,.213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072];
+      for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],g=a[i+1],b=a[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<14)continue;
+        const hue=r===mx?(g-b)/d*60:180,S=d/mx,k=hue>4&&hue<37&&mx>70?1-Math.max(0,Math.min(1,(S-SKIN[key][0])/.1)):0;if(k>=1)continue;const q=1-k;
+        a[i]+=(r*m[0]+g*m[1]+b*m[2]-r)*q;a[i+1]+=(r*m[3]+g*m[4]+b*m[5]-g)*q;a[i+2]+=(r*m[6]+g*m[7]+b*m[8]-b)*q;}
+      x.putImageData(D,0,0);return canvas;}
   });
 });
 })(globalThis.G);

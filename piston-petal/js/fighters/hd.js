@@ -161,6 +161,19 @@
   }else paint(x,im,p);
   x.restore();return true;
  }
+ // 選單用的大張站姿：原畫 1360 像素高，放大也清楚。切成橫條，胸口以上跟著呼吸起伏、頭和頭髮慢慢晃，腳不動
+ const STRIPS=14, band=o=>Array.from({length:STRIPS},(_,i)=>{const y=Math.round(i*1440/STRIPS),h=Math.round((i+1)*1440/STRIPS)-y;return part(0,y,1080,i<STRIPS-1?h+o:h);}),bands=band(0),bands2=band(2); // 2D 畫布的邊會有細縫，多疊兩個像素
+ const ease=t=>{t=clamp(t);return t*t*(3-2*t);};
+ G.drawPortrait=function(x,key,t,alt){
+  const data=hd[key];if(!data||!data.base)return false;
+  const im=alt?tinted(key,data.base,false):data.base,k=actors[key][0]/1360,b=Math.sin(t*.052),w=Math.sin(t*.026+1);
+  const Y=y=>{const v=(1400-y)/1360;return (1400-y)*k+3.4*b*ease((v-.42)/.34);},X=y=>{const v=Math.max(0,(1400-y)/1360);return (1.6*b+2.6*w)*v*v;};
+  for(const p of x.isRec?bands:bands2){
+   const y0=p.a[1],h=p.a[3],a=Y(y0),z=Y(y0+h),p0=X(y0),p1=X(y0+h);
+   x.save();x.transform(k,0,(p1-p0)/h,(z-a)/h,-540*k+p0,a);paint(x,im,p);x.restore();
+  }
+  return true;
+ };
  for(const key of Object.keys(actors)){
   const F=G.FT[key],R=F.rig,[,split]=actors[key];
   hd[key]={pages:[],cells:clips[key].map(a=>part(...a)),tints:new Map(),

@@ -67,7 +67,9 @@ function layout() {
 $('#force').onclick = () => { force = true; layout(); }; const turnText = () => { $('#turn h2').textContent = T('請把手機轉橫'); $('#turn p').textContent = T('這款遊戲只能橫著玩。'); $('#force').textContent = T('方向鎖住了轉不過來？直接橫著玩'); }; turnText();
 // ---------- 畫質：依畫面大小，跑不動再往下降 ----------
 let qk = 1, requ = false, qNow = 1, ft = [], slowN = 0, last = 0;
-function resize() { const w = Math.min(rot() ? innerHeight : innerWidth, (rot() ? innerWidth : innerHeight) * 16 / 9) * (devicePixelRatio || 1) / 1280, n = Math.max(.5, Math.max(.5, Math.min(touch || COARSE ? 1 : 1.5, Math.round(w * 8) / 8)) * qk); if (Math.abs(n - qNow) > .04) { qNow = n; view.setQ(n); view.plate = null; } }
+// 選單只有兩個人站著，用螢幕原本的解析度畫；開打才降回來。選單的畫面會鋪滿整個螢幕，所以看寬和高哪邊比較大
+const onMenu = () => POST[scr] || POST[over];
+function resize() { const P = onMenu(), vw = rot() ? innerHeight : innerWidth, vh = (rot() ? innerWidth : innerHeight) * 16 / 9, w = (P ? Math.max(vw, vh) : Math.min(vw, vh)) * (devicePixelRatio || 1) / 1280, top = touch || COARSE ? P ? 1.5 : 1 : P ? 2.25 : 1.5, n = Math.max(.5, Math.max(.5, Math.min(top, (P ? Math.ceil(w * 8) : Math.round(w * 8)) / 8)) * (P ? Math.max(qk, .7) : qk)); if (Math.abs(n - qNow) > .04) { qNow = n; view.setQ(n); view.plate = null; } }
 addEventListener('resize', layout); addEventListener('orientationchange', () => { drop(); setTimeout(layout, 200); }); addEventListener('visibilitychange', () => { last = 0; ft = []; if (document.hidden) leave(); });
 // ---------- 開打 ----------
 // 開打前先把兩個人的圖都拿齊。拿不到就整場兩個人都用原本的關節畫法，打到一半不會換畫風
@@ -155,6 +157,8 @@ function quality(m) {
   if (Q.lock) return; slowN = m > 23 ? slowN + 1 : 0; Q.good = m < 18 ? Q.good + 1 : 0;
   if (slowN >= 2) { if (qk > .5) { if (Q.up) { Q.top = Math.min(Q.top, Q.up); Q.up = 0; } setK(Math.max(.5, qk * (m > 29 ? .72 : .84))); } else if (Math.abs(m - 1000 / 30) < 1.2) { Q.lock = 1; setK(1); } }
   else if (Q.good >= 20 && qk < 1) { const n = Math.min(1, qk / .84); if (n < Q.top || Q.top === 1) { Q.up = n; setK(n); } } }
+// 選單和對打各記各的畫質：選單的大圖畫不快，不能害對打跟著變糊
+const QS = [null, null]; let qm = 1; function qSwap() { const m = onMenu() ? 1 : 0; if (m === qm) return; QS[qm] = Object.assign({ k: qk }, Q); qm = m; const o = QS[m] || { k: 1, lock: 0, good: 0, top: 1, up: 0 }, k = o.k; delete o.k; Object.assign(Q, o); ft = []; if (k !== qk) setK(k); }
 G.quality = { step: quality, get k() { return qk; }, reset() { Object.assign(Q, { lock: 0, good: 0, top: 1, up: 0 }); setK(1); } };
 function loop(now) {
   requestAnimationFrame(loop); const raw = last ? now - last : STEP; last = now; padNow = pads(); padMenu(); if (scr === 'load' || !$('#turn').hidden || adMute) return;
@@ -167,7 +171,7 @@ function loop(now) {
 }
 // ---------- 選單 ----------
 let items = [], cur = 0, over = ''; const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-function show(s, html, cls, ov) { scr = s; over = ov || ''; paused = s === 'pause' || ov === 'pause'; ui.hidden = s === 'fight'; body.classList.toggle('menu-on', !!(POST[s] || POST[ov])); $('#pauseBtn').hidden = s !== 'fight'; ui.innerHTML = html ? `<section class="scr ${cls || ''}">${html}</section>` : ''; items = $$('button,input', ui); cur = Math.max(0, items.findIndex(b => b.dataset.first != null)); if (s !== 'fight') cg.stop(); showPad(); coachDraw(); labDraw(); resize(); if (items[cur]) items[cur].focus({ preventScroll: true }); }
+function show(s, html, cls, ov) { scr = s; over = ov || ''; paused = s === 'pause' || ov === 'pause'; ui.hidden = s === 'fight'; body.classList.toggle('menu-on', !!(POST[s] || POST[ov])); $('#pauseBtn').hidden = s !== 'fight'; ui.innerHTML = html ? `<section class="scr ${cls || ''}">${html}</section>` : ''; items = $$('button,input', ui); cur = Math.max(0, items.findIndex(b => b.dataset.first != null)); if (s !== 'fight') cg.stop(); showPad(); coachDraw(); labDraw(); qSwap(); resize(); if (items[cur]) items[cur].focus({ preventScroll: true }); }
 const on = (sl, fn) => { for (const b of $$(sl, ui)) b.addEventListener('click', e => { if (wiping || cg.busy) return; au.ui('ok'); fn(b, e); }); };
 const drawLogo = (c, t) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.translate(c.width / 2, c.height / 2); G.logo(x, c.width * .86, t || 0); };
 function title() {
@@ -179,9 +183,9 @@ function lang(l) { set.lang = l; G.setLang(l); pageName(); save(); labels(); tur
 // 選角：兩邊一起選，後面就是兩位角色
 let pk = null; const EL = k => G.EL[k];
 function pick(m) {
-  pk = m; const two = m === 'two', rn = m === 'run'; if (rn) sel.b = K.find(k => k !== sel.a) || sel.a; const side = (i, k) => `<div class="who ${i ? 'r' : ''}" data-s="${i}"><span class="tag"></span><b></b><p></p>${i && rn ? '' : `<div class="tiles">${K.map(q => `<button class="tile" data-k="${q}" style="--c:${EL(q).c};--d:${EL(q).deep}" aria-label="${T(FT[q].name)}"><canvas width="170" height="170"></canvas></button>`).join('')}</div>`}</div>`;
+  pk = m; const two = m === 'two', rn = m === 'run'; if (rn) sel.b = K.find(k => k !== sel.a) || sel.a; const side = (i, k) => `<div class="who ${i ? 'r' : ''}" data-s="${i}"><span class="tag"></span><b></b><p></p>${i && rn ? '' : `<div class="tiles">${K.map(q => `<button class="tile" data-k="${q}" style="--c:${EL(q).c};--d:${EL(q).deep}" aria-label="${T(FT[q].name)}"><canvas width="300" height="300"></canvas></button>`).join('')}</div>`}</div>`;
   show('pick', `<header><button class="sm" data-back>${T('返回')}</button><h2>${T(rn ? '五連戰' : two ? '雙人對打' : m === 'train' ? '練習' : '選角色')}</h2><button class="sm" data-mv>${T('招式表')}</button></header><div class="two">${side(0)}<div class="mid">${rn ? `<div class="steps">${'<i></i>'.repeat(5)}</div><span class="lab">${T('越後面的對手越強')}</span>` : two ? '' : `<span class="lab">${T('難度')}</span><div class="lv">${G.LEVELS.map((l, i) => `<button class="chip" data-lv="${i}">${T(l.name)}</button>`).join('')}</div>`}<button class="b go" data-go data-first>${T('開打')}</button></div>${side(1)}</div>`, 'pick');
-  for (const e of $$('.tile', ui)) { const x = e.querySelector('canvas').getContext('2d'), i = +e.closest('.who').dataset.s; x.translate(85, 96); x.scale(i ? -1.5 : 1.5, -1.5); G.drawHead(x, e.dataset.k, 'n', false); }
+  for (const e of $$('.tile', ui)) { const x = e.querySelector('canvas').getContext('2d'), i = +e.closest('.who').dataset.s; x.imageSmoothingQuality = 'high'; /* 這是頭像自己的小畫布，畫一次就好，不會帶進對打 */ x.translate(150, 169); x.scale(i ? -2.65 : 2.65, -2.65); G.drawHead(x, e.dataset.k, 'n', false); }
   on('.tile', b => choose(+b.closest('.who').dataset.s, b.dataset.k)); on('[data-lv]', b => level(+b.dataset.lv)); on('[data-back]', title); on('[data-mv]', () => moves(sel.a, () => pick(m), 'pick')); on('[data-go]', go); drawPick();
 }
 const go = () => { if (pk === 'run') { runStart(); wipe(runGo, runKeys()); } else wipe(() => start(pk, sel.a, sel.b), [sel.a, sel.b]); }, level = i => { sel.lv = (i + G.LEVELS.length) % G.LEVELS.length; save(); drawPick(); };
