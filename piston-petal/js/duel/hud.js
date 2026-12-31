@@ -34,8 +34,8 @@ V.hud = function (sim, ui) {
     // 贏了幾回合
     for (let k = 0; k < (sim.o.training ? 0 : sim.o.rounds); k++) { const on = sim.wins[i] > k; x.save(); x.translate(X0 + BW - 14 - k * 34, 79); G.badge(x, kind(f), 14); x.fillStyle = INK; x.fill(); G.badge(x, kind(f), 10); x.fillStyle = on ? el.c : '#6a4d43'; x.fill(); if (on) { x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 3.6, 0, 7); x.fill(); } x.restore(); }
     // 氣
-    const k = f.meter / 100; this.dv[i] += (k - this.dv[i]) * .15; const full = k >= 1 && this.dv[i] > .97; { const g = x.createLinearGradient(MX, 0, MX + MW, 0); g.addColorStop(0, el.deep); g.addColorStop(1, el.c); if (this.dv[i] > .01) { slab(x, MX, MX + MW * Math.min(1, this.dv[i]), MY, MH, .4); x.fillStyle = g; x.fill(); } }
-    if (full) { const s = (this.t * 7) % (MW + 180) - 80; x.save(); slab(x, MX, MX + MW, MY, MH, .4); x.clip(); slab(x, MX + s, MX + s + 34, MY, MH, 1); x.fillStyle = 'rgba(255,255,255,.8)'; x.fill(); x.restore(); }
+    const top = f.stk >= 3, k = top ? 1 : f.meter / 100; this.dv[i] += (k - this.dv[i]) * (k < this.dv[i] - .5 ? 1 : .15); const full = (f.stk > 0 || k >= 1) && !f.mx, shine = top && !f.mx; { const g = x.createLinearGradient(MX, 0, MX + MW, 0); g.addColorStop(0, el.deep); g.addColorStop(1, el.c); if (this.dv[i] > .01) { slab(x, MX, MX + MW * Math.min(1, this.dv[i]), MY, MH, .4); x.fillStyle = g; x.fill(); } }
+    if (shine) { const s = (this.t * 7) % (MW + 180) - 80; x.save(); slab(x, MX, MX + MW, MY, MH, .4); x.clip(); slab(x, MX + s, MX + s + 34, MY, MH, 1); x.fillStyle = 'rgba(255,255,255,.8)'; x.fill(); x.restore(); }
     // 頭像
     x.save(); x.translate(58, 60); G.badge(x, kind(f), 35); x.fillStyle = el.c; x.fill(); const fc = ['hit', 'launch', 'cine', 'thrown'].includes(f.st) ? 'h' : f.hp <= 0 ? 'k' : f.st === 'win' ? 'w' : f.st === 'atk' || f.st === 'super' ? 'a' : 'n'; const im = face(q, f.key, fc, G.isAlt(f, sim)); x.drawImage(im, -44, -44, 88, 88); x.restore();
     x.setTransform(q, 0, 0, q, 0, 0); const X = v => i ? W - v : v, al = i ? 'right' : 'left', d = i ? -1 : 1;

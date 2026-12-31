@@ -29,7 +29,7 @@ C.vesper = { ...W, s2: { ...W.s2, gap: ['special6'] }, X: X('super2', 'special4'
 const f_roll = f => G.FLOW ? f.uk ? G.FLOW.tech : G.FLOW.roll : 26;
 // 圖不夠的地方用轉和傾斜補：[預備傾斜, 打中傾斜, 往上抬多少]、spin：[從第幾格, 到第幾格, 轉幾圈]。只動畫面
 G.clipJig = f => {
-  if (f.st === 'roll') { const n = f_roll(f), k = Math.max(0, Math.min(1, (f.t - 2) / (n - 6))); return { tilt: k * Math.PI * 2 * f.rd * (f.uk ? 1 : 1.5), dy: has(f.key, 'move5') ? -26 : -8, dx: 0, pv: has(f.key, 'move5') ? 92 : 62 }; }
+  if (f.st === 'roll') { const n = f_roll(f), k = Math.max(0, Math.min(1, (f.t - 2) / (n - 6))); return { tilt: k * Math.PI * 2 * f.rd * (f.uk ? 1 : 1.5), dy: has(f.key, 'move5') ? -40 : 6, dx: 0, pv: has(f.key, 'move5') ? 106 : 62 }; }
   if (f.st !== 'atk' || !f.move || !C[f.key]) return null; const d = f.move.d, c = C[f.key][d.id]; if (!c || !c.own) return null; const t = f.t, H = d.hits, a = H.length ? H[0].f[0] : d.su, b = H.length ? H[H.length - 1].f[1] : d.su + d.ac; let r = null;
   if (c.j) { const [w, h, up] = c.j, sm = k => k * k * (3 - 2 * k), z = k => sm(Math.max(0, Math.min(1, k))), k0 = z(t / Math.max(1, a * .7)), k1 = z((t - a + 3) / 3), k2 = z((t - b) / 12); r = { tilt: (w * k0 * (1 - k1) + h * k1) * (1 - k2), dy: up ? up * Math.sin(Math.PI * Math.max(0, Math.min(1, t / (a + 1)))) : 0, dx: 0, pv: f.air ? 100 : 8 }; }
   if (c.spin) { const [p, q, n] = c.spin, k = Math.max(0, Math.min(1, (t - p) / (q - p))); r = { tilt: k < 1 ? k * n * Math.PI * 2 : 0, dy: 0, dx: 0, pv: 110 }; } return r; };

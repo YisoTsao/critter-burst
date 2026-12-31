@@ -26,7 +26,7 @@ const HUE={celia:155,tao:165,wuchen:190,yan:150,mina:200,lio:120,vesper:135}, SK
 function attack(f){
   const {id,d}=f.move, t=f.t;
   if(t<d.su) return /K|s2|s3|as/.test(id)?2:0;
-  if(t>d.hits[d.hits.length-1].f[1]+2) return f.air?2:0;
+  if(t>(d.hits.length?d.hits[d.hits.length-1].f[1]:d.su+4)+2) return f.air?2:0;
   if(id==='s2') return t<10?2:5;
   if(id==='s3') return t>27?5:4;
   if(id==='as') return t<d.su+3?7:6;
@@ -158,7 +158,7 @@ function effects(color,deep,seq,index){
         x.strokeText(name,cx,334,590);x.fillText(name,cx,334,590);x.restore();
       });
     },
-    emit(v,f,{t,id,m,L}){if(m&&m.kind==='S'&&m.hits.some(h=>h.f[0]===t))ring(v,...L(id==='s1'?'F':'f'),65);},
+    emit(v,f,{t,id,m,L}){if(m&&m.kind==='S'&&m.hits.some(h=>h.f[0]===t))ring(v,...L(id==='s1'||id==='s4'?'F':'f'),65);},
     superFx(v,f,{t,L}){const j=f.c.sup.ticks.indexOf(t);if(j>=0)ring(v,...L(seq[j]===1?'F':'f'),110);},
     finale(v,f,q){ring(v,...q,290);v.fx.spark(...q,42,color,22,{sp:2,g:.45});}
   };
