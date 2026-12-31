@@ -172,3 +172,4 @@ kbd.pd{border-radius:1em;background:#ffe3a8}
 .kb .slot:focus{box-shadow:0 0 0 .1em var(--ink),inset 0 0 0 .1em #fff,0 0 0 .3em #fff}
 .tres{display:flex;gap:.8em;align-items:center;font-weight:800;font-size:1.06em}.tres div{display:flex;gap:.7em}.tres .out{opacity:.5;text-decoration:line-through}.tres b{color:var(--c)}
 .mid .st{white-space:nowrap}
+@media(max-width:720px){.tiles{grid-template-columns:repeat(5,3.1em);gap:.4em}.tile{width:3.1em;height:3.1em}}
